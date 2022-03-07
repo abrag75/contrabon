@@ -1,0 +1,605 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Divisi;
+use App\Email;
+use App\Http\Global_function;
+use App\Invoice;
+use App\Kontrabon;
+use App\Logskontrabon;
+use App\TraceKontrabon;
+use App\Trackingkontrabon;
+use Auth;
+use Illuminate\Http\Request;
+
+class InvoiceController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index($id)
+    {
+        $kontrabon = Kontrabon::find($id);
+        $data = Invoice::with('kontrabon')->where('id_kontrabon',$id)->get();
+        return view('invoice.index',compact('data','kontrabon'));
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function create()
+    {
+        //
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function store(Request $request)
+    {
+        $cekinvoice = Invoice::where('id_kontrabon',$request->id_kontrabon)->where('no_invoice',$request->no_invoice)->get();
+        if (count($cekinvoice) > 0) {
+            $notif = 'failed';
+            $pesan = 'No invoice '.$request->no_invoice.' di kontrabon ini sudah ada harap masukan no invoice yang berbeda';
+            return back()->with($notif,$pesan);
+        }
+        $cek = Kontrabon::find($request->id_kontrabon);
+        $logskontrabon = array(
+            'no_kontrabon' => $cek->no_kontrabon,
+            'deskripsi' => 'No Invoice '.$request->no_invoice.' berhasil di buat',
+            'id_divisi' => $cek->id_divisi);
+        $request->request->add(['status_invoice' => '0','divisi_from' => Auth::User()->id_divisi]);
+        if ($request->hasFile('invoice_upload_name')) {
+            $file = $request->file('invoice_upload_name');
+            $extention = $file->getClientOriginalExtension();
+            $newname = 'invoice'.date('jnyHis',strtotime(date('Y-m-d H:i:s'))).'.'.$extention;
+            $folderupload = public_path('file/invoice');
+            $file->move($folderupload, $newname);
+            $request->request->add(['invoice_upload' => $newname]);
+        }
+        if ($request->hasFile('pajak_upload_name')) {
+            $file = $request->file('pajak_upload_name');
+            $extention = $file->getClientOriginalExtension();
+            $newname = 'pajak'.date('jnyHis',strtotime(date('Y-m-d H:i:s'))).'.'.$extention;
+            $folderupload = public_path('file/pajak');
+            $file->move($folderupload, $newname);
+            $request->request->add(['pajak_upload' => $newname]);
+        }
+        if ($request->hasFile('surat_jalan_merah_upload_name')) {
+            $file = $request->file('surat_jalan_merah_upload_name');
+            $extention = $file->getClientOriginalExtension();
+            $newname = 'surat_jalan_merah'.date('jnyHis',strtotime(date('Y-m-d H:i:s'))).'.'.$extention;
+            $folderupload = public_path('file/surat_jalan');
+            $file->move($folderupload, $newname);
+            $request->request->add(['surat_jalan_merah_upload' => $newname]);
+        }
+        if ($request->hasFile('surat_jalan_hijau_upload_name')) {
+            $file = $request->file('surat_jalan_hijau_upload_name');
+            $extention = $file->getClientOriginalExtension();
+            $newname = 'surat_jalan_hijau'.date('jnyHis',strtotime(date('Y-m-d H:i:s'))).'.'.$extention;
+            $folderupload = public_path('file/surat_jalan');
+            $file->move($folderupload, $newname);
+            $request->request->add(['surat_jalan_hijau_upload' => $newname]);
+        }
+        if ($request->hasFile('copy_po_upload_name')) {
+            $file = $request->file('copy_po_upload_name');
+            $extention = $file->getClientOriginalExtension();
+            $newname = 'copy_po'.date('jnyHis',strtotime(date('Y-m-d H:i:s'))).'.'.$extention;
+            $folderupload = public_path('file/copy_po');
+            $file->move($folderupload, $newname);
+            $request->request->add(['copy_po_upload' => $newname]);
+        }
+        if ($request->hasFile('surat_jalan_asli_upload_name')) {
+            $file = $request->file('surat_jalan_asli_upload_name');
+            $extention = $file->getClientOriginalExtension();
+            $newname = 'surat_jalan_asli'.date('jnyHis',strtotime(date('Y-m-d H:i:s'))).'.'.$extention;
+            $folderupload = public_path('file/surat_jalan');
+            $file->move($folderupload, $newname);
+            $request->request->add(['surat_jalan_asli_upload' => $newname]);
+        }
+        if ($request->hasFile('btb_upload_name')) {
+            $file = $request->file('btb_upload_name');
+            $extention = $file->getClientOriginalExtension();
+            $newname = 'btb'.date('jnyHis',strtotime(date('Y-m-d H:i:s'))).'.'.$extention;
+            $folderupload = public_path('file/btb');
+            $file->move($folderupload, $newname);
+            $request->request->add(['btb_upload' => $newname]);
+        }
+        if ($request->hasFile('copy_po_manual_upload_name')) {
+            $file = $request->file('copy_po_manual_upload_name');
+            $extention = $file->getClientOriginalExtension();
+            $newname = 'copy_po_manual'.date('jnyHis',strtotime(date('Y-m-d H:i:s'))).'.'.$extention;
+            $folderupload = public_path('file/copy_po');
+            $file->move($folderupload, $newname);
+            $request->request->add(['copy_po_manual_upload' => $newname]);
+        }
+        if ($request->hasFile('tanda_terima_upload_name')) {
+            $file = $request->file('tanda_terima_upload_name');
+            $extention = $file->getClientOriginalExtension();
+            $newname = 'tanda_terima'.date('jnyHis',strtotime(date('Y-m-d H:i:s'))).'.'.$extention;
+            $folderupload = public_path('file/tanda_terima');
+            $file->move($folderupload, $newname);
+            $request->request->add(['tanda_terima_upload' => $newname]);
+        }
+        \DB::beginTransaction();
+        try {
+            $data = Invoice::create($request->all());
+            Logskontrabon::create($logskontrabon);
+            \DB::commit();
+        } catch (\Exception $e) {
+            \DB::rollback();
+            $data = false;
+        }
+        $status = 'Buat';
+        $msg = 'Invoice';
+        $message = Global_function::notifikasi($data, $status, $msg);
+        $notif = $message['notif'];
+        $pesan = $message['pesan'];
+        return back()->with($notif,$pesan);
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param  \App\Invoice  $invoice
+     * @return \Illuminate\Http\Response
+     */
+    public function show(Invoice $invoice)
+    {
+        //
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     *
+     * @param  \App\Invoice  $invoice
+     * @return \Illuminate\Http\Response
+     */
+    public function edit($id)
+    {
+        $data = Invoice::find($id);
+        return response()->json($data);
+    }
+
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Invoice  $invoice
+     * @return \Illuminate\Http\Response
+     */
+    public function update(Request $request, Invoice $invoice)
+    {
+        $cek = Invoice::find($request->id);
+        // $request->except('_token','invoice_upload','pajak_upload','surat_jalan_merah_upload','surat_jalan_hijau_upload','copy_po_upload','surat_jalan_asli_upload','btb_hijau_upload','copy_po_manual_upload','tanda_terima_upload');
+        $input = $request->only(['id','no_invoice']);
+
+        $logskontrabon = array(
+            'no_kontrabon' => $cek->kontrabon->no_kontrabon,
+            'deskripsi' => 'No Invoice '.$request->no_invoice.' berhasil di edit',
+            'id_divisi' => $cek->kontrabon->id_divisi);
+
+        if ($request->hasFile('invoice_upload_name')) {
+            $file = $request->file('invoice_upload_name');
+            $extention = $file->getClientOriginalExtension();
+            $newname = $cek->invoice_upload;
+            $folderupload = public_path('file/invoice/');
+            unlink($folderupload.$newname);
+            $file->move($folderupload, $newname);
+            $request->request->add(['invoice_upload' => $newname]);
+        }
+        if ($request->hasFile('pajak_upload_name')) {
+            $file = $request->file('pajak_upload_name');
+            $extention = $file->getClientOriginalExtension();
+            $newname = $cek->pajak_upload;
+            $folderupload = public_path('file/pajak/');
+            unlink($folderupload.$newname);
+            $file->move($folderupload, $newname);
+            $request->request->add(['pajak_upload' => $newname]);
+        }
+        if ($request->hasFile('surat_jalan_merah_upload_name')) {
+            $file = $request->file('surat_jalan_merah_upload_name');
+            $extention = $file->getClientOriginalExtension();
+            $newname = $cek->surat_jalan_merah_upload;
+            $folderupload = public_path('file/surat_jalan/');
+            unlink($folderupload.$newname);
+            $file->move($folderupload, $newname);
+            $request->request->add(['surat_jalan_merah_upload' => $newname]);
+        }
+        if ($request->hasFile('surat_jalan_hijau_upload_name')) {
+            $file = $request->file('surat_jalan_hijau_upload_name');
+            $extention = $file->getClientOriginalExtension();
+            $newname = $cek->surat_jalan_hijau_upload;
+            $folderupload = public_path('file/surat_jalan/');
+            unlink($folderupload.$newname);
+            $file->move($folderupload, $newname);
+            $request->request->add(['surat_jalan_hijau_upload' => $newname]);
+        }
+        if ($request->hasFile('copy_po_upload_name')) {
+            $file = $request->file('copy_po_upload_name');
+            $extention = $file->getClientOriginalExtension();
+            $newname = $cek->copy_po_upload;
+            $folderupload = public_path('file/copy_po/');
+            unlink($folderupload.$newname);
+            $file->move($folderupload, $newname);
+            $request->request->add(['copy_po_upload' => $newname]);
+        }
+        if ($request->hasFile('surat_jalan_asli_upload_name')) {
+            $file = $request->file('surat_jalan_asli_upload_name');
+            $extention = $file->getClientOriginalExtension();
+            $newname = $cek->surat_jalan_asli_upload;
+            $folderupload = public_path('file/surat_jalan/');
+            unlink($folderupload.$newname);
+            $file->move($folderupload, $newname);
+            $request->request->add(['surat_jalan_asli_upload' => $newname]);
+        }
+        if ($request->hasFile('btb_upload_name')) {
+            $file = $request->file('btb_upload_name');
+            $extention = $file->getClientOriginalExtension();
+            $newname = $cek->btb_upload;
+            $folderupload = public_path('file/btb/');
+            unlink($folderupload.$newname);
+            $file->move($folderupload, $newname);
+            $request->request->add(['btb_upload' => $newname]);
+        }
+        if ($request->hasFile('copy_po_manual_upload_name')) {
+            $file = $request->file('copy_po_manual_upload_name');
+            $extention = $file->getClientOriginalExtension();
+            $newname = $cek->copy_po_manual_upload;
+            $folderupload = public_path('file/copy_po/');
+            unlink($folderupload.$newname);
+            $file->move($folderupload, $newname);
+            $request->request->add(['copy_po_manual_upload' => $newname]);
+        }
+        if ($request->hasFile('tanda_terima_upload_name')) {
+            $file = $request->file('tanda_terima_upload_name');
+            $extention = $file->getClientOriginalExtension();
+            $newname = $cek->tanda_terima_upload;
+            $folderupload = public_path('file/tanda_terima/');
+            unlink($folderupload.$newname);
+            $file->move($folderupload, $newname);
+            $request->request->add(['tanda_terima_upload' => $newname]);
+        }
+
+        \DB::beginTransaction();
+        try {
+            $data = $cek->update($input);
+            Logskontrabon::create($logskontrabon);
+            \DB::commit();
+        } catch (\Exception $e) {
+            \DB::rollback();
+            $data = false;
+        }
+        $status = 'Edit';
+        $msg = 'Invoice';
+        $message = Global_function::notifikasi($data, $status, $msg);
+        $notif = $message['notif'];
+        $pesan = $message['pesan'];
+        return back()->with($notif,$pesan);
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  \App\Invoice  $invoice
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy($id)
+    {
+        $cek = Invoice::find($id);
+        $logskontrabon = array(
+                    'no_kontrabon' => $cek->kontrabon->no_kontrabon,
+                    'deskripsi' => 'No Invoice '.$cek->no_invoice.' berhasil di hapus',
+                    'id_divisi' => $cek->kontrabon->id_divisi);
+        \DB::beginTransaction();
+        try {
+            $data = $cek->delete();
+            Logskontrabon::create($logskontrabon);
+            \DB::commit();
+        } catch (\Exception $e) {
+            \DB::rollback();
+            $data = false;
+        }
+        if ($data == true) {
+            if ($cek->invoice_upload != null) {
+                $folder = public_path('file/invoice/');
+                unlink($folder.$cek->invoice_upload);
+            }
+            if ($cek->pajak_upload != null) {
+                $folder = public_path('file/pajak/');
+                unlink($folder.$cek->pajak_upload);
+            }
+            if ($cek->surat_jalan_merah_upload != null) {
+                $folder = public_path('file/surat_jalan/');
+                unlink($folder.$cek->surat_jalan_merah_upload);
+            }
+            if ($cek->surat_jalan_hijau_upload != null) {
+                $folder = public_path('file/surat_jalan/');
+                unlink($folder.$cek->surat_jalan_hijau_upload);
+            }
+            if ($cek->surat_jalan_asli_upload != null) {
+                $folder = public_path('file/surat_jalan/');
+                unlink($folder.$cek->surat_jalan_asli_upload);
+            }
+            if ($cek->copy_po_upload != null) {
+                $folder = public_path('file/copy_po/');
+                unlink($folder.$cek->copy_po_upload);
+            }
+            if ($cek->copy_po_manual_upload != null) {
+                $folder = public_path('file/copy_po/');
+                unlink($folder.$cek->copy_po_manual_upload);
+            }
+            if ($cek->btb_upload != null) {
+                $folder = public_path('file/btb/');
+                unlink($folder.$cek->btb_upload);
+            }
+            if ($cek->tanda_terima_upload != null) {
+                $folder = public_path('file/tanda_terima/');
+                unlink($folder.$cek->tanda_terima_upload);
+            }
+        }
+        $status = 'Hapus';
+        $msg = 'Invoice';
+        $message = Global_function::notifikasi($data, $status, $msg);
+        $notif = $message['notif'];
+        $pesan = $message['pesan'];
+        return back()->with($notif,$pesan);
+    }
+
+    public function data(Request $request)
+    {
+        $data = Invoice::where('id_kontrabon',$request->id)->where('divisi_from',Auth::User()->id_divisi)->get();
+        return response()->json($data);
+    }
+
+    public function teruskan(Request $request)
+    {
+        $divisi_from = Auth::User()->id_divisi;
+        $tgl_from = date('Y-m-d H:i:s');
+        $divisi_to = $request->divisi;
+        $status = '1';
+        $request->request->add(['divisi_from' => $divisi_from, 'tgl_from' => $tgl_from, 'divisi_to' => $divisi_to, 'status_invoice' => $status]);
+        $requestall = $request->only('divisi_from','tgl_from','divisi_to','status_invoice');
+        $namedivisi_from = Divisi::find($divisi_from);
+        $namedivisi_to = Divisi::find($divisi_to);
+        $arraykontrabon = array();
+        if ($request->pilih_invoice == "all") {
+             $cek = Invoice::with('kontrabon')->where('id_kontrabon',$request->id_kontrabon)->where('divisi_from',Auth::User()->id_divisi);
+        }else{
+             $cek = Invoice::with('kontrabon')->whereIn('id',$request->no_invoice);
+        }
+        $info = $cek->get();
+        if (count($info) > 1) {
+            $some = 'beberapa';
+        }else{
+            $some = 'satu';
+        }
+        foreach ($info as $key => $value) {
+            $arraykontrabon[] .= $value->no_invoice;
+        }
+        $desctracking = count($arraykontrabon).' Invoice telah di teruskan ke divisi '.$namedivisi_to->divisi.' dengan rincian no invoice '.implode(',', $arraykontrabon);
+
+        $logskontrabon = array(
+            'no_kontrabon' => $info[0]->kontrabon->no_kontrabon,
+            'deskripsi' => 'No kontrabon '.$info[0]->kontrabon->no_kontrabon.' dengan '.$some.' invoice sudah di teruskan dari '.$namedivisi_from->divisi.' ke '.$namedivisi_to->divisi,
+            'id_divisi' => $divisi_from);
+
+        $trackingkontrabon = array(
+            'id_kontrabon' => $request->id_kontrabon,
+            'deskripsi' => $desctracking,
+            'divisi' => Auth::User()->id_divisi,
+            'status' => 3
+        );
+
+        $invoice = Invoice::where('id_kontrabon',$request->id_kontrabon)->get();
+        $messageemail = array();
+        $noinvoice = array();
+        $messageemail[] .='No kontrabon '.$info[0]->kontrabon->no_kontrabon.' dengan '.count($invoice).' invoice telah selesai, dengan no invoice <br>';
+        foreach ($invoice as $key => $value) {
+             $messageemail[] .= $value->no_invoice.'<br>';
+        }
+
+        $inputemail = array(
+            'email' => \Auth::User()->email,
+            'id_kontrabon' => $request->id_kontrabon,
+            'pesan' => implode('', $messageemail),
+            'status' => 0);
+
+        $cekemail = Email::where('id_kontrabon',$request->id_kontrabon)->where('email',\Auth::User()->email)->first();
+
+        \DB::beginTransaction();
+        try {
+            $data = $cek->update($requestall);
+            Trackingkontrabon::create($trackingkontrabon);
+            Logskontrabon::create($logskontrabon);
+            $request->request->add(['id_divisi' => $divisi_to]);
+            TraceKontrabon::create($request->only('id_kontrabon','id_divisi'));
+            if ($cekemail == null) {
+                Email::create($inputemail);
+            }
+            \DB::commit();
+        } catch (\Exception $e) {
+            \DB::rollback();
+            $data = false;
+        }
+        $status = 'Teruskan';
+        $msg = 'Kontrabon';
+        $message = Global_function::notifikasi($data, $status, $msg);
+        $notif = $message['notif'];
+        $pesan = $message['pesan'];
+        return back()->with($notif,$pesan);
+    }
+
+    public function terima(Request $request)
+    {
+        $cek = Invoice::where('id_kontrabon',$request->id)->where('divisi_to',Auth::User()->id_divisi)->where('status_invoice',1);
+        $request->request->add([
+            'divisi_from' => Auth::User()->id_divisi, 
+            'tgl_to' => date('Y-m-d H:i:s'),
+            'status_invoice' => '2']);
+        $result = Invoice::with('kontrabon')->where('id_kontrabon',$request->id)->where('divisi_to',Auth::User()->id_divisi)->where('status_invoice',1)->get(); 
+        $namedivisi_from = Divisi::find($result[0]->divisi_from);
+        $namedivisi_to = Divisi::find($result[0]->divisi_to);
+        if (count($result) > 1) {
+            $some = 'beberapa';
+        }else{
+            $some = 'satu';
+        }
+
+        $arraykontrabon = array();
+
+        foreach ($result as $key => $value) {
+            $arraykontrabon[] .= $value->no_invoice;
+        }
+
+        $desctracking = count($arraykontrabon).' Invoice telah di terima dari divisi '.$namedivisi_from->divisi.' dengan rincian no invoice '.implode(',', $arraykontrabon);
+
+        $logskontrabon = array(
+            'no_kontrabon' => $result[0]->kontrabon->no_kontrabon,
+            'deskripsi' => 'No kontrabon '.$result[0]->kontrabon->no_kontrabon.' dari divisi '.$namedivisi_from->divisi. ' telah di terima oleh divisi '.$namedivisi_to->divisi.' dengan '.$some.' Invoice',
+            'id_divisi' => Auth::User()->id_divisi);
+
+        $trackingkontrabon = array(
+            'id_kontrabon' => $request->id,
+            'deskripsi' => $desctracking,
+            'divisi' => Auth::User()->id_divisi,
+            'status' => 4
+        );
+
+        $invoice = Invoice::where('id_kontrabon',$request->id)->get();
+        $messageemail = array();
+        $noinvoice = array();
+        $messageemail[] .='No kontrabon '.$result[0]->kontrabon->no_kontrabon.' dengan '.count($invoice).' invoice telah selesai, dengan no invoice <br>';
+        foreach ($invoice as $key => $value) {
+             $messageemail[] .= $value->no_invoice.'<br>';
+        }
+
+        $inputemail = array(
+            'email' => \Auth::User()->email,
+            'id_kontrabon' => $request->id,
+            'pesan' => implode('', $messageemail),
+            'status' => 0);
+
+        $cekemail = Email::where('id_kontrabon',$request->id)->where('email',\Auth::User()->email)->first();
+
+        \DB::beginTransaction();
+        try {    
+            $data = $cek->update($request->only('divisi_from','tgl_to','status_invoice'));
+            Trackingkontrabon::create($trackingkontrabon);
+            Logskontrabon::create($logskontrabon);
+            TraceKontrabon::create(['id_kontrabon' => $request->id,'id_divisi' => Auth::User()->id_divisi]);
+            if ($cekemail == null) {
+                Email::create($inputemail);
+            }
+            \DB::commit();
+        } catch (\Exception $e) {
+            \DB::rollback();
+            $data = false;
+        }
+
+        if ($data == true) {
+            $status = '1';
+        }else{
+            $status = '0';
+        }
+        return response()->json($status);
+    }
+
+    public function bayar($id)
+    {
+        $cek = Invoice::with('kontrabon')->where('id',$id)->first();
+        $logskontrabon = array(
+            'no_kontrabon' => $cek->kontrabon->no_kontrabon,
+            'deskripsi' => 'No kontrabon '.$cek->kontrabon->no_kontrabon.' telah di lakukan pembayaran',
+            'id_divisi' => Auth::User()->id_divisi);
+
+        $desctracking = 'No Invoice '.$cek->no_invoice.' telah di bayar';
+
+        $trackingkontrabon = array(
+            'id_kontrabon' => $cek->id_kontrabon,
+            'deskripsi' => $desctracking,
+            'divisi' => Auth::User()->id_divisi,
+            'status' => 5
+        );
+
+        \DB::beginTransaction();
+        try {
+            $data = $cek->update(['status_bayar'=>'1']);
+            Trackingkontrabon::create($trackingkontrabon);
+            Logskontrabon::create($logskontrabon);
+            TraceKontrabon::create(['id_kontrabon' => $cek->id_kontrabon,'id_divisi' => Auth::User()->id_divisi]);
+            \DB::commit();    
+        } catch (\Exception $e) {
+            \DB::rollback();
+            $data = false;
+        }
+
+        $status = 'Bayar';
+        $msg = 'Invoice';
+        $message = Global_function::notifikasi($data, $status, $msg);
+        $notif = $message['notif'];
+        $pesan = $message['pesan'];
+        return back()->with($notif,$pesan);
+    }
+
+    public function download($path, $id, $name)
+    {
+        if ($path == 'invoice') {
+            $folder = public_path('file/invoice/');
+            if (file_exists($folder.$name)) {
+                return response()->download($folder.$name);
+            }else{
+                return back()->with('failed','file yang anda download tidak ada di server');
+            }
+        }
+        if ($path == 'pajak') {
+            $folder = public_path('file/pajak/');
+            if (file_exists($folder.$name)) {
+                return response()->download($folder.$name);
+            }else{
+                return back()->with('failed','file yang anda download tidak ada di server');
+            }
+        }
+        if ($path == 'surat_jalan') {
+            $folder = public_path('file/surat_jalan/');
+            if (file_exists($folder.$name)) {
+                return response()->download($folder.$name);
+            }else{
+                return back()->with('failed','file yang anda download tidak ada di server');
+            }
+        }
+        if ($path == 'btb') {
+            $folder = public_path('file/btb/');
+            if (file_exists($folder.$name)) {
+                return response()->download($folder.$name);
+            }else{
+                return back()->with('failed','file yang anda download tidak ada di server');
+            }
+        }
+        if ($path == 'copy_po') {
+            $folder = public_path('file/copy_po/');
+            if (file_exists($folder.$name)) {
+                return response()->download($folder.$name);
+            }else{
+                return back()->with('failed','file yang anda download tidak ada di server');
+            }
+        }
+
+        if ($path == 'tanda_terima') {
+            $folder = public_path('file/tanda_terima/');
+            if (file_exists($folder.$name)) {
+                return response()->download($folder.$name);
+            }else{
+                return back()->with('failed','file yang anda download tidak ada di server');
+            }
+        }
+    }
+}

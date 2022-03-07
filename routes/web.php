@@ -1,0 +1,91 @@
+<?php
+
+/*
+|--------------------------------------------------------------------------
+| Web Routes
+|--------------------------------------------------------------------------
+|
+| Here is where you can register web routes for your application. These
+| routes are loaded by the RouteServiceProvider within a group which
+| contains the "web" middleware group. Now create something great!
+|
+*/
+
+//  {
+//     return redirect()->route('login');
+// });
+
+
+Route::get('/', 'DasboardController@login');
+Route::group(['middleware' => 'auth'], function(){
+Route::get('/dasboard', 'DasboardController@index')->name('kontrabon.dasboard');
+Route::resource('permissions', 'PermissionController', ['except' => ['update','edit','delete']]);
+Route::post('permissions/update', 'PermissionController@update')->name('permissions.update');
+Route::get('permissions/edit/{id}', 'PermissionController@edit');
+Route::get('permissions/delete/{id}', 'PermissionController@destroy');
+
+Route::resource('roles', RoleController::class);
+Route::get('roles/edit/{id}', 'RoleController@edit')->name('roles.edit');
+Route::post('roles/update', 'RoleController@update')->name('roles.update');
+Route::get('roles/delete/{id}', 'RoleController@destroy')->name('roles.delete');
+Route::get('roles/show/{id}', 'RoleController@show')->name('roles.show');
+Route::post('roles/updaterole', 'RoleController@updaterole')->name('roles.updaterole');
+
+#Route::resource('user_managements', User_managementController::class);
+
+Route::get('divisi', 'DivisiController@index')->name('divisi.index');
+Route::post('divisi/store', 'DivisiController@store')->name('divisi.store');
+Route::get('divisi/edit/{id}', 'DivisiController@edit')->name('divisi.edit');
+Route::post('divisi/update', 'DivisiController@update')->name('divisi.update');
+Route::get('divisi/delete/{id}', 'DivisiController@destroy')->name('divisi.delete');
+
+Route::get('user/profile', 'UserController@profile')->name('user.profile');
+Route::post('user/profile/update', 'UserController@updateprofile')->name('user.updateprofile');
+Route::get('user', 'UserController@index')->name('user.index');
+Route::post('user/store', 'UserController@store')->name('user.store');
+Route::get('user/edit/{id}', 'UserController@edit')->name('user.edit');
+Route::post('user/update', 'UserController@update')->name('user.update');
+Route::get('user/delete/{id}', 'UserController@destroy')->name('user.delete');
+
+Route::get('kontrabon','KontrabonController@index')->name('kontrabon.index');
+Route::post('kontrabon/store','KontrabonController@store')->name('kontrabon.store');
+Route::get('kontrabon/edit/{id}', 'KontrabonController@edit')->name('kontrabon.edit');
+Route::post('kontrabon/update','KontrabonController@update')->name('kontrabon.update');
+Route::get('kontrabon/delete/{id}', 'KontrabonController@destroy')->name('kontrabon.delete');
+Route::get('kontrabon/request/acc/{id}', 'KontrabonController@requestacc');
+
+Route::get('kontrabon/acc','AcckontrabonController@index')->name('kontrabon.acc');
+Route::post('kontrabon/acc/store','AcckontrabonController@store')->name('Acckontrabon.store');
+
+Route::get('invoice/{id}','InvoiceController@index')->name('invoice');
+Route::post('invoice/store','InvoiceController@store')->name('invoice.store');
+Route::get('invoice/edit/{id}','InvoiceController@edit')->name('invoice.edit');
+Route::post('invoice/update','InvoiceController@update')->name('invoice.update');
+Route::get('invoice/delete/{id}', 'InvoiceController@destroy')->name('invoice.delete');
+Route::post('invoice/upload','InvoiceController@upload')->name('invoice.upload');
+Route::get('invoice/download/{path}/{id}/{name}','InvoiceController@download')->name('invoice.download');
+
+Route::post('kontrabon/data', 'InvoiceController@data')->name('invoice.data');
+Route::post('invoice/teruskan', 'InvoiceController@teruskan')->name('invoice.teruskan');
+Route::get('invoice/bayar/{id}', 'InvoiceController@bayar')->name('invoice.bayar');
+Route::post('kontrabon/terima', 'InvoiceController@terima')->name('invoice.terima');
+Route::get('kontrabon/selesai/{id}', 'KontrabonController@selesai')->name('kontrabon.selesai');
+Route::get('kontrabon/redirect/{id}', 'KontrabonController@redirect')->name('kontrabon.redirect');
+
+Route::get('tracking/kontrabon/{id}', 'TrackingkontrabonController@index')->name('tracking.kontrabon');
+
+Route::get('mail/send/{id}', 'EmailController@sendmail')->name('mail.send');
+
+Route::get('kontrabon/complete','KontrabonController@complete')->name('kontrabon.complete');
+
+Route::get('laporan','LaporanController@index')->name('laporan.index');
+Route::post('search','KontrabonController@search')->name('data.kontrabon');
+Route::post('download','LaporanController@download')->name('laporan.download');
+});
+Auth::routes();
+
+#Route::get('/home', 'HomeController@index')->name('home');
+
+// Auth::routes();
+
+// Route::get('/home', 'HomeController@index')->name('home');

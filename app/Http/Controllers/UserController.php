@@ -1,0 +1,220 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Divisi;
+use App\Http\Global_function;
+use Spatie\Permission\Models\Role;
+use App\User;
+use Hash;
+use Illuminate\Http\Request;
+use Gate;
+use Symfony\Component\HttpFoundation\Response;
+
+class UserController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index()
+    {
+        abort_if(Gate::denies('menu_user'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+
+        $data = User::with('divisi')->get();
+        $divisi = Divisi::all();
+        $divisiupdate = $divisi;
+        $role = Role::all();
+        $updaterole = $role;
+        return view('user.index', compact('data','divisi','divisiupdate','role','updaterole'));
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function create()
+    {
+        //
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function store(Request $request)
+    {
+        abort_if(Gate::denies('menu_user'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+
+        $this->validate($request, [
+            'nik' => 'required',
+            'name' => 'required',
+            'email' => 'required|email',
+            'password' => 'required',
+            'role' => 'required',
+            'id_divisi' => 'required',
+        ]);
+        $ceknik = User::where('nik',$request->nik)->first();
+        if ($ceknik != null) {
+            return back()->with('failed','Nik sudah ada, mohon gunakan nik lain');
+        }
+        $cekemail = User::where('email',$request->email)->first();
+        if ($cekemail != null) {
+            return back()->with('failed','email sudah ada, mohon gunakan email lain');
+        }
+        $flag_pimpinan = isset($request->flag_pimpinan) ? '1' : null;
+        $request->request->add(['flag_pimpinan' => $flag_pimpinan]);
+        $request->request->add(['password' => hash::make($request->password)]);
+        \DB::beginTransaction();
+        try {
+            $data = User::create($request->all());
+            $data->assignRole($request->input('role'));
+            \DB::commit();
+        } catch (\Exception $e) {
+            \DB::rollback();
+            $data = false;
+        }
+        $msg = 'Simpan';
+        $status = 'User';
+        $message = Global_function::notifikasi($data, $msg, $status);
+        $notif = $message['notif'];
+        $pesan = $message['pesan'];
+        return back()->with($notif,$pesan);
+    }
+    /**
+     * Display the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function show($id)
+    {
+        //
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function edit($id)
+    {
+        abort_if(Gate::denies('menu_user'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+
+        $data = \DB::Table("users")->leftjoin("model_has_roles","model_has_roles.model_id","=","users.id")->where('users.id', $id)->first();
+        // $data = User::find($id);
+        return response()->json($data);
+    }
+
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function update(Request $request)
+    {
+        abort_if(Gate::denies('menu_user'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+
+        $this->validate($request, [
+            'nik' => 'required',
+            'name' => 'required',
+            'role' => 'required',
+            'email' => 'required|email',
+            'id_divisi' => 'required',
+        ]);
+
+        $update = [
+            'nik' => $request->nik,
+            'name' => $request->name,
+            'email' => $request->email,
+            'id_divisi' => $request->id_divisi,
+            'flag_pimpinan' => isset($request->flag_pimpinan) ? '1' : null,
+        ];
+        if ($request->password != null) {
+            $password = hash::make($request->password);
+            $pos = count($update);
+            $val = array('password' => $password);
+            $update = array_merge(array_slice($update, 0, $pos), $val, array_slice($update, $pos));
+        };
+        $data = User::find($request->id_update);
+        \DB::beginTransaction();
+        try {
+            $data->update($update);
+            \DB::table('model_has_roles')->where('model_id',$request->id_update)->delete();
+            $data->assignRole($request->input('role'));
+            \DB::commit(); 
+        } catch (\Exception $e) {
+            \DB::rollback();
+            $data = false;
+        }
+        $msg = 'Update';
+        $status = 'User';
+        $message = Global_function::notifikasi($data, $msg, $status);
+        $notif = $message['notif'];
+        $pesan = $message['pesan'];
+        return back()->with($notif,$pesan);
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy($id)
+    {
+        abort_if(Gate::denies('menu_user'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+        
+        $data = User::find($id)->delete();
+        $status = 'hapus';
+        $msg = 'User';
+        $message = Global_function::notifikasi($data,$status,$msg);
+        $notif = $message['notif'];
+        $pesan = $message['pesan'];
+        return back()->with($notif,$pesan);
+    }
+
+    public function profile()
+    {
+        $data = User::with('divisi')->where('id',\Auth::User()->id)->first();
+        $divisi = Divisi::all();
+        return view('user.profile', compact('data','divisi'));
+    }
+
+    public function updateprofile(Request $request)
+    {
+        $update = [
+            'name' => $request->name,
+            'email' => $request->email,
+        ];
+        if ($request->password != null) {
+            $password = hash::make($request->password);
+            $pos = count($update);
+            $val = array('password' => $password);
+            $update = array_merge(array_slice($update, 0, $pos), $val, array_slice($update, $pos));
+        };
+        $data = User::find($request->id_update);
+        \DB::beginTransaction();
+        try {
+            $data->update($update);
+            \DB::commit(); 
+        } catch (\Exception $e) {
+            \DB::rollback();
+            $data = false;
+        }
+        $msg = 'Update';
+        $status = 'User';
+        $message = Global_function::notifikasi($data, $msg, $status);
+        $notif = $message['notif'];
+        $pesan = $message['pesan'];
+        return back()->with($notif,$pesan);
+    }
+
+}

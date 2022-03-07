@@ -1,0 +1,296 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Divisi;
+use App\Http\Global_function;
+use App\Kontrabon;
+use App\Logskontrabon;
+use App\TraceKontrabon;
+use App\Trackingkontrabon;
+use Auth;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
+use Gate;
+use Symfony\Component\HttpFoundation\Response;
+
+class KontrabonController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index()
+    {
+        abort_if(Gate::denies('menu_kontrabon'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+
+        $jenis = collect(['RM' => 'Ekpedisi','supplier' => 'Supplier', 'po' => 'Po Manual'])->prepend('Pilih Jenis');
+        $jenisupdate = $jenis;
+
+        if (Auth::User()->isadmin = 1) {
+            $data = Kontrabon::all();
+        }else if (Auth::User()->flag_pimpinan = 1) {
+            $data = Kontrabon::where('status',1)->get();
+        }else{
+            $data = Kontrabon::select('kontrabon.*')->leftjoin("trace_kontrabon","trace_kontrabon.id_kontrabon","=","kontrabon.id")->where('trace_kontrabon.id_divisi',Auth::User()->id_divisi)->where('kontrabon.status','<','3')->distinct()->get();
+        }
+        $divisi = Divisi::all()->except(Auth::User()->divisi->id);
+        return view('kontrabon.index',compact('jenis','data','jenisupdate','divisi'));
+    }
+
+    public function complete()
+    {
+        abort_if(Gate::denies('menu_CB_komplit'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+
+        $data = Kontrabon::select('kontrabon.*')->leftjoin("trace_kontrabon","trace_kontrabon.id_kontrabon","=","kontrabon.id")->where('trace_kontrabon.id_divisi',Auth::User()->id_divisi)->where('kontrabon.status','=','3')->distinct()->get();
+        
+        return view('kontrabon.complete',compact('data'));
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function create()
+    {
+        //
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function store(Request $request)
+    {
+        abort_if(Gate::denies('tambah_contrabon'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+
+        $cek = Kontrabon::all();
+        if (count($cek) < 1) {
+            $row = 1;
+        }else{
+            $row = Kontrabon::max('id');
+        }
+        $no_kontrabon = 'CB'.sprintf("%04s", $row);
+        $status = 0;
+        $tanggal = date('y-m-d H:i:s');
+        $id_divisi = Auth::User()->id_divisi;
+        $totaldocument = count($request->totaldocuments);
+
+        $request->request->add([
+            'no_kontrabon' => $no_kontrabon, 
+            'status' => $status, 
+            'tanggal' => $tanggal,
+            'id_divisi' => $id_divisi,
+            'totaldocument' => $totaldocument]);
+        
+        $jumlah_tagihan = str_replace(',', '', $request->jumlah_tagihan);
+        $request->request->add(['jumlah_tagihan' => $jumlah_tagihan]);
+
+        \DB::beginTransaction();
+        try {
+            $data = Kontrabon::create($request->all());
+            $trackingkontrabon = array(
+                'id_kontrabon' => $data->id,
+                'deskripsi' => 'No Kontrabon '.$no_kontrabon.' Telah di buat',
+                'divisi' => Auth::User()->id_divisi,
+                'status' => 0);
+            Trackingkontrabon::create($trackingkontrabon);
+            $deskripsi = "kontrabon di buat";
+            $request->request->add(['deskripsi' => $deskripsi]);
+            Logskontrabon::create($request->all());
+            $request->request->add(['id_kontrabon' => $data->id]);
+            TraceKontrabon::create($request->only('id_kontrabon','id_divisi'));
+            \DB::commit();
+        } catch (\Exception $e) {
+            \DB::rollback();
+            $data = false;
+        }
+
+        $msg = 'Kontrabon';
+        $status = 'Dibuat';
+        $message = Global_function::notifikasi($data, $status, $msg);
+        $notif = $message['notif'];
+        $pesan = $message['pesan'];
+        return back()->with($notif,$pesan);
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param  \App\Kontrabon  $kontrabon
+     * @return \Illuminate\Http\Response
+     */
+    public function show(Kontrabon $kontrabon)
+    {
+        //
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     *
+     * @param  \App\Kontrabon  $kontrabon
+     * @return \Illuminate\Http\Response
+     */
+    public function edit($id)
+    {
+        abort_if(Gate::denies('tambah_contrabon'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+
+        $data = Kontrabon::find($id);
+        return response()->json($data);
+    }
+
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Kontrabon  $kontrabon
+     * @return \Illuminate\Http\Response
+     */
+    public function update(Request $request, Kontrabon $kontrabon)
+    {
+        abort_if(Gate::denies('tambah_contrabon'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+
+        $jumlah_tagihan = str_replace(',', '', $request->jumlah_tagihan);
+        $request->except(['_token']);
+        $request->request->add(['jumlah_tagihan' => $jumlah_tagihan]);
+        $cek = Kontrabon::find($request->id);
+        \DB::beginTransaction();
+        try {
+            $data = $cek->update($request->all());
+            $deskripsi = "kontrabon di edit";
+            $request->request->add(['deskripsi' => $deskripsi,'no_kontrabon' => $cek->no_kontrabon,'id_divisi' => $cek->id_divisi]);
+            Logskontrabon::create($request->all());
+            \DB::commit();
+        } catch (\Exception $e) {
+            \DB::rollback();
+            $data = false;
+        }
+
+        $msg = 'Kontrabon';
+        $status = 'Update';
+        $message = Global_function::notifikasi($data, $status, $msg);
+        $notif = $message['notif'];
+        $pesan = $message['pesan'];
+        return back()->with($notif,$pesan);
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  \App\Kontrabon  $kontrabon
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy($id)
+    {
+        abort_if(Gate::denies('tambah_contrabon'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+
+        $cek = Kontrabon::find($id);
+        if ($cek == null) {
+            $data = false;
+        }
+        $inputlogs = array(
+            'no_kontrabon' => $cek->no_kontrabon,
+            'deskripsi' => 'Kontrabon di Hapus',
+            'id_divisi' => $cek->id_divisi);
+        \DB::beginTransaction();
+        try {
+            $data = $cek->delete();
+            Logskontrabon::create($inputlogs);
+            \DB::commit();
+        } catch (\Exception $e) {
+            \DB::rollback();
+            $data = false;
+        }
+        $status = 'Hapus';
+        $msg = 'Kontrabon';
+        $message = Global_function::notifikasi($data, $status, $msg);
+        $notif = $message['notif'];
+        $pesan = $message['pesan'];
+        return back()->with($notif,$pesan);
+    }
+
+    public function requestacc($id)
+    {
+        abort_if(Gate::denies('tambah_contrabon'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+
+        $cek = Kontrabon::find($id);
+        $inputlogs = array(
+            'no_kontrabon' => $cek->no_kontrabon,
+            'deskripsi' => 'Meminta acc head',
+            'id_divisi' => $cek->id_divisi);
+
+        \DB::beginTransaction();
+        try {
+            $data = $cek->update(['status' => 1]);
+            Logskontrabon::create($inputlogs);
+            \DB::commit();
+        } catch (\Exception $e) {
+            \DB::rollback();
+            $data = false;
+        }
+
+        $status = 'teruskan ke Head';
+        $msg = 'Kontrabon';
+        $message = Global_function::notifikasi($data, $status, $msg);
+        $notif = $message['notif'];
+        $pesan = $message['pesan'];
+        return back()->with($notif,$pesan);
+    }
+
+    public function selesai($id)
+    {
+        abort_if(Gate::denies('tambah_contrabon'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+        
+        $cek = Kontrabon::find($id);
+
+        $inputlogs = array(
+            'no_kontrabon' => $cek->no_kontrabon,
+            'deskripsi' => 'Kontrabon Komplit',
+            'id_divisi' => Auth::User()->id_divisi);
+
+        $desctracking = 'No Kontrabon '.$cek->no_kontrabon.' telah di selesai';
+
+        $trackingkontrabon = array(
+            'id_kontrabon' => $id,
+            'deskripsi' => $desctracking,
+            'divisi' => Auth::User()->id_divisi,
+            'status' => 6
+        );
+
+        \DB::beginTransaction();
+        try {
+            $data = $cek->update(['status' => 3]);
+            Trackingkontrabon::create($trackingkontrabon);
+            Logskontrabon::create($inputlogs);
+            \DB::commit();
+        } catch (\Exception $e) {
+            \DB::rollback();
+            $data = false;
+        }
+
+        if ($data == true) {
+            $status = 1;
+        }else{
+            $status = 1;
+        }
+
+        return response()->json($status);
+    }
+
+    public function redirect($id)
+    {
+        $cek = Kontrabon::find($id);
+        $message = 'No Kontrabon '.$cek->no_kontrabon.' telah selesai';
+        return redirect()->route('kontrabon.index')->with('success',$message);
+    }
+
+    public function search(Request $request)
+    {
+        $data = Kontrabon::where('no_kontrabon','like', '%'.$request->no.'%')->get();
+        return response()->json($data);
+    }
+}

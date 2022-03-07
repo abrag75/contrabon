@@ -1,0 +1,36 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+class CreateTrackingkontrabonsTable extends Migration
+{
+    /**
+     * Run the migrations.
+     *
+     * @return void
+     */
+    public function up()
+    {
+        Schema::create('trackingkontrabons', function (Blueprint $table) {
+            $table->bigIncrements('id');
+            $table->bigInteger('id_kontrabon')->unsigned()->index()->nullable();
+            $table->foreign('id_kontrabon')->references('id')->on('kontrabon')->onDelete('cascade');
+            $table->string('deskripsi');
+            $table->bigInteger('divisi');
+            $table->integer('status');
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     *
+     * @return void
+     */
+    public function down()
+    {
+        Schema::dropIfExists('trackingkontrabons');
+    }
+}
