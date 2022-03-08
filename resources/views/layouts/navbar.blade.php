@@ -10,7 +10,7 @@
     </ul>
 
     <!-- Right navbar links -->
-    <ul class="navbar-nav ml-auto">    
+    {{-- <ul class="navbar-nav ml-auto">    
       <!-- Notifications Dropdown Menu -->
       <li class="nav-item dropdown">
         <a class="nav-link" data-toggle="dropdown" href="#">
@@ -43,5 +43,5 @@
           <i class="fas fa-expand-arrows-alt"></i>
         </a>
       </li>
-    </ul>
+    </ul> --}}
   </nav>
