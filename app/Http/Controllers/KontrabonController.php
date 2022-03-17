@@ -29,14 +29,15 @@ class KontrabonController extends Controller
         $jenisupdate = $jenis;
 
         if (Auth::User()->isadmin = 1) {
-            $data = Kontrabon::all();
+            $data = Kontrabon::where('status','<',3)->get();
         }else if (Auth::User()->flag_pimpinan = 1) {
-            $data = Kontrabon::where('status',1)->get();
+            $data = Kontrabon::where('status','<',3)->get();
         }else{
             $data = Kontrabon::select('kontrabon.*')->leftjoin("trace_kontrabon","trace_kontrabon.id_kontrabon","=","kontrabon.id")->where('trace_kontrabon.id_divisi',Auth::User()->id_divisi)->where('kontrabon.status','<','3')->distinct()->get();
         }
         $divisi = Divisi::all()->except(Auth::User()->divisi->id);
-        return view('kontrabon.index',compact('jenis','data','jenisupdate','divisi'));
+        $cekdivisi = Divisi::where('id', Auth::User()->divisi->id)->first();
+        return view('kontrabon.index',compact('jenis','data','jenisupdate','divisi','cekdivisi'));
     }
 
     public function complete()
@@ -68,13 +69,13 @@ class KontrabonController extends Controller
     {
         abort_if(Gate::denies('tambah_contrabon'), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
-        $cek = Kontrabon::all();
-        if (count($cek) < 1) {
+        $cek = Kontrabon::count();
+        if ($cek < 1) {
             $row = 1;
         }else{
             $row = Kontrabon::max('id');
         }
-        $no_kontrabon = 'CB'.sprintf("%04s", $row);
+        $no_kontrabon = 'CB'.sprintf("%04s", $row+1);
         $status = 0;
         $tanggal = date('y-m-d H:i:s');
         $id_divisi = Auth::User()->id_divisi;

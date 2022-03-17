@@ -83,9 +83,11 @@
                                     <div class="btn-group ">
                                         <a href="{{route('invoice', $row->id)}}" class="btn btn-sm btn-info"><span>Invoice</span></a>
                                         @if($row->status < 1)
-                                        <button type="button" class="btn btn-sm btn-success update" data-id="{{$row->id}}">Update</button>
-                                        <button type="button" class="btn btn-sm btn-primary acc" data-id="{{$row->id}}">Acc</button>
-                                        <button type="button" class="btn btn-sm btn-danger delete" data-id="{{$row->id}}">Hapus</button>
+                                        @can('tambah_contrabon')
+                                            <button type="button" class="btn btn-sm btn-success update" data-id="{{$row->id}}">Update</button>
+                                            <button type="button" class="btn btn-sm btn-primary acc" data-id="{{$row->id}}">Acc</button>
+                                            <button type="button" class="btn btn-sm btn-danger delete" data-id="{{$row->id}}">Hapus</button>
+                                        @endcan
                                         @elseif($row->status == 2)
 
                                         @php 
@@ -104,17 +106,15 @@
                                         }else{
                                             $statusbayar = 0;
                                         }
-
-                                        $cekdivisi = App\Divisi::find(Auth::User()->id_divisi)->first();
                                         @endphp
 
                                         @if($totalinvoice > 0)
                                             @if($statusbayar > 0)
-                                                @if($cekdivisi->divisi == 'FINANCE')
+                                                @can('tambah_contrabon')
                                                     @if($row->status < 3)
                                                         <button type="button" class="btn btn-sm btn-danger selesai selesai{{$row->id}}" data-id="{{$row->id}}">Selesai</button>
                                                     @endif
-                                                @endif
+                                                @endcan
                                             @else
                                                 <button type="button" class="btn btn-sm btn-success teruskan" data-id="{{$row->id}}">Teruskan</button>
                                             @endif
@@ -308,18 +308,18 @@
                         </div>
                         <!-- /.card-header -->
                         <div class="card-body">
-                            <div class="form-group row">
-                                <label for="jenis" class="col-6 col-form-label">Jenis</label>
-                                <div class="col-6">
-                                    <input type="hidden" name="id" id="id_update">
-                                    <select class="form-control select2" style="width: 100%;" name="jenis" id="jenis_cb">
+                            {{-- <div class="form-group row"> --}}
+                                {{-- <label for="jenis" class="col-6 col-form-label">Jenis</label> --}}
+                                {{-- <div class="col-6"> --}}
+                                    {{-- <select class="form-control select2" style="width: 100%;" name="jenis" id="jenis_cb">
                                         @foreach($jenisupdate as $id => $jenis)
                                         <option value="{{$id}}">{{$jenis}}</option>
                                         @endforeach
-                                    </select>
-                                </div>
-                            </div>
+                                    </select> --}}
+                                {{-- </div> --}}
+                            {{-- </div> --}}
                             <div class="form-group row">
+                                <input type="hidden" name="id" id="id_update">
                                 <label for="supplier" class="col-6 col-form-label">Nama Suplier</label>
                                 <div class="col-6">
                                     <input type="text" name='supplier' id="supplier" class="form-control" placeholder="Input Supplier">
@@ -539,7 +539,7 @@
                     $("#id_update").val(data.id);
                     $("#jenis_cb").val(data.jenis).change();
                     $("#supplier").val(data.supplier);
-                    $("#jumlah_tagihan").val(data.jumlah_tagihan);
+                    $("#jumlah_tagihan").val(formatCurrency(data.jumlah_tagihan));
                     $("#modal-update").modal('show');
                 }
             });
@@ -864,6 +864,23 @@
             $(".iscopy_po_manual").prop('checked',false);
             $(".istanda_terima").prop('checked',false);
         }
-    })
+
+        function formatCurrency(angka, prefix){
+            var number_string = angka.replace(/[^,\d]/g, '').toString(),
+            split           = number_string.split(','),
+            sisa            = split[0].length % 3,
+            rupiah          = split[0].substr(0, sisa),
+            ribuan          = split[0].substr(sisa).match(/\d{3}/gi);
+        
+            // tambahkan titik jika yang di input sudah menjadi angka ribuan
+            if(ribuan){
+                separator = sisa ? ',' : '';
+                rupiah += separator + ribuan.join(',');
+            }
+        
+            rupiah = split[1] != undefined ? rupiah + ',' + split[1] : rupiah;
+            return prefix == undefined ? rupiah : (rupiah ? 'Rp. ' + rupiah : '');
+        }
+    });
 </script>
 @endsection
