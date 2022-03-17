@@ -33,13 +33,14 @@ class LoginController extends Controller
     protected function redirectTo()
     {
         // return redirect()->route('user.index');
-        if(\Auth::User()->isadmin == 1){
-            return route('kontrabon.dasboard');
-        }
-        if(\Auth::User()->flag_pimpinan == 1){
-            return route('kontrabon.acc');
+        if(\Auth::User()->isadmin < 1){
+            if(\Auth::User()->flag_pimpinan == 1){
+                return route('kontrabon.acc');
+            }else{
+                return route('kontrabon.index');
+            }
         }else{
-            return route('kontrabon.index');
+            return route('kontrabon.dasboard');
         }
     }
 

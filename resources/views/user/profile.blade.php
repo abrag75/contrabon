@@ -106,7 +106,7 @@
     <!-- /.modal-dialog -->
 </div>
 <!-- end modal -->
-<div id="url" style="display:none;">{{url('user/edit/')}}</div>
+<div id="url" style="display:none;">{{route('user.edit.profile')}}</div>
 @endsection
 @section('javascript')
 <script type="text/javascript">
@@ -153,7 +153,8 @@
             var id = $(this).data('id');
             var url = $("#url").html();
             $.ajax({
-                url :url+'/'+id,
+                url :url,
+                // +'/'+id,
                 type :"get",
                 headers: {
                     'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')

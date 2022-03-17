@@ -40,6 +40,7 @@ Route::post('divisi/update', 'DivisiController@update')->name('divisi.update');
 Route::get('divisi/delete/{id}', 'DivisiController@destroy')->name('divisi.delete');
 
 Route::get('user/profile', 'UserController@profile')->name('user.profile');
+Route::get('user/edit/profile', 'UserController@editprofile')->name('user.edit.profile');
 Route::post('user/profile/update', 'UserController@updateprofile')->name('user.updateprofile');
 Route::get('user', 'UserController@index')->name('user.index');
 Route::post('user/store', 'UserController@store')->name('user.store');

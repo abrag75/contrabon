@@ -188,6 +188,12 @@ class UserController extends Controller
         return view('user.profile', compact('data','divisi'));
     }
 
+    public function editprofile()
+    {
+        $data = \DB::Table("users")->leftjoin("model_has_roles","model_has_roles.model_id","=","users.id")->where('users.id', \Auth::User()->id)->first();
+        return response()->json($data);
+    }
+
     public function updateprofile(Request $request)
     {
         $update = [
