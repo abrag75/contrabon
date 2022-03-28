@@ -24,7 +24,7 @@
                               <th>Jenis Suplier</th>
                               <th>Nama Suplier</th>
                               <th>Jumlah Tagihan</th>
-                              <th>Tanggal Bayar</th>
+                              <th width="10px">Tanggal Bayar</th>
                               <th></th>
                             </tr>
                         </thead>
@@ -34,7 +34,7 @@
                             @foreach($data as $row)
                             <tr>
                                 <td>{{$no++}}</td>
-                                <td>{{$row->no_kontrabon}}</td>
+                                <td><a href="{{route('tracking.kontrabon', $row->no_kontrabon)}}">{{$row->no_kontrabon}}</a></td>
                                 <td>{{date('d/m/Y', strtotime($row->tanggal))}}</td>
                                 <td>
                                     @if($row->jenis == 'RM')
@@ -47,7 +47,7 @@
                                 </td>
                                 <td>{{$row->supplier}}</td>
                                 <td>{{number_format($row->jumlah_tagihan)}}</td>
-                                <td>{{$row->tanggal_bayar}}</td>
+                                <td>{{$row->ket_tanggal_bayar}}</td>
                                 <td>
                                     <div class="btn-group">
                                         <a href="{{route('invoice', $row->id)}}" class="btn btn-sm btn-info"><span>Invoice</span></a>
@@ -60,6 +60,11 @@
                         </tbody>
                     </table>
                 </div>
+
+                <form class="form-horizontal" id="form-acc" method="POST" action="{{route('Acckontrabon.store')}}" style="display:none;">
+                    @csrf
+                    <input type="hidden" name="id" id="id">
+                </form>
             </div>
             <!-- /.card-body -->
         </div>
@@ -219,7 +224,8 @@
               if (result.isConfirmed) {
                 var id = $(this).data('id');
                 $("#id").val(id);
-                $("#modal-default").modal('show');
+                $("#form-acc").submit();
+                // $("#modal-default").modal('show');
               }
             });
         });

@@ -27,10 +27,10 @@ class DasboardController extends Controller
         $datakontrabon = Kontrabon::with('invoice');
         $kontrabon = Kontrabon::all();
         $invoice = Invoice::all();
-        $cbbelumacc = Kontrabon::whereIn('status',['0','1'])->get();
-        $cbkomplit = Kontrabon::where('status',3)->get();
+        $cbbelumacc = Kontrabon::where('status','<',3)->get();
+        $cbkomplit = Kontrabon::where('status',6)->get();
         $cbthismonth = $datakontrabon->whereRaw('date_format(created_at, "%Y-%m") = "'.date('Y-m', strtotime(now())).'"')->get();
-        $totalinvoiceproses = Kontrabon::select('no_invoice.*')->leftjoin('invoices','kontrabon.id','=','invoices.id_kontrabon')->where('kontrabon.status',2)->count();
+        $totalinvoiceproses = Kontrabon::select('no_invoice.*')->leftjoin('invoices','kontrabon.id','=','invoices.id_kontrabon')->whereNotIn('kontrabon.status',['0','6'])->count();
         $totalinvhascash = Invoice::whereNotNull('status_bayar')->count();
         
         return view('kontrabon.dasboard',compact('totaldivisi','totaluser','kontrabon','invoice','cbbelumacc','cbkomplit','cbthismonth','datakontrabon','totalinvoiceproses','totalinvhascash'));

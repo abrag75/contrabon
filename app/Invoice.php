@@ -34,4 +34,9 @@ class Invoice extends Model
     {
         return $this->hasOne(Kontrabon::class, 'id','id_kontrabon');
     }
+
+    public function loginvoice()
+    {
+        return $this->belongsTo(loginvoice::class, 'id','id_invoice');
+    }
 }

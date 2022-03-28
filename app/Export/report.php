@@ -101,7 +101,8 @@ foreach ($data as $key => $value) {
     $worksheet->setCellValue('F'.$i, date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($value->updated_at)))->getStyle('F'.$i)->getNumberFormat()->setFormatCode("dd/mm/YYYY");
     $worksheet->setCellValue('G'.$i, App\Divisi::find($value->divisi_from)->divisi);
     $worksheet->setCellValue('H'.$i, ($value->status_bayar == '1') ? 'Lunas':'Belum Lunas');
-    $worksheet->setCellValue('I'.$i, date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($value->tanggal_bayar)))->getStyle('I'.$i)->getNumberFormat()->setFormatCode("dd/mm/YYYY");
+    $worksheet->setCellValue('I'.$i, $value->ket_tanggal_bayar);
+    #$worksheet->setCellValue('I'.$i, date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($value->tanggal_bayar)))->getStyle('I'.$i)->getNumberFormat()->setFormatCode("dd/mm/YYYY");
     $i++;
 }
 

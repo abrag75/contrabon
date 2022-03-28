@@ -8,10 +8,11 @@ use App\Kontrabon;
 use App\Logskontrabon;
 use App\TraceKontrabon;
 use App\Trackingkontrabon;
+use App\cektahun;
 use Auth;
+use Gate;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
-use Gate;
 use Symfony\Component\HttpFoundation\Response;
 
 class KontrabonController extends Controller
@@ -28,12 +29,12 @@ class KontrabonController extends Controller
         $jenis = collect(['RM' => 'Ekpedisi','supplier' => 'Supplier', 'po' => 'Po Manual'])->prepend('Pilih Jenis');
         $jenisupdate = $jenis;
 
-        if (Auth::User()->isadmin = 1) {
-            $data = Kontrabon::where('status','<',3)->get();
-        }else if (Auth::User()->flag_pimpinan = 1) {
-            $data = Kontrabon::where('status','<',3)->get();
+        \DB::EnableQuerylog();
+        if (Auth::User()->isadmin == 1) {
+            $data = Kontrabon::all();
         }else{
-            $data = Kontrabon::select('kontrabon.*')->leftjoin("trace_kontrabon","trace_kontrabon.id_kontrabon","=","kontrabon.id")->where('trace_kontrabon.id_divisi',Auth::User()->id_divisi)->where('kontrabon.status','<','3')->distinct()->get();
+            $data = Kontrabon::select('kontrabon.*')->leftjoin("trace_kontrabon","trace_kontrabon.id_kontrabon","=","kontrabon.id")->where('trace_kontrabon.id_divisi',Auth::User()->id_divisi)
+            ->distinct()->get();
         }
         $divisi = Divisi::all()->except(Auth::User()->divisi->id);
         $cekdivisi = Divisi::where('id', Auth::User()->divisi->id)->first();
@@ -44,7 +45,7 @@ class KontrabonController extends Controller
     {
         abort_if(Gate::denies('menu_CB_komplit'), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
-        $data = Kontrabon::select('kontrabon.*')->leftjoin("trace_kontrabon","trace_kontrabon.id_kontrabon","=","kontrabon.id")->where('trace_kontrabon.id_divisi',Auth::User()->id_divisi)->where('kontrabon.status','=','3')->distinct()->get();
+        $data = Kontrabon::select('kontrabon.*')->leftjoin("trace_kontrabon","trace_kontrabon.id_kontrabon","=","kontrabon.id")->where('trace_kontrabon.id_divisi',Auth::User()->id_divisi)->where('kontrabon.status','=','6')->distinct()->get();
         
         return view('kontrabon.complete',compact('data'));
     }
@@ -69,20 +70,38 @@ class KontrabonController extends Controller
     {
         abort_if(Gate::denies('tambah_contrabon'), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
-        $cek = Kontrabon::count();
-        if ($cek < 1) {
+        $cek = Kontrabon::all();
+        if (count($cek) < 1) {
+            $newyear = 0;
             $row = 1;
         }else{
-            $row = Kontrabon::max('id');
+            $cektahun = cektahun::where('tahun',date('Y'))->count();
+            if ($cektahun < 1) {
+                $newyear = 0;
+                $row = 1;
+            }else{
+                $newyear = 1;
+                $lastnumber = Kontrabon::whereRaw("date_format(created_at, '%Y%') = ".date('Y')."")->max('runningid');
+                $row = $lastnumber+1;
+            }
         }
-        $no_kontrabon = 'CB'.sprintf("%04s", $row+1);
+        $no_kontrabon = 'CB'.date('Y').'-'.sprintf("%04s", $row);
         $status = 0;
         $tanggal = date('y-m-d H:i:s');
         $id_divisi = Auth::User()->id_divisi;
-        $totaldocument = count($request->totaldocuments);
+        if ($request->jenis == 'RM') {
+            $document = '4';
+        }elseif($request->jenis == 'supplier'){
+            $document = '5';
+        }elseif($request->jenis == 'po'){
+            $document = '4';
+        }
+        $totaldocument = $document;
+        #$totaldocument = isset($request->totaldocuments) ? count($request->totaldocuments) : 0;
 
         $request->request->add([
-            'no_kontrabon' => $no_kontrabon, 
+            'no_kontrabon' => $no_kontrabon,
+            'runningid' => $row, 
             'status' => $status, 
             'tanggal' => $tanggal,
             'id_divisi' => $id_divisi,
@@ -94,6 +113,9 @@ class KontrabonController extends Controller
         \DB::beginTransaction();
         try {
             $data = Kontrabon::create($request->all());
+            if ($newyear < 1) {
+                cektahun::create(['tahun' => date('Y')]);
+            }
             $trackingkontrabon = array(
                 'id_kontrabon' => $data->id,
                 'deskripsi' => 'No Kontrabon '.$no_kontrabon.' Telah di buat',
@@ -116,7 +138,11 @@ class KontrabonController extends Controller
         $message = Global_function::notifikasi($data, $status, $msg);
         $notif = $message['notif'];
         $pesan = $message['pesan'];
-        return back()->with($notif,$pesan);
+        if ($data == true) {
+            return redirect(url('/invoice/'.$data->id));
+        }else{
+            return back()->with($notif,$pesan);
+        }
     }
 
     /**
@@ -141,6 +167,17 @@ class KontrabonController extends Controller
         abort_if(Gate::denies('tambah_contrabon'), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
         $data = Kontrabon::find($id);
+        return response()->json($data);
+    }
+
+    public function edittanggal($id)
+    {
+        abort_if(Gate::denies('acc_manager'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+
+        $data = Kontrabon::find($id);
+        $data = array(
+            'id' => $data->id,
+            'ket_tanggal_bayar' => $data->ket_tanggal_bayar);
         return response()->json($data);
     }
 
@@ -216,17 +253,17 @@ class KontrabonController extends Controller
 
     public function requestacc($id)
     {
-        abort_if(Gate::denies('tambah_contrabon'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+        abort_if(Gate::denies('acc_manager'), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
         $cek = Kontrabon::find($id);
         $inputlogs = array(
             'no_kontrabon' => $cek->no_kontrabon,
-            'deskripsi' => 'Meminta acc head',
+            'deskripsi' => 'Meminta acc Manager',
             'id_divisi' => $cek->id_divisi);
 
         \DB::beginTransaction();
         try {
-            $data = $cek->update(['status' => 1]);
+            $data = $cek->update(['status' => 2]);
             Logskontrabon::create($inputlogs);
             \DB::commit();
         } catch (\Exception $e) {
@@ -234,7 +271,7 @@ class KontrabonController extends Controller
             $data = false;
         }
 
-        $status = 'teruskan ke Head';
+        $status = 'teruskan ke Manager Accounting';
         $msg = 'Kontrabon';
         $message = Global_function::notifikasi($data, $status, $msg);
         $notif = $message['notif'];
@@ -264,7 +301,7 @@ class KontrabonController extends Controller
 
         \DB::beginTransaction();
         try {
-            $data = $cek->update(['status' => 3]);
+            $data = $cek->update(['status' => 6]);
             Trackingkontrabon::create($trackingkontrabon);
             Logskontrabon::create($inputlogs);
             \DB::commit();
@@ -293,5 +330,32 @@ class KontrabonController extends Controller
     {
         $data = Kontrabon::where('no_kontrabon','like', '%'.$request->no.'%')->get();
         return response()->json($data);
+    }
+
+    public function addtanggalbayar(Request $request)
+    {
+        abort_if(Gate::denies('acc_manager'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+        $cek = Kontrabon::find($request->id_kontrabon);
+        $inputlogs = array(
+            'no_kontrabon' => $cek->no_kontrabon,
+            'deskripsi' => 'Telah menambahkan tanggal pembayaran',
+            'id_divisi' => $cek->id_divisi);
+
+        \DB::beginTransaction();
+        try {
+            $data = $cek->update($request->all(), $request->except('_token'));
+            Logskontrabon::create($inputlogs);
+            \DB::commit();
+        } catch (\Exception $e) {
+            \DB::rollback();
+            $data = false;
+        }
+
+        $status = 'tambah tanggal pembayaran';
+        $msg = 'Kontrabon';
+        $message = Global_function::notifikasi($data, $status, $msg);
+        $notif = $message['notif'];
+        $pesan = $message['pesan'];
+        return back()->with($notif,$pesan);
     }
 }

@@ -23,7 +23,7 @@ class AcckontrabonController extends Controller
     public function index()
     {
         abort_if(Gate::denies('menu_acc_CB'), Response::HTTP_FORBIDDEN, '403 Forbidden');
-        $data = Kontrabon::where('status',1)->get();
+        $data = Kontrabon::where('status',2)->get();
         return view('kontrabon.acc', compact('data'));
     }
 
@@ -47,13 +47,13 @@ class AcckontrabonController extends Controller
     {
         abort_if(Gate::denies('menu_acc_CB'), Response::HTTP_FORBIDDEN, '403 Forbidden');
         
-        $tanggal_bayar = date('Y-m-d', strtotime($request->tanggal_bayar));
-        $status = '2';
-        $request->request->add(['tanggal_bayar' => $tanggal_bayar, 'status' => $status]);
+        #$tanggal_bayar = date('Y-m-d', strtotime($request->tanggal_bayar));
+        $status = '3';
+        $request->request->add(['status' => $status]);
         $cek = Kontrabon::find($request->id);
         $logskontrabon = array(
             'no_kontrabon' => $cek->no_kontrabon,
-            'deskripsi' => 'Di acc oleh head',
+            'deskripsi' => 'Di acc oleh Manager',
             'id_divisi' => $cek->id_divisi
         );
 
@@ -144,5 +144,81 @@ class AcckontrabonController extends Controller
     public function destroy($id)
     {
         //
+    }
+
+    public function accdirektur(Request $request)
+    {
+        abort_if(Gate::denies('acc_direktur'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+
+        $cek = Kontrabon::find($request->id);
+        $status = 4;
+        $request->request->add(['status' => $status]);
+        $logskontrabon = array(
+            'no_kontrabon' => $cek->no_kontrabon,
+            'deskripsi' => 'Meminta Acc Direktur',
+            'id_divisi' => $cek->id_divisi
+        );
+
+        $trackingkontrabon = array(
+            'id_kontrabon' => $request->id,
+            'deskripsi' => 'No Kontrabon '.$cek->no_kontrabon.' meminta acc Direktur',
+            'divisi' => Auth::User()->id_divisi,
+            'status' => 2);
+
+        \DB::beginTransaction();
+        try {
+            $data = $cek->update($request->all());
+            Trackingkontrabon::create($trackingkontrabon);
+            Logskontrabon::create($logskontrabon);
+            \DB::commit();
+        } catch (\Exception $e) {
+            \DB::rollback();
+            $data = false;
+        }
+
+        $status = 'minta Acc Direktur';
+        $msg = 'Kontrabon';
+        $message = Global_function::notifikasi($data, $status, $msg);
+        $notif = $message['notif'];
+        $pesan = $message['pesan'];
+        return back()->with($notif,$pesan);
+    }
+
+    public function terimadirektur(Request $request)
+    {
+        abort_if(Gate::denies('acc_direktur'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+
+        $cek = Kontrabon::find($request->id_terima);
+        $status = 5;
+        $request->request->add(['status' => $status]);
+        $logskontrabon = array(
+            'no_kontrabon' => $cek->no_kontrabon,
+            'deskripsi' => 'Kontrabon di Acc Direktur',
+            'id_divisi' => $cek->id_divisi
+        );
+
+        $trackingkontrabon = array(
+            'id_kontrabon' => $request->id_terima,
+            'deskripsi' => 'No Kontrabon '.$cek->no_kontrabon.' telah di acc Direktur',
+            'divisi' => Auth::User()->id_divisi,
+            'status' => 2);
+
+        \DB::beginTransaction();
+        try {
+            $data = $cek->update($request->all());
+            Trackingkontrabon::create($trackingkontrabon);
+            Logskontrabon::create($logskontrabon);
+            \DB::commit();
+        } catch (\Exception $e) {
+            \DB::rollback();
+            $data = false;
+        }
+
+        $status = 'Acc Direktur';
+        $msg = 'Kontrabon';
+        $message = Global_function::notifikasi($data, $status, $msg);
+        $notif = $message['notif'];
+        $pesan = $message['pesan'];
+        return back()->with($notif,$pesan);
     }
 }

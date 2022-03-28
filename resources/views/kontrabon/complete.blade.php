@@ -20,7 +20,7 @@
                               <th>Jenis Suplier</th>
                               <th>Nama Suplier</th>
                               <th>Jumlah Tagihan</th>
-                              <th>Tanggal Bayar</th>
+                              <th width="10px">Tanggal Bayar</th>
                               <th></th>
                             </tr>
                         </thead>
@@ -43,7 +43,7 @@
                                 </td>
                                 <td>{{$row->supplier}}</td>
                                 <td>{{number_format($row->jumlah_tagihan)}}</td>
-                                <td>{{$row->tanggal_bayar}}</td>
+                                <td>{{$row->ket_tanggal_bayar}}</td>
                                 <td>
                                     <div class="btn-group ">
                                         <a href="{{route('invoice', $row->id)}}" class="btn btn-sm btn-info"><span>Invoice</span></a>

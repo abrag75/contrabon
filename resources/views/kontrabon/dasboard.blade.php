@@ -137,11 +137,17 @@
                     @if($value->status == 0)
                     <span class="badge badge-success">Draff</span></td>
                     @elseif($value->status == 1)
-                    <span class="badge badge-warning">Acc Kepala</span></td>
+                    <span class="badge badge-warning">Proses</span></td>
                     @elseif($value->status == 2)
-                    <span class="badge badge-info">Proses</span></td>
+                    <span class="badge badge-info">Menuggu Acc Manager</span></td>
                     @elseif($value->status == 3)
-                    <span class="badge badge-danger">Selesai</span></td>
+                    <span class="badge badge-danger">Acc Manager</span></td>
+                    @elseif($value->status == 4)
+                    <span class="badge badge-info">Menuggu Acc Direktur</span></td>
+                    @elseif($value->status == 5)
+                    <span class="badge badge-danger">Acc Direktur</span></td>
+                    @elseif($value->status == 6)
+                    <span class="badge badge-primary">Selesai</span></td>
                     @endif
                 <td>
                     @if(count($value->invoice) > 0)
@@ -176,7 +182,7 @@
 
       <div class="info-box-content">
         <span class="info-box-text">CB Menunggu ACC</span>
-        <span class="info-box-number">{{count($datakontrabon->where('status','1')->get())}}</span>
+        <span class="info-box-number">{{count($datakontrabon->whereIn('status',['2','4'])->get())}}</span>
       </div>
       <!-- /.info-box-content -->
     </div>

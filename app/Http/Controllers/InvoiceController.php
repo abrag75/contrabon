@@ -10,6 +10,7 @@ use App\Kontrabon;
 use App\Logskontrabon;
 use App\TraceKontrabon;
 use App\Trackingkontrabon;
+use App\loginvoice;
 use Auth;
 use Illuminate\Http\Request;
 
@@ -23,8 +24,19 @@ class InvoiceController extends Controller
     public function index($id)
     {
         $kontrabon = Kontrabon::find($id);
-        $data = Invoice::with('kontrabon')->where('id_kontrabon',$id)->get();
-        return view('invoice.index',compact('data','kontrabon'));
+        $invoice = Invoice::with(['kontrabon','loginvoice'])->where('id_kontrabon',$id);
+        if (\Auth::User()->isadmin == 1) {
+            $data = $invoice->get();
+        }else{
+            $data = $invoice->whereHas('loginvoice', function($query) use ($id){
+                $query->where('id_divisi',\Auth::User()->divisi->id);
+            })->get();
+
+            // $data = $invoice->where('divisi_to',\Auth::User()->divisi->id)->get();
+        }
+        $divisilain = Divisi::all()->except(Auth::User()->divisi->id);
+
+        return view('invoice.index',compact('data','kontrabon','divisilain'));
     }
 
     /**
@@ -129,10 +141,16 @@ class InvoiceController extends Controller
             $file->move($folderupload, $newname);
             $request->request->add(['tanda_terima_upload' => $newname]);
         }
+
         \DB::beginTransaction();
         try {
+            $request->request->add(['divisi_to' => \Auth::User()->divisi->id, 'status_invoice' => 2]);
             $data = Invoice::create($request->all());
             Logskontrabon::create($logskontrabon);
+            $loginvoice = array(
+                'id_invoice' => $data->id,
+                'id_divisi' => \Auth::User()->divisi->id);
+            loginvoice::create($loginvoice);
             \DB::commit();
         } catch (\Exception $e) {
             \DB::rollback();
@@ -356,7 +374,7 @@ class InvoiceController extends Controller
 
     public function data(Request $request)
     {
-        $data = Invoice::where('id_kontrabon',$request->id)->where('divisi_from',Auth::User()->id_divisi)->get();
+        $data = Invoice::where('id_kontrabon',$request->id)->where('divisi_from',Auth::User()->id_divisi)->where('status_invoice',2)->get();
         return response()->json($data);
     }
 
@@ -372,9 +390,15 @@ class InvoiceController extends Controller
         $namedivisi_to = Divisi::find($divisi_to);
         $arraykontrabon = array();
         if ($request->pilih_invoice == "all") {
-             $cek = Invoice::with('kontrabon')->where('id_kontrabon',$request->id_kontrabon)->where('divisi_from',Auth::User()->id_divisi);
+             $cek = Invoice::with('kontrabon')->where('id_kontrabon',$request->id_kontrabon)->where('divisi_from',Auth::User()->id_divisi)->where('status_invoice',2);
+             $cekkontrabon = $cek;
+             $id_invoice = array(); 
+             foreach ($cekkontrabon->get() as $key => $valueid) {
+                 $id_invoice[] .= $valueid->id;
+             }
         }else{
              $cek = Invoice::with('kontrabon')->whereIn('id',$request->no_invoice);
+             $id_invoice = $request->no_invoice;
         }
         $info = $cek->get();
         if (count($info) > 1) {
@@ -415,9 +439,23 @@ class InvoiceController extends Controller
 
         $cekemail = Email::where('id_kontrabon',$request->id_kontrabon)->where('email',\Auth::User()->email)->first();
 
+        $cekstatuscb = Kontrabon::find($request->id_kontrabon)->status;
+        
+        $cekloginvoice = loginvoice::whereRaw('id_invoice in ('.implode(',',$id_invoice).') and id_divisi = '.$divisi_to)->count();
+
         \DB::beginTransaction();
         try {
             $data = $cek->update($requestall);
+            if ($cekstatuscb < 1) {
+                Kontrabon::find($request->id_kontrabon)->update(['status' => 1]);
+            }
+            if ($cekloginvoice < 1) {
+                foreach ($id_invoice as $key => $value) {
+                    loginvoice::create([
+                        'id_invoice' => $value,
+                        'id_divisi' => $divisi_to]);
+                }
+            }
             Trackingkontrabon::create($trackingkontrabon);
             Logskontrabon::create($logskontrabon);
             $request->request->add(['id_divisi' => $divisi_to]);

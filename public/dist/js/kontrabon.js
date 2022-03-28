@@ -1,0 +1,533 @@
+$(document).ready(function(){
+  $('#example1').DataTable();
+  $('#form-add').validate({
+    rules: {
+      jenis: {
+        required: true,
+      },
+      supplier: {
+        required: true,
+      },
+      jumlah_tagihan: {
+        required: true,
+        number:true,
+      }
+    },
+    messages: {
+      jenis: {
+        required: "Pilih salah satu jenis",
+      },
+      supplier: {
+        required: "Nama supplier tidak boleh kosong",
+      },
+      jumlah_tagihan: {
+        required: "Tagihan tidak boleh kosong",
+        number:"tidak boleh mengandung karakter huruf",
+      }
+    },
+    errorElement: 'span',
+    errorPlacement: function (error, element) {
+      error.addClass('invalid-feedback');
+      element.closest('.form-group').append(error);
+    },
+    highlight: function (element, errorClass, validClass) {
+      $(element).addClass('is-invalid');
+    },
+    unhighlight: function (element, errorClass, validClass) {
+      $(element).removeClass('is-invalid');
+    }
+  });
+  $('#form-edit').validate({
+    rules: {
+      jenis: {
+        required: true,
+      },
+      supplier: {
+        required: true,
+      },
+      jumlah_tagihan: {
+        required: true,
+        number:true,
+      }
+    },
+    messages: {
+      jenis: {
+        required: "Pilih salah satu jenis",
+      },
+      supplier: {
+        required: "Nama supplier tidak boleh kosong",
+      },
+      jumlah_tagihan: {
+        required: "Tagihan tidak boleh kosong",
+        number:"tidak boleh mengandung karakter huruf",
+      }
+    },
+    errorElement: 'span',
+    errorPlacement: function (error, element) {
+      error.addClass('invalid-feedback');
+      element.closest('.form-group').append(error);
+    },
+    highlight: function (element, errorClass, validClass) {
+      $(element).addClass('is-invalid');
+    },
+    unhighlight: function (element, errorClass, validClass) {
+      $(element).removeClass('is-invalid');
+    }
+  });
+  $('#form-teruskan').validate({
+    rules:{
+      pilih_invoice: {
+        required: true,
+      },
+    },
+    messages: {
+      pilih_invoice: {
+        required: 'Pilih salah satu invoice',
+      },
+    },
+    errorElement: 'span',
+    errorPlacement: function (error, element) {
+      error.addClass('invalid-feedback');
+      element.closest('.form-group').append(error);
+    },
+    highlight: function (element, errorClass, validClass) {
+      $(element).addClass('is-invalid');
+    },
+    unhighlight: function (element, errorClass, validClass) {
+      $(element).removeClass('is-invalid');
+    }
+  })
+  $("#example1 tbody").on('click', ".update", function(){
+    var id = $(this).data('id');
+    var url = $("#url").html();
+    $.ajax({
+      url :url+'/'+id,
+      type :"get",
+      headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      dataType : 'json',
+      beforeSend:function(){
+        $('#form-edit')[0].reset();
+      },
+      success:function(data){
+        $("#id_update").val(data.id);
+        $("#jenis_cb").val(data.jenis).change();
+        $("#supplier").val(data.supplier);
+        $("#jumlah_tagihan").val(formatCurrency(data.jumlah_tagihan));
+        $("#modal-update").modal('show');
+      }
+    });
+  })
+
+  $("#example1 tbody").on('click', ".acc_manager", function(){
+    Swal.fire({
+      title: 'Peringatan',
+      text: "Kontrabon akan di teruskan ke Manager",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'OK'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        var id = $(this).data('id');
+        var url = $("#urlrequestacc").html();
+        window.location.href = url+'/'+id;
+      }
+    });
+  });
+
+  $("#example1 tbody").on('click', ".acc_direktur", function(){
+      Swal.fire({
+        title: 'Peringatan',
+        text: "Kontrabon akan di teruskan ke Direktur",
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'OK'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          var id = $(this).data('id');
+          $("#id").val(id);
+          $("#form-acc_direktur").submit();
+          // $("#modal-default").modal('show');
+        }
+      });
+  });
+
+  $("#example1 tbody").on('click', ".terima_direktur", function(){
+      Swal.fire({
+        title: 'Peringatan',
+        text: "Kontrabon telah di Acc oleh Direktur",
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'OK'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          var id = $(this).data('id');
+          $("#id_terima").val(id);
+          $("#form-terima_direktur").submit();
+          // $("#modal-default").modal('show');
+        }
+      });
+  });
+
+  $("#example1 tbody").on('click', ".delete", function(){
+    Swal.fire({
+      title: 'Data Akan Di Hapus',
+      text: "Yakin akan menghapus data ini",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'OK'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        var id = $(this).data('id');
+        var url = $("#urldelete").html();
+        window.location.href = url+'/'+id;
+      }
+    });
+  });
+  $("#example1 tbody").on('click', ".teruskan", function(){
+    var id = $(this).data('id');
+    var url = $("#urlteruskan").html();
+    $.ajax({
+      url :url,
+      type :"post",
+      headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      data:{id:id},
+      dataType : 'json',
+      beforeSend:function(){
+        $('#form-teruskan')[0].reset();
+      },
+      success:function(data){
+        var html = '';
+        $.each(data, function(index, value){
+          html += '<div class="form-group row">'
+          html += '<div class="col-6">'
+          html += '<div class="form-check">'
+          html += '<input type="checkbox" name="no_invoice[]" class="form-check-input" value="'+value.id+'">'
+          html +='<label class="form-check-label">'+value.no_invoice+'</label>'
+          html +='</div>'
+          html +='</div>'
+          html +='</div>'
+        });
+        $("#id_kontrabon_teruskan").val(data[0].id_kontrabon);
+        $("#invoiceperkontrabon").html(html);
+        $("#modal-teruskan").modal('show');
+      }
+    });
+  });
+  $("#pilih_invoice").change(function(){
+    var select = $("#pilih_invoice option:selected").val();
+    if (select == 'sebagian') {
+      $("#invoiceperkontrabon").css('display','block');
+    }else{
+      $("#invoiceperkontrabon").css('display','none');
+    }
+  });
+
+  $(".simpan_teruskan").click(function(){
+    var select = $("#pilih_invoice option:selected").val();
+    if (select == 'sebagian') {
+      var inputarray = [];
+      if ($("input[name='no_invoice[]']").is(':checked')) {
+        inputarray.push(1);
+      };
+      if (inputarray.length > 0) {
+        $("#form-teruskan").submit();
+      }else{
+        Swal.fire({
+          title: 'Peringatan',
+          text: "Harap pilih salah satu no invoice ",
+          icon: 'warning',
+        });
+      }
+    }else{
+      $("#form-teruskan").submit();
+    }
+  });
+
+  $("#example1 tbody").on('click', ".terima", function(){
+    Swal.fire({
+      title: 'Warning',
+      text: "Yakin akan menerima Kontrabon ini beserta invoice nya",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'OK'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        var id = $(this).data('id');
+        var url = $("#urlterima").html();
+        $.ajax({
+          url :url,
+          type :"post",
+          headers: {
+            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+          },
+          data:{id:id},
+          dataType : 'json',
+          beforeSend:function(){
+            $('.terima'+id).css('display','none');
+            $('#loadingterima').css('display','block');
+          },
+          success:function(data){
+            if (data == '1') {
+              location.reload();
+            }else{
+              $('#loadingterima').css('display','none');
+              $('.terima'+id).css('display','block');
+            }
+          }
+        });
+      }
+    });
+  });
+
+  $("#example1 tbody").on('click', ".selesai", function(){
+    Swal.fire({
+      title: 'Warning',
+      text: "Yakin akan merubah status kontrabon ini menjadi selesai ? ",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'OK'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        var id = $(this).data('id');
+        var url = $("#urlselesai").html();
+        $.ajax({
+          url :url+'/'+id,
+          type :"get",
+          headers: {
+            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+          },
+          dataType : 'json',
+          beforeSend:function(){
+          },
+          success:function(data){
+            if (data == '1') {
+              var urlsend = $('#urlsendemail').html();
+              $.ajax({
+                url :urlsend+'/'+id,
+                type :"get",
+                headers: {
+                  'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                },
+                beforeSend:function(){
+                  $(".data").css('display','none');
+                  $(".loading").css('display','block');
+                },
+                success:function(){
+                  window.location.href = $('#urlredirect').html()+'/'+id;
+                }
+              });
+            }else{
+              Swal.fire({
+                title: 'Peringatan',
+                text: "Kontrabon Gagal Di Selesaikan",
+                icon: 'danger'})
+            }
+          }
+        });
+      }
+    })
+  })
+
+  $("#jenis").change(function(){
+    var jenis = $("#jenis option:selected").val();
+    if (jenis === 'RM') {
+      resetformjenis();
+      $(".invoice").css('display','block');
+      $(".pajak").css('display','block');
+      $(".surat_jalan").css('display','block');
+      $(".surat_jalan_hijau").css('display','block');
+    }else if(jenis === 'supplier'){
+      resetformjenis();
+      $(".invoice").css('display','block');
+      $(".pajak").css('display','block');
+      $(".copy_po").css('display','block');
+      $(".surat_jalan_asli").css('display','block');
+      $(".btb").css('display','block');
+    }else if(jenis === 'po'){
+      resetformjenis();
+      $(".invoice").css('display','block');
+      $(".pajak").css('display','block');
+      $(".copy_po_manual").css('display','block');
+      $(".tanda_terima").css('display','block');
+    }else{
+      resetformjenis();
+    }
+  });
+  $(".simpan").click(function(){
+    $("#form-add").submit();
+            // var jenis = $("#jenis option:selected").val();
+            // var array = [];
+            // if (jenis === 'RM') {
+            //     if ($(".isinvoice").is(':checked') == true) {
+            //         array.push(1);
+            //     }
+            //     if ($(".ispajak").is(':checked') == true) {
+            //         array.push(1);
+            //     }
+            //     if ($(".issurat_jalan").is(':checked') == true) {
+            //         array.push(1);
+            //     }
+            //     if ($(".issurat_jalan_hijau").is(':checked') == true) {
+            //         array.push(1);
+            //     }
+            //     if (array.length < 4) {
+            //         Swal.fire({
+            //           title: 'Peringatan',
+            //           text: "Kontrabon tidak dapat disimpan, mohon cek semua kelengkapan dokumen",
+            //           icon: 'warning',
+            //         });
+            //     }else{
+            //         $("#form-add").submit();
+            //     }
+            // }else if(jenis === 'supplier'){
+            //     if ($(".isinvoice").is(':checked') == true) {
+            //         array.push(1);
+            //     }
+            //     if ($(".ispajak").is(':checked') == true) {
+            //         array.push(1);
+            //     }
+            //     if ($(".iscopy_po").is(':checked') == true) {
+            //         array.push(1);
+            //     }
+            //     if ($(".issurat_jalan_asli").is(':checked') == true) {
+            //         array.push(1);
+            //     }
+            //     if ($(".isbtb").is(':checked') == true) {
+            //         array.push(1);
+            //     }
+            //     if (array.length < 5) {
+            //         Swal.fire({
+            //           title: 'Peringatan',
+            //           text: "Kontrabon tidak dapat disimpan, mohon cek semua kelengkapan dokumen",
+            //           icon: 'warning',
+            //         });
+            //     }else{
+            //         $("#form-add").submit();
+            //     }
+            // }else if(jenis === 'po'){
+            //     if ($(".isinvoice").is(':checked') == true) {
+            //         array.push(1);
+            //     }
+            //     if ($(".ispajak").is(':checked') == true) {
+            //         array.push(1);
+            //     }
+            //     if ($(".iscopy_po_manual").is(':checked') == true) {
+            //         array.push(1);
+            //     }
+            //     if ($(".istanda_terima").is(':checked') == true) {
+            //         array.push(1);
+            //     }
+            //     if (array.length < 4) {
+            //         Swal.fire({
+            //           title: 'Peringatan',
+            //           text: "Kontrabon tidak dapat disimpan, mohon cek semua kelengkapan dokumen",
+            //           icon: 'warning',
+            //         });
+            //     }else{
+            //         $("#form-add").submit();
+            //     }
+            // }else{
+            //     Swal.fire({
+            //       title: 'Peringatan',
+            //       text: "Mohon Pilih Jenis Kontrabon",
+            //       icon: 'warning',
+            //     });
+            // }
+          });
+
+  $('input[name="jumlah_tagihan"]').autoNumeric('init', {
+    aSep: ',', 
+    aDec: '.',
+    aForm: true,
+    vMax: '999999999',
+    vMin: '-999999999'
+  });
+
+  $("#example1 tbody").on('click', ".set_tanggal", function(){
+    Swal.fire({
+      title: 'Tanggal Bayar',
+      text: "Yakin akan menentukan tanggal bayar ? ",
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'OK'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        var id = $(this).data('id');
+        var url = $("#urlgetcb").html();
+        $.ajax({
+          url :url+'/'+id,
+          type :"get",
+          headers: {
+            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+          },
+          dataType : 'json',
+          beforeSend:function(){
+            $("#form-tanggal")[0].reset();
+            $("#infodata").html('');
+
+          },
+          success:function(data){
+            $("#id_kontrabon").val(data.id);
+            $("#ket_bayar").val(data.ket_tanggal_bayar);
+            $("#modal-tanggal").modal('toggle');
+          } 
+        });
+      }
+    });
+  });
+
+  function resetformjenis(){
+    $(".invoice").css('display','none');
+    $(".pajak").css('display','none');
+    $(".surat_jalan").css('display','none');
+    $(".surat_jalan_hijau").css('display','none');
+    $(".copy_po").css('display','none');
+    $(".surat_jalan_asli").css('display','none');
+    $(".btb").css('display','none');
+    $(".copy_po_manual").css('display','none');
+    $(".tanda_terima").css('display','none');
+    $(".isinvoice").prop('checked',false);
+    $(".ispajak").prop('checked',false);
+    $(".issurat_jalan").prop('checked',false);
+    $(".issurat_jalan_hijau").prop('checked',false);
+    $(".iscopy_po").prop('checked',false);
+    $(".issurat_jalan_asli").prop('checked',false);
+    $(".isbtb").prop('checked',false);
+    $(".iscopy_po_manual").prop('checked',false);
+    $(".istanda_terima").prop('checked',false);
+  }
+
+  function formatCurrency(angka, prefix){
+    var number_string = angka.replace(/[^,\d]/g, '').toString(),
+    split           = number_string.split(','),
+    sisa            = split[0].length % 3,
+    rupiah          = split[0].substr(0, sisa),
+    ribuan          = split[0].substr(sisa).match(/\d{3}/gi);
+
+    // tambahkan titik jika yang di input sudah menjadi angka ribuan
+    if(ribuan){
+      separator = sisa ? ',' : '';
+      rupiah += separator + ribuan.join(',');
+    }
+    rupiah = split[1] != undefined ? rupiah + ',' + split[1] : rupiah;
+    return prefix == undefined ? rupiah : (rupiah ? 'Rp. ' + rupiah : '');
+  }
+});
