@@ -17,54 +17,53 @@
         </div>
         <!-- /.timeline-label -->
         @php 
-        $tracking = App\TrackingKontrabon::with(['kontrabon','namadivisi'])->where('id_kontrabon',$row->id_kontrabon)->get();
+            $tracking = App\TrackingKontrabon::with(['kontrabon','namadivisi'])->where('id_kontrabon',$row->id_kontrabon)->whereRaw('date_format(created_at, "%Y-%m-%d") ="'.date('Y-m-d', strtotime($row->tanggal)).'"')->get();
         @endphp
+            @foreach($tracking as $r => $value)
+                <!-- timeline item -->
+                <div>
+                    @if($value->status == '0')
+                    <i class="fas fa-plus bg-green"></i>
+                    @elseif($value->status == '2')
+                    <i class="fas fa-check bg-green"></i>
+                    @elseif($value->status == '3')
+                    <i class="fa fa-paper-plane bg-yellow"></i>
+                    @elseif($value->status == '4')
+                    <i class="fas fa-receipt bg-purple"></i>
+                    @elseif($value->status == '5')
+                    <i class="far fa-money-bill bg-blue"></i>
+                    @elseif($value->status == '6')
+                    <i class="fad fa-bullseye-arrow bg-maroon"></i>
+                    @endif
+                    @php
+                    if ($value->status == '0') {
+                        $status = 'Telah di buat';
+                    }elseif($value->status == '2'){
+                        $status = 'Telah di acc';
+                    }elseif($value->status == '3'){
+                        $status = 'Telah di teruskan';
+                    }elseif($value->status == '4'){
+                        $status = 'Telah di terima';
+                    }elseif($value->status == '5'){
+                        $status = 'Telah di bayar';
+                    }elseif($value->status == '6'){
+                        $status = 'Telah selesai';
+                    }
+                    @endphp
+                    <div class="timeline-item">
+                        <span class="time"><i class="fas fa-clock"></i> {{date('H:i:s', strtotime($value->created_at))}}</span>
+                        <h3 class="timeline-header"><a href="#">{{$value->kontrabon->no_kontrabon ?? ''}}</a> {{$status}}</h3>
 
-        @foreach($tracking as $r => $value)
-        <!-- timeline item -->
-        <div>
-            @if($value->status == '0')
-            <i class="fas fa-plus bg-green"></i>
-            @elseif($value->status == '2')
-            <i class="fas fa-check bg-green"></i>
-            @elseif($value->status == '3')
-            <i class="fa fa-paper-plane bg-yellow"></i>
-            @elseif($value->status == '4')
-            <i class="fas fa-receipt bg-purple"></i>
-            @elseif($value->status == '5')
-            <i class="far fa-money-bill bg-blue"></i>
-            @elseif($value->status == '6')
-            <i class="fad fa-bullseye-arrow bg-maroon"></i>
-            @endif
-            @php
-            if ($value->status == '0') {
-                $status = 'Telah di buat';
-            }elseif($value->status == '2'){
-                $status = 'Telah di acc';
-            }elseif($value->status == '3'){
-                $status = 'Telah di teruskan';
-            }elseif($value->status == '4'){
-                $status = 'Telah di terima';
-            }elseif($value->status == '5'){
-                $status = 'Telah di bayar';
-            }elseif($value->status == '6'){
-                $status = 'Telah selesai';
-            }
-            @endphp
-            <div class="timeline-item">
-                <span class="time"><i class="fas fa-clock"></i> {{date('H:i:s', strtotime($value->created_at))}}</span>
-                <h3 class="timeline-header"><a href="#">{{$value->kontrabon->no_kontrabon ?? ''}}</a> {{$status}}</h3>
-
-                <div class="timeline-body">
-                    <p>{{$value->deskripsi}}</p>
+                        <div class="timeline-body">
+                            <p>{{$value->deskripsi}}</p>
+                        </div>
+                        <div class="timeline-footer">
+                            <a class="btn btn-primary btn-sm">{{$value->namadivisi->divisi ?? ''}}</a>
+                        </div>
+                    </div>
                 </div>
-                <div class="timeline-footer">
-                    <a class="btn btn-primary btn-sm">{{$value->namadivisi->divisi ?? ''}}</a>
-                </div>
-            </div>
-        </div>
-        <!-- END timeline item -->
-        @endforeach
+                <!-- END timeline item -->
+            @endforeach
         @endforeach
     @endif
     </div>
