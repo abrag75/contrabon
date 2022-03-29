@@ -124,7 +124,9 @@
                                         @endif
                                         @can('bayar_invoice')
                                         @if($kontrabon->status == 5)
+                                        @if($cekinvoice->status > 0 and $row->status_bayar == null)
                                         <button type="button" class="btn btn-success bayar" data-id="{{$row->id}}">Lunas</button>
+                                        @endif
                                         @endif
                                         @endcan
                                     </div>
