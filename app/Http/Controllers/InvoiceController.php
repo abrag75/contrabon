@@ -7,6 +7,7 @@ use App\Email;
 use App\Http\Global_function;
 use App\Invoice;
 use App\Kontrabon;
+use App\Log_activityinvoice;
 use App\Logskontrabon;
 use App\TraceKontrabon;
 use App\Trackingkontrabon;
@@ -69,6 +70,11 @@ class InvoiceController extends Controller
             'deskripsi' => 'No Invoice '.$request->no_invoice.' berhasil di buat',
             'id_divisi' => $cek->id_divisi);
         $request->request->add(['status_invoice' => '0','divisi_from' => Auth::User()->id_divisi]);
+        $tgl_formatfaktur = str_replace('/', '-', $request->tgl_faktur);
+        $tgl_faktur = date('Y-m-d', strtotime($tgl_formatfaktur));
+        $nominal_invoice = str_replace(',', '', $request->nominal_invoice);
+        $request->request->add(['divisi_to' => \Auth::User()->divisi->id, 'status_invoice' => 2, 'tgl_faktur' => $tgl_faktur, 'nominal_invoice' => $nominal_invoice]);
+
         if ($request->hasFile('invoice_upload_name')) {
             $file = $request->file('invoice_upload_name');
             $extention = $file->getClientOriginalExtension();
@@ -144,7 +150,6 @@ class InvoiceController extends Controller
 
         \DB::beginTransaction();
         try {
-            $request->request->add(['divisi_to' => \Auth::User()->divisi->id, 'status_invoice' => 2]);
             $data = Invoice::create($request->all());
             Logskontrabon::create($logskontrabon);
             $loginvoice = array(
@@ -198,7 +203,16 @@ class InvoiceController extends Controller
     {
         $cek = Invoice::find($request->id);
         // $request->except('_token','invoice_upload','pajak_upload','surat_jalan_merah_upload','surat_jalan_hijau_upload','copy_po_upload','surat_jalan_asli_upload','btb_hijau_upload','copy_po_manual_upload','tanda_terima_upload');
-        $input = $request->only(['id','no_invoice']);
+        dd($request->all());
+        $tgl_formatfaktur = str_replace('/', '-', $request->tgl_faktur);
+
+        $tgl_faktur = date('Y-m-d', strtotime($tgl_formatfaktur));
+
+        $nominal_invoice = str_replace(',', '', $request->nominal_invoice);
+
+        $request->request->add(['tgl_faktur' => $tgl_faktur, 'nominal_invoice' => $nominal_invoice]);
+
+        // $input = $request->only(['id','no_invoice']);
 
         $logskontrabon = array(
             'no_kontrabon' => $cek->kontrabon->no_kontrabon,
@@ -378,6 +392,19 @@ class InvoiceController extends Controller
         return response()->json($data);
     }
 
+    public function datainvoice(Request $request)
+    {
+        $invoice = Invoice::with(['kontrabon','loginvoice'])->where('id_kontrabon',$request->id);
+        if (\Auth::User()->isadmin == 1) {
+            $data = $invoice->get();
+        }else{
+            $data = $invoice->whereHas('loginvoice', function($query) use ($request){
+                $query->where('id_divisi',\Auth::User()->divisi->id);
+            })->get();
+        }
+        return response()->json($data);
+    }
+
     public function teruskan(Request $request)
     {
         $divisi_from = Auth::User()->id_divisi;
@@ -456,6 +483,15 @@ class InvoiceController extends Controller
                         'id_divisi' => $divisi_to]);
                 }
             }
+
+            foreach ($id_invoice as $k => $row) {
+                Log_activityinvoice::create([
+                    'id_kontrabon' => $request->id_kontrabon,
+                    'id_invoice' => $row,
+                    'from' => $divisi_from,
+                    'to' => $divisi_to]);
+            }
+            
             Trackingkontrabon::create($trackingkontrabon);
             Logskontrabon::create($logskontrabon);
             $request->request->add(['id_divisi' => $divisi_to]);
@@ -570,7 +606,7 @@ class InvoiceController extends Controller
 
         \DB::beginTransaction();
         try {
-            $data = $cek->update(['status_bayar'=>'1']);
+            $data = $cek->update(['status_bayar'=>'1', 'waktu_pembayaran' => date('Y-m-d')]);
             Trackingkontrabon::create($trackingkontrabon);
             Logskontrabon::create($logskontrabon);
             TraceKontrabon::create(['id_kontrabon' => $cek->id_kontrabon,'id_divisi' => Auth::User()->id_divisi]);

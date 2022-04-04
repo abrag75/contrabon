@@ -60,7 +60,7 @@
                               <th>Nama Suplier</th>
                               <th>Jumlah Tagihan</th>
                               {{-- <th>Jumlah Invoice</th> --}}
-                              <th width="10px">Tanggal Bayar</th>
+                              <th>Tanggal Bayar</th>
                               <th></th>
                             </tr>
                         </thead>
@@ -87,7 +87,17 @@
                                 $countinvoice = App\Invoice::where('id_kontrabon',$row->id)->count();
                                 @endphp
                                 {{-- <td>{{$countinvoice}}</td> --}}
-                                <td>{{$row->ket_tanggal_bayar}}</td>
+                                <td>
+                                    @if($row->tanggal_bayar != null)
+                                    {{date('d/m/Y', strtotime($row->tanggal_bayar))}} ({{number_format($row->nominal)}})
+                                    @endif
+                                    @if($row->tanggal_bayar2 != null)
+                                    {{date('d/m/Y', strtotime($row->tanggal_bayar2))}} ({{number_format($row->nominal2)}})
+                                    @endif
+                                    @if($row->tanggal_bayar3 != null)
+                                    {{date('d/m/Y', strtotime($row->tanggal_bayar3))}} ({{number_format($row->nominal3)}})
+                                    @endif
+                                </td>
                                 <td>
                                     <div class="btn-group ">
                                         <a href="{{route('invoice', $row->id)}}" class="btn btn-sm btn-info"><span>Invoice</span></a>
@@ -115,7 +125,7 @@
 
                                         $cekreceipt = App\Invoice::where('id_kontrabon', $row->id);
 
-                                        $cekallinvoicereceipt = $cekreceipt->where('divisi_to',Auth::User()->id_divisi)->where('status_invoice','1')->get();
+                                        $cekallinvoicereceipt = $cekreceipt->where('divisi_to',Auth::User()->id_divisi)->where('status_invoice',1)->whereNotNull('tgl_from')->get();
 
                                         $totalinvoicereceipt = count($cekallinvoicereceipt);
 
@@ -144,12 +154,14 @@
                                                 @endif
 
                                                 @can('acc_direktur')
+
                                                     @if($row->status == 3)
                                                         <button type="button" class="btn btn-sm btn-primary acc_direktur" data-id="{{$row->id}}">Acc</button>
                                                     @endif
 
                                                 @endcan
 
+                                                @if($totalinvoice == count($ceksemuainvoice))
                                                 @can('acc_manager')
                                                     @if($row->status == 1)
                                                         <button type="button" class="btn btn-sm btn-primary acc_manager" data-id="{{$row->id}}">Acc</button>
@@ -158,14 +170,16 @@
                                                     @if($row->status == 3)
                                                         <button type="button" class="btn btn-sm btn-info set_tanggal" data-id="{{$row->id}}">Set Tanggal</button>
                                                     @endif
-                                                    
+
                                                 @endcan
+                                                @endif
 
                                                 @can('acc_direktur')
                                                     @if($row->status == 4)
                                                         <button type="button" class="btn btn-sm btn-primary terima_direktur" data-id="{{$row->id}}">Terima Acc</button>
                                                     @endif
                                                 @endcan
+
                                             @endif
                                         @endif
                                         @if($totalinvoicereceipt > 0)
@@ -175,6 +189,11 @@
                                         </div>
                                         <button type="button" class="btn btn-sm btn-warning terima terima{{$row->id}}" data-id="{{$row->id}}">Terima</button>
                                         @endif
+                                        @endif
+                                        @if($countinvoice > 0)
+                                            @can('menu_download')
+                                                <button type="button" class="btn btn-sm btn-secondary download" data-id="{{$row->id}}">Download</button>
+                                            @endcan
                                         @endif
                                     </div>
                                 </td>
@@ -391,10 +410,33 @@
                         <div class="card-body">
                             <input type="hidden" name="id_kontrabon" id="id_kontrabon">
                             <div class="form-group row">
-                                <label for="tanggal1" class="col-4 col-form-label">Tanggal Bayar</label>
-                                <div class="col-8">
-                                    <textarea class="form-control" name="ket_tanggal_bayar" id="ket_bayar">{{old('ket_bayar')}}</textarea>
-                                    <small style="color: red;">Masukan keterangan tanggal pembayaran</small>
+                                <label for="tanggal1" class="col-2 col-form-label" style="font-size:13px">Tanggal 1</label>
+                                <div class="col-4">
+                                    <input type="text" name="tanggal_bayar" class="form-control" id="tanggal1">
+                                </div>
+                                <label for="tanggal1" class="col-2 col-form-label" style="font-size:13px">Nominal 1</label>
+                                <div class="col-4">
+                                    <input type="text" name="nominal" class="form-control" id="nominal">
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label for="tanggal1" class="col-2 col-form-label" style="font-size:13px">Tanggal 2</label>
+                                <div class="col-4">
+                                    <input type="text" name="tanggal_bayar2" class="form-control" id="tanggal2">
+                                </div>
+                                <label for="tanggal1" class="col-2 col-form-label" style="font-size:13px">Nominal 2</label>
+                                <div class="col-4">
+                                    <input type="text" name="nominal2" class="form-control" id="nominal2">
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label for="tanggal1" class="col-2 col-form-label" style="font-size:13px">Tanggal 3</label>
+                                <div class="col-4">
+                                    <input type="text" name="tanggal_bayar3" class="form-control" id="tanggal3">
+                                </div>
+                                <label for="tanggal1" class="col-2 col-form-label" style="font-size:13px">Nominal 3</label>
+                                <div class="col-4">
+                                    <input type="text" name="nominal3" class="form-control" id="nominal3">
                                 </div>
                             </div>        
                         </div>
@@ -403,7 +445,7 @@
                 </div>
                 <div class="modal-footer justify-content-between">
                     <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
-                    <button type="submit" class="btn btn-info">Simpan</button>
+                    <button type="button" class="btn btn-info set_tanggal_simpan">Simpan</button>
                 </div>
             </form>
         </div>
@@ -413,17 +455,56 @@
 </div>
 <!-- end modal -->
 
+<!-- Modal Download -->
+<div class="modal fade" id="modal-download" style="display: none;" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Pilih Invoice</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <!-- form start -->
+            <form class="form-horizontal" id="form-download" method="POST" action="{{route('invoice.download')}}">
+                @csrf
+                <div class="modal-body">
+                    <div class="card card-info">
+                        <div class="card-header">
+                            <h3 class="card-title">Download</h3>
+                        </div>
+                        <!-- /.card-header -->
+                        <div class="card-body">
+                            <input type="hidden" name="id_kontrabon" id="id_kontrabon_download">
+                            <div id="invoiceperkontrabondownload"></div>        
+                        </div>
+                        <!-- /.card-body -->
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-between">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-info simpan_download">Download</button>
+                </div>
+            </form>
+        </div>
+        <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+</div>
 <!-- end modal -->
 
-<div id="url" style="display:none;">{{url('kontrabon/edit/')}}</div>
-<div id="urldelete" style="display:none;">{{url('kontrabon/delete/')}}</div>
-<div id="urlrequestacc" style="display:none;">{{url('kontrabon/request/acc')}}</div>
-<div id="urlteruskan" style="display:none;">{{url('kontrabon/data')}}</div>
-<div id="urlterima" style="display:none;">{{url('kontrabon/terima')}}</div>
-<div id="urlselesai" style="display:none;">{{url('kontrabon/selesai')}}</div>
-<div id="urlsendemail" style="display:none;">{{url('mail/send')}}</div>
-<div id="urlredirect" style="display:none;">{{url('kontrabon/redirect')}}</div>
-<div id="urlgetcb" style="display:none;">{{url('kontrabon/edit/tanggal')}}</div>
+<div style="display:none;">
+    <div id="url">{{url('kontrabon/edit/')}}</div>
+    <div id="urldelete">{{url('kontrabon/delete/')}}</div>
+    <div id="urlrequestacc">{{url('kontrabon/request/acc')}}</div>
+    <div id="urlteruskan">{{url('kontrabon/data')}}</div>
+    <div id="urlterima">{{url('kontrabon/terima')}}</div>
+    <div id="urlselesai">{{url('kontrabon/selesai')}}</div>
+    <div id="urlsendemail">{{url('mail/send')}}</div>
+    <div id="urlredirect">{{url('kontrabon/redirect')}}</div>
+    <div id="urlgetcb">{{url('kontrabon/edit/tanggal')}}</div>
+    <div id="urlinvoicedownload">{{url('kontrabon/data/invoice')}}</div>
+</div>
 
 @endsection
 @section('js')

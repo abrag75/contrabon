@@ -1,5 +1,8 @@
 $(document).ready(function(){
   $('#example1').DataTable();
+  $( "#tanggal1" ).datepicker({dateFormat: 'dd-mm-yy'});
+  $( "#tanggal2" ).datepicker({dateFormat: 'dd-mm-yy'});
+  $( "#tanggal3" ).datepicker({dateFormat: 'dd-mm-yy'});
   $('#form-add').validate({
     rules: {
       jenis: {
@@ -530,4 +533,123 @@ $(document).ready(function(){
     rupiah = split[1] != undefined ? rupiah + ',' + split[1] : rupiah;
     return prefix == undefined ? rupiah : (rupiah ? 'Rp. ' + rupiah : '');
   }
+
+  $('#nominal').autoNumeric('init', {
+    aSep: ',', 
+    aDec: '.',
+    aForm: true,
+    vMax: '9999999999999',
+    vMin: '-9999999999999'
+  });
+
+  $('#nominal2').autoNumeric('init', {
+    aSep: ',', 
+    aDec: '.',
+    aForm: true,
+    vMax: '9999999999999',
+    vMin: '-9999999999999'
+  });
+
+  $('#nominal3').autoNumeric('init', {
+    aSep: ',', 
+    aDec: '.',
+    aForm: true,
+    vMax: '9999999999999',
+    vMin: '-9999999999999'
+  });
+
+  $('.set_tanggal_simpan').click(function(){
+    var empty = [];
+    $('#form-tanggal input[type="text"]').each(function() {
+       if ($(this).val() == "") {
+          empty.push(1);
+          return empty;
+       }
+    });
+    if( empty.length > 5 ) {
+      Swal.fire({
+        title: 'Warning',
+        text: "Mohon isi keterangan tanggal dan nominal",
+        icon: 'warning',
+      })
+    }else{
+      if ($("#tanggal").val() != "" && $("#nominal").val() == "" || $("#tanggal").val() == "" && $("#nominal").val() != "") {
+        Swal.fire({
+        title: 'Warning',
+        text: "Mohon isi cek kembali inputan anda",
+        icon: 'warning',
+      })
+        return false
+      }
+      if ($("#tanggal2").val() != "" && $("#nominal2").val() == "" || $("#tanggal2").val() == "" && $("#nominal2").val() != "") {
+        Swal.fire({
+        title: 'Warning',
+        text: "Mohon isi cek kembali inputan anda",
+        icon: 'warning',
+      })
+        return false
+      }
+      if ($("#tanggal3").val() != "" && $("#nominal3").val() == "" || $("#tanggal3").val() == "" && $("#nominal3").val() != "") {
+        Swal.fire({
+        title: 'Warning',
+        text: "Mohon isi cek kembali inputan anda",
+        icon: 'warning',
+      })
+        return false
+      }
+      $("#form-tanggal").submit();
+    }
+  })
+
+  $("#example1 tbody").on('click', ".download", function(){
+    var id = $(this).data('id');
+    var url = $("#urlinvoicedownload").html();
+    $.ajax({
+      url :url,
+      type :"post",
+      headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      data:{id:id},
+      dataType : 'json',
+      beforeSend:function(){
+        $('#form-download')[0].reset();
+      },
+      success:function(data){
+        var html = '';
+        $.each(data, function(index, value){
+          html += '<div class="form-group row">'
+          html += '<div class="col-6">'
+          html += '<div class="form-check">'
+          html += '<input type="checkbox" name="no_invoice[]" class="form-check-input" value="'+value.id+'">'
+          html +='<label class="form-check-label">'+value.no_invoice+'</label>'
+          html +='</div>'
+          html +='</div>'
+          html +='</div>'
+        });
+        $("#id_kontrabon_download").val(data[0].id_kontrabon);
+        $("#invoiceperkontrabondownload").html(html);
+        $("#modal-download").modal('show');
+      }
+    });
+  });
+
+  $(".simpan_download").click(function(){
+    var invempty = [];
+    $('#form-download input:checkbox:checked').each(function() {
+       if ($(this).val() != "") {
+          invempty.push(1);
+          return invempty;
+       }
+    });
+    if (invempty.length < 1) {
+      Swal.fire({
+        title: 'Invoice tidak ditemukan',
+        text: "Mohon Pilih Invoice untuk di download",
+        icon: 'warning',
+      })
+    }else{
+      $("#form-download").submit();
+    }
+  });
 });

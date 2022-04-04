@@ -23,7 +23,10 @@ class Invoice extends Model
         'copy_po_manual_upload',
         'tanda_terima_upload',
         'status_invoice',
-        'status_bayar'];
+        'status_bayar',
+        'tgl_faktur',
+        'nominal_invoice',
+        'waktu_pembayaran'];
 
     protected $date = [
         'tgl_from',

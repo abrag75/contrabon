@@ -77,6 +77,9 @@ Route::get('invoice/bayar/{id}', 'InvoiceController@bayar')->name('invoice.bayar
 Route::post('kontrabon/terima', 'InvoiceController@terima')->name('invoice.terima');
 Route::get('kontrabon/selesai/{id}', 'KontrabonController@selesai')->name('kontrabon.selesai');
 Route::get('kontrabon/redirect/{id}', 'KontrabonController@redirect')->name('kontrabon.redirect');
+Route::post('kontrabon/data/invoice', 'InvoiceController@datainvoice')->name('invoice.data.invoice');
+Route::post('kontrabon/invoice/download', 'LaporanController@invoicedownload')->name('invoice.download');
+
 
 Route::get('tracking/kontrabon/{id}', 'TrackingkontrabonController@index')->name('tracking.kontrabon');
 

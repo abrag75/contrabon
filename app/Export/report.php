@@ -1,7 +1,9 @@
 <?php
 
-use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use App\Log_activityinvoice;
+use App\Logskontrabon;
 use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 $spreadsheet = new Spreadsheet();
@@ -26,12 +28,23 @@ $spreadsheet->setActiveSheetIndex(0)
     ->setCellValue('B'.$no_colom, 'No Kontrabon')
     ->setCellValue('C'.$no_colom, 'Suplier')
     ->setCellValue('D'.$no_colom, 'No Invoice')
-    ->setCellValue('E'.$no_colom, 'Tagihan')
-    ->setCellValue('F'.$no_colom, 'Log')
-    ->setCellValue('F'.$child_no_colom, 'Tanggal')
-    ->setCellValue('G'.$child_no_colom, 'Di pegang')
-    ->setCellValue('H'.$no_colom, 'Status')
-    ->setCellValue('I'.$no_colom, 'Jadwal Bayar')
+    ->setCellValue('E'.$no_colom, 'Nominal Invoice')
+    ->setCellValue('F'.$no_colom, 'Status')
+    ->setCellValue('G'.$no_colom, 'Jadwal Bayar 1')
+    ->setCellValue('H'.$no_colom, 'Tagihan 1')
+    ->setCellValue('I'.$no_colom, 'Jadwal Bayar 2')
+    ->setCellValue('J'.$no_colom, 'Tagihan 2')
+    ->setCellValue('K'.$no_colom, 'Jadwal Bayar 3')
+    ->setCellValue('L'.$no_colom, 'Tagihan 3')
+    ->setCellValue('M'.$no_colom, 'Log Activity')
+    ->setCellValue('M'.$child_no_colom, 'Finance-Accounting')
+    ->setCellValue('N'.$child_no_colom, 'Accounting-Divisi Bersangkutan')
+    ->setCellValue('O'.$child_no_colom, 'Divisi Bersangkutan-Accounting')
+    ->setCellValue('P'.$child_no_colom, 'Accounting-Finance')
+    ->setCellValue('Q'.$child_no_colom, 'Finance-Direksi')
+    ->setCellValue('R'.$child_no_colom, 'Finance-Divisi Bersngkutan')
+    ->setCellValue('S'.$child_no_colom, 'Finance-Direksi')
+    ->setCellValue('T'.$child_no_colom, 'Finance Bayar')
     ;
 
 #colum autosize
@@ -44,6 +57,18 @@ $spreadsheet->getActiveSheet()->getColumnDimension('F')->setAutoSize(true);
 $spreadsheet->getActiveSheet()->getColumnDimension('G')->setAutoSize(true);
 $spreadsheet->getActiveSheet()->getColumnDimension('H')->setAutoSize(true);
 $spreadsheet->getActiveSheet()->getColumnDimension('I')->setAutoSize(true);
+$spreadsheet->getActiveSheet()->getColumnDimension('J')->setAutoSize(true);
+$spreadsheet->getActiveSheet()->getColumnDimension('K')->setAutoSize(true);
+$spreadsheet->getActiveSheet()->getColumnDimension('L')->setAutoSize(true);
+$spreadsheet->getActiveSheet()->getColumnDimension('M')->setAutoSize(true);
+$spreadsheet->getActiveSheet()->getColumnDimension('N')->setAutoSize(true);
+$spreadsheet->getActiveSheet()->getColumnDimension('O')->setAutoSize(true);
+$spreadsheet->getActiveSheet()->getColumnDimension('P')->setAutoSize(true);
+$spreadsheet->getActiveSheet()->getColumnDimension('Q')->setAutoSize(true);
+$spreadsheet->getActiveSheet()->getColumnDimension('R')->setAutoSize(true);
+$spreadsheet->getActiveSheet()->getColumnDimension('S')->setAutoSize(true);
+$spreadsheet->getActiveSheet()->getColumnDimension('T')->setAutoSize(true);
+$spreadsheet->getActiveSheet()->getColumnDimension('U')->setAutoSize(true);
 // $spreadsheet->getActiveSheet()->getColumnDimension('J')->setAutoSize(true);
 
 #merge cell & colum
@@ -54,9 +79,15 @@ $spreadsheet->getActiveSheet()
     ->mergeCells('C'.$no_colom.':C'.$child_no_colom)
     ->mergeCells('D'.$no_colom.':D'.$child_no_colom)
     ->mergeCells('E'.$no_colom.':E'.$child_no_colom)
-    ->mergeCells('F'.$no_colom.':G'.$no_colom)
+    ->mergeCells('F'.$no_colom.':F'.$child_no_colom)
+    ->mergeCells('G'.$no_colom.':G'.$child_no_colom)
     ->mergeCells('H'.$no_colom.':H'.$child_no_colom)
     ->mergeCells('I'.$no_colom.':I'.$child_no_colom)
+    ->mergeCells('J'.$no_colom.':J'.$child_no_colom)
+    ->mergeCells('K'.$no_colom.':K'.$child_no_colom)
+    ->mergeCells('L'.$no_colom.':L'.$child_no_colom)
+    ->mergeCells('M'.$no_colom.':T'.$no_colom)
+    // ->mergeCells('I'.$no_colom.':I'.$child_no_colom)
     // ->mergeCells('J'.$no_colom.':J'.$child_no_colom)
     ;
 
@@ -64,48 +95,135 @@ $spreadsheet->getActiveSheet()
 $spreadsheet->getActiveSheet()
     ->getStyle('A1:I1')->getAlignment()->setHorizontal('center');
 $spreadsheet->getActiveSheet()
-    ->getStyle('A'.$no_colom.':I'.$no_colom)->getAlignment()->setHorizontal('center')->setVertical('center');
+    ->getStyle('A'.$no_colom.':U'.$child_no_colom)->getAlignment()->setHorizontal('center')->setVertical('center');
 
-$worksheet = $spreadsheet->getActiveSheet();
-$i = 5;
+    $worksheet = $spreadsheet->getActiveSheet();
+    $i = 5;
+    $start = 5;
+    $startRow = -1;
+    $previousKey = '';
 
-$startRow = -1;
-$previousKey = '';
+    foreach ($data as $key => $value) {
+        if($startRow == -1){
+            $startRow = $i;
+            $previousKey = $value->no_kontrabon;
+        }
 
-foreach ($data as $key => $value) {
-    if($startRow == -1){
-        $startRow = $i;
-        $previousKey = $value->no_kontrabon;
+        $nextKey = isset($data[$key+1]) ? $data[$key+1]->no_kontrabon : null;
+
+        if($i >= $startRow && (($previousKey <> $nextKey) || ($nextKey == null))){
+            $cellToMergeA = 'A'.$startRow.':A'.$i;
+            $cellToMergeB = 'B'.$startRow.':B'.$i;
+            $cellToMergeC = 'C'.$startRow.':C'.$i;
+            $cellToMergeG = 'G'.$startRow.':G'.$i;
+            $cellToMergeH = 'H'.$startRow.':H'.$i;
+            $cellToMergeI = 'I'.$startRow.':I'.$i;
+            $cellToMergeJ = 'J'.$startRow.':J'.$i;
+            $cellToMergeK = 'K'.$startRow.':K'.$i;
+            $cellToMergeL = 'L'.$startRow.':L'.$i;
+
+            $spreadsheet->getActiveSheet()->mergeCells($cellToMergeA)->getStyle($cellToMergeA)->getAlignment()->setVertical('center');
+            $spreadsheet->getActiveSheet()->mergeCells($cellToMergeB)->getStyle($cellToMergeB)->getAlignment()->setVertical('center');
+            $spreadsheet->getActiveSheet()->mergeCells($cellToMergeC)->getStyle($cellToMergeC)->getAlignment()->setVertical('center');
+            $spreadsheet->getActiveSheet()->mergeCells($cellToMergeG)->getStyle($cellToMergeG)->getAlignment()->setVertical('center');
+            $spreadsheet->getActiveSheet()->mergeCells($cellToMergeH)->getStyle($cellToMergeH)->getAlignment()->setVertical('center');
+            $spreadsheet->getActiveSheet()->mergeCells($cellToMergeI)->getStyle($cellToMergeI)->getAlignment()->setVertical('center');
+            $spreadsheet->getActiveSheet()->mergeCells($cellToMergeJ)->getStyle($cellToMergeJ)->getAlignment()->setVertical('center');
+            $spreadsheet->getActiveSheet()->mergeCells($cellToMergeK)->getStyle($cellToMergeK)->getAlignment()->setVertical('center');
+            $spreadsheet->getActiveSheet()->mergeCells($cellToMergeL)->getStyle($cellToMergeL)->getAlignment()->setVertical('center');
+            $startRow = -1;
+        }
+
+        // $worksheet->setCellValue('A'.$i, $no++);
+        $worksheet->setCellValue('A'.$i, date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($value->created_at)))->getStyle('A'.$i)->getNumberFormat()->setFormatCode("dd/mm/YYYY");
+        $worksheet->setCellValue('B'.$i, $value->no_kontrabon);
+        $worksheet->setCellValue('C'.$i, $value->supplier);
+        $worksheet->setCellValue('D'.$i, $value->no_invoice);
+        $worksheet->setCellValue('E'.$i, $value->nominal_invoice)->getStyle('E'.$i)->getNumberFormat()->setFormatCode('#,###');
+        $worksheet->setCellValue('F'.$i, ($value->status_bayar == '1') ? 'Lunas':'Belum Lunas');
+
+        $worksheet->setCellValue('G'.$i, date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($value->tanggal_bayar)))->getStyle('G'.$i)->getNumberFormat()->setFormatCode("dd/mm/YYYY");
+
+        $worksheet->setCellValue('H'.$i, $value->nominal)->getStyle('H'.$i)->getNumberFormat()->setFormatCode('#,###');
+
+        $worksheet->setCellValue('I'.$i, date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($value->tanggal_bayar2)))->getStyle('I'.$i)->getNumberFormat()->setFormatCode("dd/mm/YYYY");
+
+        $worksheet->setCellValue('J'.$i, $value->nominal2)->getStyle('J'.$i)->getNumberFormat()->setFormatCode('#,###');
+
+        $worksheet->setCellValue('K'.$i, date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($value->tanggal_bayar3)))->getStyle('K'.$i)->getNumberFormat()->setFormatCode("dd/mm/YYYY");
+
+        $worksheet->setCellValue('L'.$i, $value->nominal3)->getStyle('L'.$i)->getNumberFormat()->setFormatCode('#,###');
+        $financetoacc = Log_activityinvoice::where('from',$finance)->where('to',$accounting)->where('id_invoice',$value->id)->first();
+
+        if ($financetoacc == null) {
+            $worksheet->setCellValue('M'.$i, "");
+        }else{
+            $worksheet->setCellValue('M'.$i, date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($financetoacc->created_at)))->getStyle('M'.$i)->getNumberFormat()->setFormatCode("dd/mm/YYYY");
+        }
+
+        $acctoother = Log_activityinvoice::where('from',$accounting)->where('to',"!=",$finance)->where('id_invoice',$value->id)->first();
+
+        if ($acctoother == null) {
+            $worksheet->setCellValue('N'.$i, "");
+        }else{
+            $worksheet->setCellValue('N'.$i, date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($acctoother->created_at)))->getStyle('N'.$i)->getNumberFormat()->setFormatCode("dd/mm/YYYY");
+        }
+
+        $othertoacc = Log_activityinvoice::where('from',"!=", $finance)->where('to',"=",$accounting)->where('id_invoice',$value->id)->first();
+
+        if ($othertoacc == null) {
+            $worksheet->setCellValue('O'.$i, "");
+        }else{
+            $worksheet->setCellValue('O'.$i, date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($othertoacc->created_at)))->getStyle('O'.$i)->getNumberFormat()->setFormatCode("dd/mm/YYYY");
+        }
+
+        $acctofinance = Log_activityinvoice::where('from', $accounting)->where('to',"=",$finance)->where('id_invoice',$value->id)->first();
+
+        if ($acctofinance == null) {
+            $worksheet->setCellValue('P'.$i, "");
+        }else{
+            $worksheet->setCellValue('P'.$i, date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($acctofinance->created_at)))->getStyle('P'.$i)->getNumberFormat()->setFormatCode("dd/mm/YYYY");
+        }
+
+        $accdireksi = Logskontrabon::where('no_kontrabon', $value->no_kontrabon)->where('deskripsi',"Meminta Acc Direktur")->first();
+
+        if ($accdireksi == null) {
+            $worksheet->setCellValue('Q'.$i, "");
+        }else{
+            $worksheet->setCellValue('Q'.$i, date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($accdireksi->created_at)))->getStyle('Q'.$i)->getNumberFormat()->setFormatCode("dd/mm/YYYY");
+        }
+
+        $financetoother = Log_activityinvoice::where('from', $finance)->where('to',"!=",$accounting)->where('id_invoice',$value->id)->first();
+
+        if ($financetoother == null) {
+            $worksheet->setCellValue('R'.$i, "");
+        }else{
+            $worksheet->setCellValue('R'.$i, date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($financetoother->created_at)))->getStyle('R'.$i)->getNumberFormat()->setFormatCode("dd/mm/YYYY");
+        }
+
+        $diaccdireksi = Logskontrabon::where('no_kontrabon', $value->no_kontrabon)->where('deskripsi',"Kontrabon di Acc Direktur")->first();
+
+        if ($diaccdireksi == null) {
+            $worksheet->setCellValue('S'.$i, "");
+        }else{
+            $worksheet->setCellValue('S'.$i, date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($diaccdireksi->created_at)))->getStyle('S'.$i)->getNumberFormat()->setFormatCode("dd/mm/YYYY");
+        }
+
+        if ($value->waktu_pembayaran == null) {
+            $worksheet->setCellValue('T'.$i, "");
+        }else{
+            $worksheet->setCellValue('T'.$i, date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($value->waktu_pembayaran)))->getStyle('T'.$i)->getNumberFormat()->setFormatCode("dd/mm/YYYY");
+        }
+
+        $i++;
     }
 
-    $nextKey = isset($data[$key+1]) ? $data[$key+1]->no_kontrabon : null;
+    $spreadsheet->getActiveSheet()->mergeCells('A'.($i).':D'.($i))->setCellValue('A'.($i), 'Total');
 
-    if($i >= $startRow && (($previousKey <> $nextKey) || ($nextKey == null))){
-        $cellToMergeA = 'A'.$startRow.':A'.$i;
-        $cellToMergeB = 'B'.$startRow.':B'.$i;
-        $cellToMergeC = 'C'.$startRow.':C'.$i;
-        $cellToMergeI = 'I'.$startRow.':I'.$i;
-        $spreadsheet->getActiveSheet()->mergeCells($cellToMergeA)->getStyle($cellToMergeA)->getAlignment()->setVertical('center');
-        $spreadsheet->getActiveSheet()->mergeCells($cellToMergeB)->getStyle($cellToMergeB)->getAlignment()->setVertical('center');
-        $spreadsheet->getActiveSheet()->mergeCells($cellToMergeC)->getStyle($cellToMergeC)->getAlignment()->setVertical('center');
-        $spreadsheet->getActiveSheet()->mergeCells($cellToMergeI)->getStyle($cellToMergeI)->getAlignment()->setVertical('center');
-        $startRow = -1;
-    }
+    $worksheet->setCellValue('E'.($i), "=SUM(E".$start.":E".($i-1).")")->getStyle('E'.($i))->getNumberFormat()->setFormatCode('#,###');
 
-    // $worksheet->setCellValue('A'.$i, $no++);
-    $worksheet->setCellValue('A'.$i, date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($value->created_at)))->getStyle('A'.$i)->getNumberFormat()->setFormatCode("dd/mm/YYYY");
-    $worksheet->setCellValue('B'.$i, $value->no_kontrabon);
-    $worksheet->setCellValue('C'.$i, $value->supplier);
-    $worksheet->setCellValue('D'.$i, $value->no_invoice);
-    $worksheet->setCellValue('E'.$i, $value->jumlah_tagihan)->getStyle('E'.$i)->getNumberFormat()->setFormatCode('#,###');
-    $worksheet->setCellValue('F'.$i, date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($value->updated_at)))->getStyle('F'.$i)->getNumberFormat()->setFormatCode("dd/mm/YYYY");
-    $worksheet->setCellValue('G'.$i, App\Divisi::find($value->divisi_from)->divisi);
-    $worksheet->setCellValue('H'.$i, ($value->status_bayar == '1') ? 'Lunas':'Belum Lunas');
-    $worksheet->setCellValue('I'.$i, $value->ket_tanggal_bayar);
-    #$worksheet->setCellValue('I'.$i, date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($value->tanggal_bayar)))->getStyle('I'.$i)->getNumberFormat()->setFormatCode("dd/mm/YYYY");
-    $i++;
-}
-
+    $spreadsheet->getActiveSheet()
+        ->getStyle('A'.($i).':D'.($i))->getAlignment()->setHorizontal('center')->setVertical('center');
 // Save
 // Redirect output to a client’s web browser (Xlsx)
 header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');

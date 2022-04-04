@@ -3,6 +3,10 @@
 @section('title_wrapper','Invoice')
 @section('breadcrumb','Kontrabon')
 @section('breadcrumb_active','Invoice')
+@section('css')
+<link rel="stylesheet" type="text/css" href="{{asset('plugins/jquery-ui/jquery-ui.theme.min.css')}}">
+<link rel="stylesheet" type="text/css" href="{{asset('plugins/jquery-ui/jquery-ui.min.css')}}">
+@endsection
 
 @section('content')
 <div class="row">
@@ -29,6 +33,8 @@
                               <th width="10px" rowspan="2" style="vertical-align: middle">No</th>
                               <th rowspan="2" style="vertical-align: middle">No Kontrabon</th>
                               <th rowspan="2" style="vertical-align: middle">No Invoice</th>
+                              <th rowspan="2" style="vertical-align: middle">Tgl Faktur</th>
+                              <th rowspan="2" style="vertical-align: middle">Nominal Invoice</th>
                               <th colspan ="{{$kontrabon->totaldocument}}" style="text-align:center;">Document</th>
                               <th rowspan="2" style="vertical-align: middle">Status</th>
                               <th rowspan="2"></th>
@@ -57,6 +63,9 @@
                                 <td>{{$no++}}</td>
                                 <td>{{$row->kontrabon->no_kontrabon}}</td>
                                 <td>{{$row->no_invoice}}</td>
+                                <td>{{date('d/m/Y', strtotime($row->tgl_faktur))}}</td>
+                                <td>{{number_format($row->nominal_invoice)}}</td>
+
                                 <td>
                                     <a href="{{route('invoice.download', ['invoice',$row->id,$row->invoice_upload])}}">{{pathinfo($row->invoice_upload, PATHINFO_FILENAME)}}</a>
                                 </td>
@@ -118,7 +127,7 @@
                                         $kontrabon = App\Kontrabon::where('id',$row->id_kontrabon)->first();
                                         @endphp
                                         @if($row->divisi_to == Auth::User()->id_divisi and $row->status_invoice != 1)
-                                            @if($row->status != 2)
+                                            @if($row->status != 2 and $row->status_bayar == null)
                                                 <button type="button" class="btn btn-primary teruskan" data-id="{{$row->id}}">Teruskan</button>
                                             @endif
                                         @endif
@@ -172,6 +181,22 @@
                                     <div class="col-6">
                                         <input type="hidden" name="id_kontrabon" id="id_kontrabon" value="{{$kontrabon->id}}">
                                         <input type="text" name='no_invoice' id="no_invoice" class="form-control" placeholder="Input No Invoice">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-check">
+                                <div class="form-group row">
+                                    <label for="jenis" class="col-6 col-form-label">Tanggal Faktur</label>
+                                    <div class="col-6">
+                                        <input type="text" name='tgl_faktur' id="tgl_faktur" class="form-control" placeholder="Input Tanggal Faktur">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-check">
+                                <div class="form-group row">
+                                    <label for="jenis" class="col-6 col-form-label">Nominal Invoice</label>
+                                    <div class="col-6">
+                                        <input type="text" name='nominal_invoice' id="nominal_invoice" class="form-control" placeholder="Input Nominal Invoice">
                                     </div>
                                 </div>
                             </div>
@@ -302,6 +327,18 @@
                                 <div class="col-6">
                                     <input type="hidden" name="id" id="id_invoice">
                                     <input type="text" name='no_invoice' id="no_invoice_update" class="form-control" placeholder="Input No Invoice">
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label for="jenis" class="col-6 col-form-label">Tanggal Faktur</label>
+                                <div class="col-6">
+                                    <input type="text" name='tgl_faktur' id="tgl_faktur_update" class="form-control" placeholder="Input Tanggal Faktur">
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label for="jenis" class="col-6 col-form-label">Nominal Invoice</label>
+                                <div class="col-6">
+                                    <input type="text" name='nominal_invoice' id="nominal_invoice_update" class="form-control" placeholder="Input No Invoice">
                                 </div>
                             </div>
                             <div class="form-group row">
@@ -436,5 +473,6 @@
 @section('js')
 <script type="text/javascript" src="{{asset('plugins/autonumeric/autoNumeric.js')}}"></script>
 <script type="text/javascript" src="{{asset('plugins/jquery-validation/additional-methods.min.js')}}"></script>
+<script type="text/javascript" src="{{asset('plugins/jquery-ui/jquery-ui.js')}}"></script>
 <script type="text/javascript" src="{{asset('dist/js/invoice.js')}}"></script>
 @endsection

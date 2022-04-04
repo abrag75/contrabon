@@ -1,11 +1,18 @@
 $(document).ready(function(){
     $('#example1').DataTable();
+    $('input[name="tgl_faktur"]').datepicker({ dateFormat : 'dd/mm/yy'});
     $.validator.addMethod('filesize', function (value, element, param) {
         return this.optional(element) || (element.files[0].size <= param)
     });
     $('#form-add').validate({
         rules: {
             no_invoice: {
+                required: true,
+            },
+            tgl_faktur: {
+                required: true,
+            },
+            nominal_invoice: {
                 required: true,
             },
             invoice_upload_name: {
@@ -47,6 +54,12 @@ $(document).ready(function(){
         messages: {
             no_invoice: {
                 required: "No Invoice tidak boleh kosong",
+            },
+            tgl_faktur: {
+                required: "Tanggal Faktur tidak boleh kosong",
+            },
+            nominal_invoice: {
+                required: "Nominal Invoice tidak boleh kosong",
             },
             invoice_upload_name: {
                 required: "inputan tidak boleh kosong",
@@ -101,6 +114,12 @@ $(document).ready(function(){
             no_invoice: {
                 required: true,
             },
+            tgl_faktur: {
+                required: true,
+            },
+            nominal_invoice: {
+                required: true,
+            },
             invoice_upload_name: {
                 filesize: 1048576,
             },
@@ -132,6 +151,12 @@ $(document).ready(function(){
         messages: {
             no_invoice: {
                 required: "No Invoice tidak boleh kosong",
+            },
+            tgl_faktur: {
+                required: "Tanggal Faktur tidak boleh kosong",
+            },
+            nominal_invoice: {
+                required: "Nominal Invoice tidak boleh kosong",
             },
             invoice_upload_name: {
                 filesize: "Ukuran file tidak boleh melebihi 1 MB",
@@ -184,11 +209,17 @@ $(document).ready(function(){
             },
             dataType : 'json',
             beforeSend:function(){
+                $("#id_invoice").val("");
+                $("#no_invoice_update").val("");
+                $("#tgl_faktur_update").val("");
+                $("#nominal_invoice_update").val("");
                 $('#form-edit')[0].reset();
             },
             success:function(data){
                 $("#id_invoice").val(data.id);
                 $("#no_invoice_update").val(data.no_invoice);
+                $("#tgl_faktur_update").val(formattanggal(data.tgl_faktur));
+                $("#nominal_invoice_update").val(formatCurrency(data.nominal_invoice));
                 $("#modal-update").modal('show');
             }
         });
@@ -391,4 +422,40 @@ $(document).ready(function(){
             $("#tanda_terima_upload").val('');
         }
     });
+
+    $('input[name="nominal_invoice"]').autoNumeric('init', {
+      aSep: ',', 
+      aDec: '.',
+      aForm: true,
+      vMax: '999999999',
+      vMin: '-999999999'
+    });
+
+    function formattanggal(now) {
+        let date = new Date(now);
+        let year = date.getFullYear();
+        let month = (1 + date.getMonth()).toString().padStart(2, '0');
+        let day = date.getDate().toString().padStart(2, '0');
+      
+        return day + '/' + month + '/' + year;
+    }
+
+    function formatCurrency(angka, prefix){
+        if (angka == null) {
+            angka = 0;
+        }
+      var number_string = angka.toString(),
+      split           = number_string.split(','),
+      sisa            = split[0].length % 3,
+      rupiah          = split[0].substr(0, sisa),
+      ribuan          = split[0].substr(sisa).match(/\d{3}/gi);
+
+      // tambahkan titik jika yang di input sudah menjadi angka ribuan
+      if(ribuan){
+        separator = sisa ? ',' : '';
+        rupiah += separator + ribuan.join(',');
+      }
+      rupiah = split[1] != undefined ? rupiah + ',' + split[1] : rupiah;
+      return prefix == undefined ? rupiah : (rupiah ? 'Rp. ' + rupiah : '');
+    }
 });

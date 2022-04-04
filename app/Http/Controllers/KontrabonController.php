@@ -340,7 +340,13 @@ class KontrabonController extends Controller
             'no_kontrabon' => $cek->no_kontrabon,
             'deskripsi' => 'Telah menambahkan tanggal pembayaran',
             'id_divisi' => $cek->id_divisi);
-
+        $tanggalbayar = isset($request->tanggal_bayar) ? date('Y-m-d', strtotime($request->tanggal_bayar)) : null;
+        $tanggalbayar2 = isset($request->tanggal_bayar2) ? date('Y-m-d', strtotime($request->tanggal_bayar2)) : null;
+        $tanggalbayar3 = isset($request->tanggal_bayar3) ? date('Y-m-d', strtotime($request->tanggal_bayar3)) : null;
+        $nominal = isset($request->nominal) ? str_replace(',', '', $request->nominal) : null;
+        $nominal2 = isset($request->nominal2) ? str_replace(',', '', $request->nominal2) : null;
+        $nominal3 = isset($request->nominal3) ? str_replace(',', '', $request->nominal3) : null;
+        $request->request->add(['tanggal_bayar' => $tanggalbayar, 'nominal' => $nominal, 'tanggal_bayar2' => $tanggalbayar2, 'nominal2' => $nominal2, 'tanggal_bayar3' => $tanggalbayar3, 'nominal3' => $nominal3]);
         \DB::beginTransaction();
         try {
             $data = $cek->update($request->all(), $request->except('_token'));
