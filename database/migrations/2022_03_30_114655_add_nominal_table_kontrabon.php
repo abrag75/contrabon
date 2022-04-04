@@ -14,6 +14,8 @@ class AddNominalTableKontrabon extends Migration
     public function up()
     {
         Schema::table('kontrabon', function (Blueprint $table) {
+            $table->date('tanggal_bayar2')->nullable();
+            $table->date('tanggal_bayar3')->nullable();
             $table->bigInteger('nominal')->nullable();
             $table->bigInteger('nominal2')->nullable();
             $table->bigInteger('nominal3')->nullable();
