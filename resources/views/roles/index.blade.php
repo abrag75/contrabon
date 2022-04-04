@@ -316,9 +316,11 @@
                 success:function(data){
                     $("#id_roleupdate").val(data[0].role_id);
                     var val = [];
-                    $.each(data, function(index, value){
-                        val.push(value.permission_id);
-                    });
+                    if (data != null) {
+                        $.each(data, function(index, value){
+                            val.push(value.permission_id);
+                        });
+                    }
                     $('#permissionupdate').val(val).change();
                     $("#modal-permission").modal('show');
                 }
