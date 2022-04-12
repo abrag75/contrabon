@@ -6,6 +6,8 @@
 @section('css')
 <link rel="stylesheet" type="text/css" href="{{asset('plugins/jquery-ui/jquery-ui.theme.min.css')}}">
 <link rel="stylesheet" type="text/css" href="{{asset('plugins/jquery-ui/jquery-ui.min.css')}}">
+<!-- dropzonejs -->
+<link rel="stylesheet" href="{{asset('plugins/dropzone/min/dropzone.min.css')}}">
 @endsection
 
 @section('content')
@@ -19,7 +21,8 @@
                     </div>
                     @if($kontrabon->status < 1)
                     <div class="col-sm-4">
-                        <button type="button" class="btn btn-block bg-gradient-secondary btn-sm"  data-toggle="modal" data-target="#modal-default"><span class="fa fa-plus"></span> Tambah</button>
+                        <a href="{{route('invoice.create',$kontrabon->id)}}" class="btn btn-block bg-gradient-secondary btn-sm"><span class="fa fa-plus"></span> Tambah</a>
+                        {{-- <button type="button" class="btn btn-block bg-gradient-secondary btn-sm"  data-toggle="modal" data-target="#modal-default"><span class="fa fa-plus"></span> Tambah</button> --}}
                     </div>
                     @endif
                 </div>
@@ -67,38 +70,38 @@
                                 <td>{{number_format($row->nominal_invoice)}}</td>
 
                                 <td>
-                                    <a href="{{route('invoice.download', ['invoice',$row->id,$row->invoice_upload])}}">{{pathinfo($row->invoice_upload, PATHINFO_FILENAME)}}</a>
+                                    <a href="{{route('invoice.download.file', ['invoice',$row->id,$row->invoice_upload])}}">{{pathinfo($row->invoice_upload, PATHINFO_FILENAME)}}</a>
                                 </td>
                                 <td>
                                     @if($row->pajak_upload != null)
-                                    <a href="{{route('invoice.download', ['pajak',$row->id,$row->pajak_upload])}}">
+                                    <a href="{{route('invoice.download.file', ['pajak',$row->id,$row->pajak_upload])}}">
                                         {{pathinfo($row->pajak_upload, PATHINFO_FILENAME)}}
                                     </a>
                                     @endif
                                 </td>
                                 @if($kontrabon->jenis == 'RM')
                                 <td>
-                                    <a href="{{route('invoice.download', ['surat_jalan',$row->id,$row->surat_jalan_merah_upload])}}">{{pathinfo($row->surat_jalan_merah_upload, PATHINFO_FILENAME)}}</a>
+                                    <a href="{{route('invoice.download.file', ['surat_jalan',$row->id,$row->surat_jalan_merah_upload])}}">{{pathinfo($row->surat_jalan_merah_upload, PATHINFO_FILENAME)}}</a>
                                 </td>
                                 <td>
-                                    <a href="{{route('invoice.download', ['surat_jalan',$row->id,$row->surat_jalan_hijau_upload])}}">{{pathinfo($row->surat_jalan_hijau_upload, PATHINFO_FILENAME)}}</a>
+                                    <a href="{{route('invoice.download.file', ['surat_jalan',$row->id,$row->surat_jalan_hijau_upload])}}">{{pathinfo($row->surat_jalan_hijau_upload, PATHINFO_FILENAME)}}</a>
                                 </td>
                                 @elseif($kontrabon->jenis == 'supplier')
                                 <td>
-                                    <a href="{{route('invoice.download', ['copy_po',$row->id,$row->copy_po_upload])}}">{{pathinfo($row->copy_po_upload, PATHINFO_FILENAME)}}</a>
+                                    <a href="{{route('invoice.download.file', ['copy_po',$row->id,$row->copy_po_upload])}}">{{pathinfo($row->copy_po_upload, PATHINFO_FILENAME)}}</a>
                                 </td>
                                 <td>
-                                    <a href="{{route('invoice.download', ['surat_jalan',$row->id,$row->surat_jalan_asli_upload])}}">{{pathinfo($row->surat_jalan_asli_upload, PATHINFO_FILENAME)}}</a>
+                                    <a href="{{route('invoice.download.file', ['surat_jalan',$row->id,$row->surat_jalan_asli_upload])}}">{{pathinfo($row->surat_jalan_asli_upload, PATHINFO_FILENAME)}}</a>
                                 </td>
                                 <td>
-                                    <a href="{{route('invoice.download', ['btb',$row->id,$row->btb_upload])}}">{{pathinfo($row->btb_upload, PATHINFO_FILENAME)}}</a>
+                                    <a href="{{route('invoice.download.file', ['btb',$row->id,$row->btb_upload])}}">{{pathinfo($row->btb_upload, PATHINFO_FILENAME)}}</a>
                                 </td>
                                 @elseif($kontrabon->jenis == 'po')
                                 <td>
-                                    <a href="{{route('invoice.download', ['copy_po_manual',$row->id,$row->copy_po_manual_upload])}}">{{pathinfo($row->copy_po_manual_upload, PATHINFO_FILENAME)}}</a>
+                                    <a href="{{route('invoice.download.file', ['copy_po_manual',$row->id,$row->copy_po_manual_upload])}}">{{pathinfo($row->copy_po_manual_upload, PATHINFO_FILENAME)}}</a>
                                 </td>
                                 <td>
-                                    <a href="{{route('invoice.download', ['tanda_terima',$row->id,$row->tanda_terima_upload])}}">{{pathinfo($row->tanda_terima_upload, PATHINFO_FILENAME)}}</a>
+                                    <a href="{{route('invoice.download.file', ['tanda_terima',$row->id,$row->tanda_terima_upload])}}">{{pathinfo($row->tanda_terima_upload, PATHINFO_FILENAME)}}</a>
                                 </td>
                                 @endif
                                 <td>
@@ -474,5 +477,7 @@
 <script type="text/javascript" src="{{asset('plugins/autonumeric/autoNumeric.js')}}"></script>
 <script type="text/javascript" src="{{asset('plugins/jquery-validation/additional-methods.min.js')}}"></script>
 <script type="text/javascript" src="{{asset('plugins/jquery-ui/jquery-ui.js')}}"></script>
+<!-- dropzonejs -->
+<script src="{{asset('plugins/dropzone/min/dropzone.min.js')}}"></script>
 <script type="text/javascript" src="{{asset('dist/js/invoice.js')}}"></script>
 @endsection

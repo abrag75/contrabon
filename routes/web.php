@@ -64,12 +64,15 @@ Route::post('kontrabon/acc/terima/direktur','AcckontrabonController@terimadirekt
 
 
 Route::get('invoice/{id}','InvoiceController@index')->name('invoice');
+Route::get('invoice/create/{id}','InvoiceController@create')->name('invoice.create');
+Route::post('invoice/upload','InvoiceController@upload')->name('invoice.upload');
 Route::post('invoice/store','InvoiceController@store')->name('invoice.store');
 Route::get('invoice/edit/{id}','InvoiceController@edit')->name('invoice.edit');
 Route::post('invoice/update','InvoiceController@update')->name('invoice.update');
 Route::get('invoice/delete/{id}', 'InvoiceController@destroy')->name('invoice.delete');
+Route::post('invoice/deletefile', 'InvoiceController@deletefile')->name('invoice.deletefile');
 Route::post('invoice/upload','InvoiceController@upload')->name('invoice.upload');
-Route::get('invoice/download/{path}/{id}/{name}','InvoiceController@download')->name('invoice.download');
+Route::get('invoice/download/{path}/{id}/{name}','InvoiceController@download')->name('invoice.download.file');
 
 Route::post('kontrabon/data', 'InvoiceController@data')->name('invoice.data');
 Route::post('invoice/teruskan', 'InvoiceController@teruskan')->name('invoice.teruskan');
