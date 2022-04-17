@@ -15,41 +15,68 @@ $(document).ready(function(){
             nominal_invoice: {
                 required: true,
             },
-            invoice_upload_name: {
+            checkinvoice: {
                 required: true,
-                filesize: 1048576,
             },
-            pajak_upload_name: {
-                filesize: 1048576,
-            },
-            surat_jalan_merah_upload_name: {
+            checkpajak: {
                 required: true,
-                filesize: 1048576,
             },
-            surat_jalan_hijau_upload_name: {
+            checksurat_jalan_merah: {
                 required: true,
-                filesize: 1048576,
             },
-            copy_po_upload_name: {
+            checksurat_jalan_hijau: {
                 required: true,
-                filesize: 1048576,
             },
-            surat_jalan_asli_upload_name: {
+            checkcopy_po: {
                 required: true,
-                filesize: 1048576,
             },
-            btb_upload_name: {
+            checksurat_jalan_asli: {
                 required: true,
-                filesize: 1048576,
             },
-            copy_po_manual_upload_name: {
+            checkbtb: {
                 required: true,
-                filesize: 1048576,
             },
-            tanda_terima_upload_name: {
+            checkcopy_po_manual: {
                 required: true,
-                filesize: 1048576,
             },
+            checktanda_terima: {
+                required: true,
+            },
+            // invoice_upload_name: {
+            //     required: true,
+            //     filesize: 1048576,
+            // },
+            // pajak_upload_name: {
+            //     filesize: 1048576,
+            // },
+            // surat_jalan_merah_upload_name: {
+            //     required: true,
+            //     filesize: 1048576,
+            // },
+            // surat_jalan_hijau_upload_name: {
+            //     required: true,
+            //     filesize: 1048576,
+            // },
+            // copy_po_upload_name: {
+            //     required: true,
+            //     filesize: 1048576,
+            // },
+            // surat_jalan_asli_upload_name: {
+            //     required: true,
+            //     filesize: 1048576,
+            // },
+            // btb_upload_name: {
+            //     required: true,
+            //     filesize: 1048576,
+            // },
+            // copy_po_manual_upload_name: {
+            //     required: true,
+            //     filesize: 1048576,
+            // },
+            // tanda_terima_upload_name: {
+            //     required: true,
+            //     filesize: 1048576,
+            // },
         },
         messages: {
             no_invoice: {
@@ -61,41 +88,68 @@ $(document).ready(function(){
             nominal_invoice: {
                 required: "Nominal Invoice tidak boleh kosong",
             },
-            invoice_upload_name: {
-                required: "inputan tidak boleh kosong",
-                filesize: "Ukuran file tidak boleh melebihi 1 MB",
+            checkinvoice: {
+                required: "File tidak boleh kosong",
             },
-            pajak_upload_name: {
-                filesize: "Ukuran file tidak boleh melebihi 1 MB",
+            checkpajak: {
+                required: "File tidak boleh kosong",
             },
-            surat_jalan_merah_upload_name: {
-                required: "inputan tidak boleh kosong",
-                filesize: "Ukuran file tidak boleh melebihi 1 MB",
+            checksurat_jalan_merah: {
+                required: "File tidak boleh kosong",
             },
-            surat_jalan_hijau_upload_name: {
-                required: "inputan tidak boleh kosong",
-                filesize: "Ukuran file tidak boleh melebihi 1 MB",
+            checksurat_jalan_hijau: {
+                required: "File tidak boleh kosong",
             },
-            copy_po_upload_name: {
-                required: "inputan tidak boleh kosong",
-                filesize: "Ukuran file tidak boleh melebihi 1 MB",
+            checkcopy_po: {
+                required: "File tidak boleh kosong",
             },
-            surat_jalan_asli_upload_name: {
-                required: "inputan tidak boleh kosong",
-                filesize: "Ukuran file tidak boleh melebihi 1 MB",
+            checksurat_jalan_asli: {
+                required: "File tidak boleh kosong",
             },
-            btb_upload_name: {
-                required: "inputan tidak boleh kosong",
-                filesize: "Ukuran file tidak boleh melebihi 1 MB",
+            checkbtb: {
+                required: "File tidak boleh kosong",
             },
-            copy_po_manual_upload_name: {
-                required: "inputan tidak boleh kosong",
-                filesize: "Ukuran file tidak boleh melebihi 1 MB",
+            checkcopy_po_manual: {
+                required: "File tidak boleh kosong",
             },
-            tanda_terima_upload_name: {
-                required: "inputan tidak boleh kosong",
-                filesize: "Ukuran file tidak boleh melebihi 1 MB",
+            checktanda_terima: {
+                required: "File tidak boleh kosong",
             },
+            // invoice_upload_name: {
+            //     required: "inputan tidak boleh kosong",
+            //     filesize: "Ukuran file tidak boleh melebihi 1 MB",
+            // },
+            // pajak_upload_name: {
+            //     filesize: "Ukuran file tidak boleh melebihi 1 MB",
+            // },
+            // surat_jalan_merah_upload_name: {
+            //     required: "inputan tidak boleh kosong",
+            //     filesize: "Ukuran file tidak boleh melebihi 1 MB",
+            // },
+            // surat_jalan_hijau_upload_name: {
+            //     required: "inputan tidak boleh kosong",
+            //     filesize: "Ukuran file tidak boleh melebihi 1 MB",
+            // },
+            // copy_po_upload_name: {
+            //     required: "inputan tidak boleh kosong",
+            //     filesize: "Ukuran file tidak boleh melebihi 1 MB",
+            // },
+            // surat_jalan_asli_upload_name: {
+            //     required: "inputan tidak boleh kosong",
+            //     filesize: "Ukuran file tidak boleh melebihi 1 MB",
+            // },
+            // btb_upload_name: {
+            //     required: "inputan tidak boleh kosong",
+            //     filesize: "Ukuran file tidak boleh melebihi 1 MB",
+            // },
+            // copy_po_manual_upload_name: {
+            //     required: "inputan tidak boleh kosong",
+            //     filesize: "Ukuran file tidak boleh melebihi 1 MB",
+            // },
+            // tanda_terima_upload_name: {
+            //     required: "inputan tidak boleh kosong",
+            //     filesize: "Ukuran file tidak boleh melebihi 1 MB",
+            // },
         },
         errorElement: 'span',
         errorPlacement: function (error, element) {
@@ -248,6 +302,57 @@ $(document).ready(function(){
       var id = $(this).data('id');
       $("#no_invoice_teruskan").val(id);
       $("#modal-teruskan").modal('show');
+    });
+
+    $("#example1 tbody").on('click', ".viewfile", function(){
+        var id = $(this).data('invoice');
+        var name = $(this).data('name');
+        var url = $("#urlviewfile").html();
+        var urldownload = $("#downloadfile").html();
+        var path = $(this).data('path');
+        $.ajax({
+            url :url,
+            type :"post",
+            data :{id:id, name:name},
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            },
+            dataType : 'json',
+            beforeSend:function(){
+                $("#table-image").html('');
+            },
+            success:function(data){
+                var html = '';
+                var no = 1;
+                $.each(data, function (index, value) {
+                    if (name == 'invoice') {
+                        var point = value.invoice_upload;
+                    }else if(name == 'pajak') {
+                        var point = value.pajak_upload;
+                    }else if(name == 'surat_jalan_merah') {
+                        var point = value.surat_jalan_merah_upload;
+                    }else if(name == 'surat_jalan_hijau') {
+                        var point = value.surat_jalan_hijau_upload;
+                    }else if(name == 'copy_po') {
+                        var point = value.copy_po_upload;
+                    }else if(name == 'surat_jalan_asli') {
+                        var point = value.surat_jalan_asli_upload;
+                    }else if(name == 'btb') {
+                        var point = value.btb_hijau_upload;
+                    }else if(name == 'copy_po_manual') {
+                        var point = value.copy_po_manual_upload;
+                    }else if(name == 'tanda_terima') {
+                        var point = value.tanda_terima_upload;
+                    }
+                    html +='<tr>';
+                    html +='<td>'+ no++ +'</td>'
+                    html +='<td><a href="'+urldownload+'/'+path+'/'+id+'/'+point+'">'+point+'</td>';
+                    html +='</tr>';
+                });
+                $("#table-image").html(html);
+                $("#modal-download").modal('show');
+            }
+        });
     });
 
     $(".simpan_teruskan").click(function(){

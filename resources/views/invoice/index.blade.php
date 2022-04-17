@@ -70,38 +70,64 @@
                                 <td>{{number_format($row->nominal_invoice)}}</td>
 
                                 <td>
-                                    <a href="{{route('invoice.download.file', ['invoice',$row->id,$row->invoice_upload])}}">{{pathinfo($row->invoice_upload, PATHINFO_FILENAME)}}</a>
+                                    @if ($row->invoice_upload != null)
+                                        <button class="btn btn-outline-warning btn-info viewfile" data-name ="invoice" data-invoice = "{{$row->id}}" data-path="invoice">Download</button>
+                                    @endif
+                                    {{-- <a href="{{route('invoice.download.file', ['invoice',$row->id,$row->invoice_upload])}}">{{pathinfo($row->invoice_upload, PATHINFO_FILENAME)}}</a> --}}
                                 </td>
                                 <td>
                                     @if($row->pajak_upload != null)
-                                    <a href="{{route('invoice.download.file', ['pajak',$row->id,$row->pajak_upload])}}">
-                                        {{pathinfo($row->pajak_upload, PATHINFO_FILENAME)}}
-                                    </a>
+                                    <button class="btn btn-outline-warning btn-info viewfile" data-name = "pajak" data-invoice = "{{$row->id}}" data-path="pajak">Download</button>
+                                    {{-- <a href="{{route('invoice.download.file', ['pajak',$row->id,$row->pajak_upload])}}"> --}}
+                                        {{-- {{pathinfo($row->pajak_upload, PATHINFO_FILENAME)}} --}}
+                                    {{-- </a> --}}
                                     @endif
                                 </td>
                                 @if($kontrabon->jenis == 'RM')
                                 <td>
-                                    <a href="{{route('invoice.download.file', ['surat_jalan',$row->id,$row->surat_jalan_merah_upload])}}">{{pathinfo($row->surat_jalan_merah_upload, PATHINFO_FILENAME)}}</a>
+                                    @if ($row->surat_jalan_merah_upload != null)
+                                        <button class="btn btn-outline-warning btn-info viewfile" data-name="surat_jalan_merah" data-invoice = "{{$row->id}}" data-path ="surat_jalan">Download</button>
+                                    @endif
+                                    {{-- <button class="btn btn-outline-warning btn-info">Download</button> --}}
+                                    {{-- <a href="{{route('invoice.download.file', ['surat_jalan',$row->id,$row->surat_jalan_merah_upload])}}">{{pathinfo($row->surat_jalan_merah_upload, PATHINFO_FILENAME)}}</a> --}}
                                 </td>
                                 <td>
-                                    <a href="{{route('invoice.download.file', ['surat_jalan',$row->id,$row->surat_jalan_hijau_upload])}}">{{pathinfo($row->surat_jalan_hijau_upload, PATHINFO_FILENAME)}}</a>
+                                    @if ($row->surat_jalan_hijau_upload != null)
+                                    <button class="btn btn-outline-warning btn-info viewfile" data-name="surat_jalan_hijau" data-invoice = "{{$row->id}}" data-path="surat_jalan">Download</button>
+                                    @endif
+                                    {{-- <a href="{{route('invoice.download.file', ['surat_jalan',$row->id,$row->surat_jalan_hijau_upload])}}">{{pathinfo($row->surat_jalan_hijau_upload, PATHINFO_FILENAME)}}</a> --}}
                                 </td>
                                 @elseif($kontrabon->jenis == 'supplier')
                                 <td>
-                                    <a href="{{route('invoice.download.file', ['copy_po',$row->id,$row->copy_po_upload])}}">{{pathinfo($row->copy_po_upload, PATHINFO_FILENAME)}}</a>
+                                    @if ($row->copy_po_upload != null)
+                                        <button class="btn btn-outline-warning btn-info viewfile" data-name="copy_po" data-invoice = "{{$row->id}}" data-path="copy_po">Download</button>
+                                    @endif
+                                    {{-- <a href="{{route('invoice.download.file', ['copy_po',$row->id,$row->copy_po_upload])}}">{{pathinfo($row->copy_po_upload, PATHINFO_FILENAME)}}</a> --}}
                                 </td>
                                 <td>
-                                    <a href="{{route('invoice.download.file', ['surat_jalan',$row->id,$row->surat_jalan_asli_upload])}}">{{pathinfo($row->surat_jalan_asli_upload, PATHINFO_FILENAME)}}</a>
+                                    @if ($row->surat_jalan_asli_upload != null)
+                                        <button class="btn btn-outline-warning btn-info viewfile" data-name="surat_jalan_asli" data-invoice = "{{$row->id}}" data-path="surat_jalan">Download</button>
+                                    @endif
+                                    {{-- <a href="{{route('invoice.download.file', ['surat_jalan',$row->id,$row->surat_jalan_asli_upload])}}">{{pathinfo($row->surat_jalan_asli_upload, PATHINFO_FILENAME)}}</a> --}}
                                 </td>
                                 <td>
-                                    <a href="{{route('invoice.download.file', ['btb',$row->id,$row->btb_upload])}}">{{pathinfo($row->btb_upload, PATHINFO_FILENAME)}}</a>
+                                    @if ($row->btb_upload != null)
+                                    <button class="btn btn-outline-warning btn-info viewfile" data-name="btb" data-invoice = "{{$row->id}}" data-path="btb">Download</button>
+                                    @endif
+                                    {{-- <a href="{{route('invoice.download.file', ['btb',$row->id,$row->btb_upload])}}">{{pathinfo($row->btb_upload, PATHINFO_FILENAME)}}</a> --}}
                                 </td>
                                 @elseif($kontrabon->jenis == 'po')
                                 <td>
-                                    <a href="{{route('invoice.download.file', ['copy_po_manual',$row->id,$row->copy_po_manual_upload])}}">{{pathinfo($row->copy_po_manual_upload, PATHINFO_FILENAME)}}</a>
+                                    @if ($row->copy_po_manual_upload != null)
+                                    <button class="btn btn-outline-warning btn-info viewfile" data-name="copy_po_manual" data-invoice = "{{$row->id}}" data-path="copy_po">Download</button>
+                                    @endif
+                                    {{-- <a href="{{route('invoice.download.file', ['copy_po_manual',$row->id,$row->copy_po_manual_upload])}}">{{pathinfo($row->copy_po_manual_upload, PATHINFO_FILENAME)}}</a> --}}
                                 </td>
                                 <td>
-                                    <a href="{{route('invoice.download.file', ['tanda_terima',$row->id,$row->tanda_terima_upload])}}">{{pathinfo($row->tanda_terima_upload, PATHINFO_FILENAME)}}</a>
+                                    @if ($row->tanda_terima_upload != null)
+                                    <button class="btn btn-outline-warning btn-info viewfile" data-name="tanda_terima" data-invoice = "{{$row->id}}" data-path="tanda_terima">Download</button>
+                                    @endif
+                                    {{-- <a href="{{route('invoice.download.file', ['tanda_terima',$row->id,$row->tanda_terima_upload])}}">{{pathinfo($row->tanda_terima_upload, PATHINFO_FILENAME)}}</a> --}}
                                 </td>
                                 @endif
                                 <td>
@@ -121,7 +147,8 @@
                                     <div class="btn-group">
                                         @can('edit_invoice')
                                         @if($kontrabon->status < 1)
-                                        <button type="button" class="btn btn-sm btn-success update" data-id="{{$row->id}}">Update</button>
+                                        <a href="{{route('invoice.edit', $row->id)}}" class="btn btn-sm btn-success">Update</a>
+                                        {{-- <button type="button" class="btn btn-sm btn-success update" data-id="{{$row->id}}">Update</button> --}}
                                         <button type="button" class="btn btn-sm btn-danger delete" data-id="{{$row->id}}">Hapus</button>
                                         @endif
                                         @endcan
@@ -468,10 +495,50 @@
 </div>
 <!-- end modal -->
 
+<!-- Modal download -->
+<div class="modal fade" id="modal-download" style="display: none;" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">invoice</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <!-- form start -->
+            <div class="modal-body">
+                <div class="card card-info">
+                    <div class="card-header">
+                        <h3 class="card-title">Download File</h3>
+                    </div>
+                    <!-- /.card-header -->
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-condensed">
+                                <thead>
+                                    <th>No</th>
+                                    <th>File</th>
+                                </thead>
+                                <tbody id="table-image"></tbody>
+                            </table>
+                        </div>
+                        <!-- /.card-body -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+</div>
+<!-- end download -->
+
 <!-- end modal -->
 <div id="url" style="display:none;">{{url('invoice/edit/')}}</div>
 <div id="urldelete" style="display:none;">{{url('invoice/delete/')}}</div>
 <div id="urlbayar" style="display:none;">{{url('invoice/bayar/')}}</div>
+<div id="urlviewfile" style="display:none;">{{route('invoice.viewfile')}}</div>
+<div id="downloadfile" style="display: none">{{url('invoice/download')}}</div>
 @endsection
 @section('js')
 <script type="text/javascript" src="{{asset('plugins/autonumeric/autoNumeric.js')}}"></script>

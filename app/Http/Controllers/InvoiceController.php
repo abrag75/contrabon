@@ -2,18 +2,20 @@
 
 namespace App\Http\Controllers;
 
-use App\Divisi;
+use Image;
 use App\Email;
-use App\Http\Global_function;
+use App\Media;
+use App\Divisi;
 use App\Invoice;
 use App\Kontrabon;
-use App\Log_activityinvoice;
+use App\loginvoice;
 use App\Logskontrabon;
 use App\TraceKontrabon;
 use App\Trackingkontrabon;
-use App\loginvoice;
-use Auth;
+use App\Log_activityinvoice;
 use Illuminate\Http\Request;
+use App\Http\Global_function;
+use Illuminate\Support\Facades\Auth;
 
 class InvoiceController extends Controller
 {
@@ -26,11 +28,11 @@ class InvoiceController extends Controller
     {
         $kontrabon = Kontrabon::find($id);
         $invoice = Invoice::with(['kontrabon','loginvoice'])->where('id_kontrabon',$id);
-        if (\Auth::User()->isadmin == 1) {
+        if (Auth::User()->isadmin == 1) {
             $data = $invoice->get();
         }else{
             $data = $invoice->whereHas('loginvoice', function($query) use ($id){
-                $query->where('id_divisi',\Auth::User()->divisi->id);
+                $query->where('id_divisi',Auth::User()->divisi->id);
             })->get();
 
             // $data = $invoice->where('divisi_to',\Auth::User()->divisi->id)->get();
@@ -45,9 +47,10 @@ class InvoiceController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function create()
+    public function create($id)
     {
-        //
+        $kontrabon = Kontrabon::find($id);
+        return view('invoice.create', compact('kontrabon'));
     }
 
     /**
@@ -56,6 +59,7 @@ class InvoiceController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
+
     public function store(Request $request)
     {
         $cekinvoice = Invoice::where('id_kontrabon',$request->id_kontrabon)->where('no_invoice',$request->no_invoice)->get();
@@ -73,88 +77,74 @@ class InvoiceController extends Controller
         $tgl_formatfaktur = str_replace('/', '-', $request->tgl_faktur);
         $tgl_faktur = date('Y-m-d', strtotime($tgl_formatfaktur));
         $nominal_invoice = str_replace(',', '', $request->nominal_invoice);
-        $request->request->add(['divisi_to' => \Auth::User()->divisi->id, 'status_invoice' => 2, 'tgl_faktur' => $tgl_faktur, 'nominal_invoice' => $nominal_invoice]);
+        $request->request->add(['divisi_to' => Auth::User()->divisi->id, 'status_invoice' => 2, 'tgl_faktur' => $tgl_faktur, 'nominal_invoice' => $nominal_invoice]);
 
-        if ($request->hasFile('invoice_upload_name')) {
-            $file = $request->file('invoice_upload_name');
-            $extention = $file->getClientOriginalExtension();
-            $newname = 'invoice'.date('jnyHis',strtotime(date('Y-m-d H:i:s'))).'.'.$extention;
-            $folderupload = public_path('file/invoice');
-            $file->move($folderupload, $newname);
-            $request->request->add(['invoice_upload' => $newname]);
+        if (isset($request->invoice_upload_name)) {
+            $request->request->add(['invoice_upload' => '1']);
         }
-        if ($request->hasFile('pajak_upload_name')) {
-            $file = $request->file('pajak_upload_name');
-            $extention = $file->getClientOriginalExtension();
-            $newname = 'pajak'.date('jnyHis',strtotime(date('Y-m-d H:i:s'))).'.'.$extention;
-            $folderupload = public_path('file/pajak');
-            $file->move($folderupload, $newname);
-            $request->request->add(['pajak_upload' => $newname]);
+        if (isset($request->pajak_upload_name)) {
+            $request->request->add(['pajak_upload' => '1']);
         }
-        if ($request->hasFile('surat_jalan_merah_upload_name')) {
-            $file = $request->file('surat_jalan_merah_upload_name');
-            $extention = $file->getClientOriginalExtension();
-            $newname = 'surat_jalan_merah'.date('jnyHis',strtotime(date('Y-m-d H:i:s'))).'.'.$extention;
-            $folderupload = public_path('file/surat_jalan');
-            $file->move($folderupload, $newname);
-            $request->request->add(['surat_jalan_merah_upload' => $newname]);
+        if (isset($request->surat_jalan_merah_upload_name)) {
+            $request->request->add(['surat_jalan_merah_upload' => '1']);
         }
-        if ($request->hasFile('surat_jalan_hijau_upload_name')) {
-            $file = $request->file('surat_jalan_hijau_upload_name');
-            $extention = $file->getClientOriginalExtension();
-            $newname = 'surat_jalan_hijau'.date('jnyHis',strtotime(date('Y-m-d H:i:s'))).'.'.$extention;
-            $folderupload = public_path('file/surat_jalan');
-            $file->move($folderupload, $newname);
-            $request->request->add(['surat_jalan_hijau_upload' => $newname]);
+        if ($request->surat_jalan_hijau_upload_name) {
+            $request->request->add(['surat_jalan_hijau_upload' => '1']);
         }
-        if ($request->hasFile('copy_po_upload_name')) {
-            $file = $request->file('copy_po_upload_name');
-            $extention = $file->getClientOriginalExtension();
-            $newname = 'copy_po'.date('jnyHis',strtotime(date('Y-m-d H:i:s'))).'.'.$extention;
-            $folderupload = public_path('file/copy_po');
-            $file->move($folderupload, $newname);
-            $request->request->add(['copy_po_upload' => $newname]);
+        if (isset($request->copy_po_upload_name)) {
+            $request->request->add(['copy_po_upload' => '1']);
         }
-        if ($request->hasFile('surat_jalan_asli_upload_name')) {
-            $file = $request->file('surat_jalan_asli_upload_name');
-            $extention = $file->getClientOriginalExtension();
-            $newname = 'surat_jalan_asli'.date('jnyHis',strtotime(date('Y-m-d H:i:s'))).'.'.$extention;
-            $folderupload = public_path('file/surat_jalan');
-            $file->move($folderupload, $newname);
-            $request->request->add(['surat_jalan_asli_upload' => $newname]);
+        if (isset($request->surat_jalan_asli_upload_name)) {
+            $request->request->add(['surat_jalan_asli_upload' => '1']);
         }
-        if ($request->hasFile('btb_upload_name')) {
-            $file = $request->file('btb_upload_name');
-            $extention = $file->getClientOriginalExtension();
-            $newname = 'btb'.date('jnyHis',strtotime(date('Y-m-d H:i:s'))).'.'.$extention;
-            $folderupload = public_path('file/btb');
-            $file->move($folderupload, $newname);
-            $request->request->add(['btb_upload' => $newname]);
+        if (isset($request->btb_upload_name)) {
+            $request->request->add(['btb_upload' => '1']);
         }
-        if ($request->hasFile('copy_po_manual_upload_name')) {
-            $file = $request->file('copy_po_manual_upload_name');
-            $extention = $file->getClientOriginalExtension();
-            $newname = 'copy_po_manual'.date('jnyHis',strtotime(date('Y-m-d H:i:s'))).'.'.$extention;
-            $folderupload = public_path('file/copy_po');
-            $file->move($folderupload, $newname);
-            $request->request->add(['copy_po_manual_upload' => $newname]);
+        if (isset($request->copy_po_manual_upload_name)) {
+            $request->request->add(['copy_po_manual_upload' => '1']);
         }
-        if ($request->hasFile('tanda_terima_upload_name')) {
-            $file = $request->file('tanda_terima_upload_name');
-            $extention = $file->getClientOriginalExtension();
-            $newname = 'tanda_terima'.date('jnyHis',strtotime(date('Y-m-d H:i:s'))).'.'.$extention;
-            $folderupload = public_path('file/tanda_terima');
-            $file->move($folderupload, $newname);
-            $request->request->add(['tanda_terima_upload' => $newname]);
+        if (isset($request->tanda_terima_upload_name)) {
+            $request->request->add(['tanda_terima_upload' => '1']);
         }
 
         \DB::beginTransaction();
         try {
             $data = Invoice::create($request->all());
+            if (isset($request->invoice_upload_name)) {
+                $invoice = Media::whereIn('invoice_upload',$request->invoice_upload_name)->where('id_kontrabon',$request->id_kontrabon)->update(['id_invoice' => $data->id]);
+            }
+            if (isset($request->pajak_upload_name)) {
+                $pajak = Media::whereIn('pajak_upload',$request->pajak_upload_name)->where('id_kontrabon',$request->id_kontrabon)->update(['id_invoice' => $data->id]);
+            }
+            if (isset($request->surat_jalan_merah_upload_name)) {
+                $suratjalanmerah = Media::whereIn('surat_jalan_merah_upload',$request->surat_jalan_merah_upload_name)->where('id_kontrabon',$request->id_kontrabon)->update(['id_invoice' => $data->id]);
+            }
+            if (isset($request->surat_jalan_hijau_upload_name)) {
+                $suratjalanhijau = Media::whereIn('surat_jalan_hijau_upload',$request->surat_jalan_hijau_upload_name)->where('id_kontrabon',$request->id_kontrabon)->update(['id_invoice' => $data->id]);
+            }
+            if (isset($request->copy_po_upload_name)) {
+                $copypo = Media::whereIn('copy_po_upload',$request->copy_po_upload_name)->where('id_kontrabon',$request->id_kontrabon)->update(['id_invoice' => $data->id]);
+            }
+            if (isset($request->surat_jalan_asli_upload_name)) {
+                $suratjalanasli = Media::whereIn('surat_jalan_asli_upload',$request->surat_jalan_asli_upload_name)->where('id_kontrabon',$request->id_kontrabon)->update(['id_invoice' => $data->id]);
+            }
+            if (isset($request->btb_upload_name)) {
+                $btb = Media::whereIn('btb_upload',$request->btb_upload_name)->where('id_kontrabon',$request->id_kontrabon)->update(['id_invoice' => $data->id]);
+            }
+            if (isset($request->copy_po_manual_upload_name)) {
+                $copypomanual = Media::whereIn('copy_po_manual_upload',$request->copy_po_manual_upload_name)->where('id_kontrabon',$request->id_kontrabon)->update(['id_invoice' => $data->id]);
+            }
+            if (isset($request->tanda_terima_upload_name)) {
+                $tandaterima = Media::whereIn('tanda_terima_upload',$request->tanda_terima_upload_name)->where('id_kontrabon',$request->id_kontrabon)->update(['id_invoice' => $data->id]);
+            }
+            $medianull = Media::whereNull('id_invoice')->get();
+            if (count($medianull) > 0) {
+                Media::whereNull('id_invoice')->delete();
+            }
             Logskontrabon::create($logskontrabon);
             $loginvoice = array(
                 'id_invoice' => $data->id,
-                'id_divisi' => \Auth::User()->divisi->id);
+                'id_divisi' => Auth::User()->divisi->id);
             loginvoice::create($loginvoice);
             \DB::commit();
         } catch (\Exception $e) {
@@ -166,7 +156,7 @@ class InvoiceController extends Controller
         $message = Global_function::notifikasi($data, $status, $msg);
         $notif = $message['notif'];
         $pesan = $message['pesan'];
-        return back()->with($notif,$pesan);
+        return redirect('invoice'.'/'.$request->id_kontrabon)->with($notif,$pesan);
     }
 
     /**
@@ -188,8 +178,9 @@ class InvoiceController extends Controller
      */
     public function edit($id)
     {
-        $data = Invoice::find($id);
-        return response()->json($data);
+        $data = Invoice::with('kontrabon')->where('id',$id)->first();
+        return view('invoice.update', compact('data'));
+        #return response()->json($data);
     }
 
     /**
@@ -203,7 +194,6 @@ class InvoiceController extends Controller
     {
         $cek = Invoice::find($request->id);
         // $request->except('_token','invoice_upload','pajak_upload','surat_jalan_merah_upload','surat_jalan_hijau_upload','copy_po_upload','surat_jalan_asli_upload','btb_hijau_upload','copy_po_manual_upload','tanda_terima_upload');
-        dd($request->all());
         $tgl_formatfaktur = str_replace('/', '-', $request->tgl_faktur);
 
         $tgl_faktur = date('Y-m-d', strtotime($tgl_formatfaktur));
@@ -675,5 +665,30 @@ class InvoiceController extends Controller
                 return back()->with('failed','file yang anda download tidak ada di server');
             }
         }
+    }
+
+    public function viewfile(Request $request)
+    {
+        if ($request->name == 'invoice') {
+            $data = Media::where('id_invoice', $request->id)->whereNotNull('invoice_upload')->get();
+        }elseif ($request->name == 'pajak') {
+            $data = Media::where('id_invoice', $request->id)->whereNotNull('pajak_upload')->get();
+        }elseif ($request->name == 'surat_jalan_merah') {
+            $data = Media::where('id_invoice', $request->id)->whereNotNull('surat_jalan_merah_upload')->get();
+        }elseif ($request->name == 'surat_jalan_hijau') {
+            $data = Media::where('id_invoice', $request->id)->whereNotNull('surat_jalan_hijau_upload')->get();
+        }elseif ($request->name == 'copy_po') {
+            $data = Media::where('id_invoice', $request->id)->whereNotNull('copy_po_upload')->get();
+        }elseif ($request->name == 'surat_jalan_asli') {
+            $data = Media::where('id_invoice', $request->id)->whereNotNull('surat_jalan_asli_upload')->get();
+        }elseif ($request->name == 'btb') {
+            $data = Media::where('id_invoice', $request->id)->whereNotNull('btb_hijau_upload')->get();
+        }elseif ($request->name == 'copy_po_manual') {
+            $data = Media::where('id_invoice', $request->id)->whereNotNull('copy_po_manual_upload')->get();
+        }elseif ($request->name == 'tanda_terima') {
+            $data = Media::where('id_invoice', $request->id)->whereNotNull('tanda_terima_upload')->get();
+        }
+
+        return response()->json($data);
     }
 }

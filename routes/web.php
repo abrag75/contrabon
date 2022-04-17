@@ -15,6 +15,8 @@
 //     return redirect()->route('login');
 // });
 
+use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\MediaController;
 
 Route::get('/', 'DasboardController@login');
 Route::group(['middleware' => 'auth'], function(){
@@ -65,7 +67,6 @@ Route::post('kontrabon/acc/terima/direktur','AcckontrabonController@terimadirekt
 
 Route::get('invoice/{id}','InvoiceController@index')->name('invoice');
 Route::get('invoice/create/{id}','InvoiceController@create')->name('invoice.create');
-Route::post('invoice/upload','InvoiceController@upload')->name('invoice.upload');
 Route::post('invoice/store','InvoiceController@store')->name('invoice.store');
 Route::get('invoice/edit/{id}','InvoiceController@edit')->name('invoice.edit');
 Route::post('invoice/update','InvoiceController@update')->name('invoice.update');
@@ -73,6 +74,7 @@ Route::get('invoice/delete/{id}', 'InvoiceController@destroy')->name('invoice.de
 Route::post('invoice/deletefile', 'InvoiceController@deletefile')->name('invoice.deletefile');
 Route::post('invoice/upload','InvoiceController@upload')->name('invoice.upload');
 Route::get('invoice/download/{path}/{id}/{name}','InvoiceController@download')->name('invoice.download.file');
+Route::post('viewfile', 'InvoiceController@viewfile')->name('invoice.viewfile');
 
 Route::post('kontrabon/data', 'InvoiceController@data')->name('invoice.data');
 Route::post('invoice/teruskan', 'InvoiceController@teruskan')->name('invoice.teruskan');
@@ -83,6 +85,9 @@ Route::get('kontrabon/redirect/{id}', 'KontrabonController@redirect')->name('kon
 Route::post('kontrabon/data/invoice', 'InvoiceController@datainvoice')->name('invoice.data.invoice');
 Route::post('kontrabon/invoice/download', 'LaporanController@invoicedownload')->name('invoice.download');
 
+Route::resource('media', 'MediaController', ['except' => ['show']]);
+Route::post('media/show', 'MediaController@show')->name('media.show');
+Route::post('media/deletefile', 'MediaController@destroy')->name('media.deletefile');
 
 Route::get('tracking/kontrabon/{id}', 'TrackingkontrabonController@index')->name('tracking.kontrabon');
 
