@@ -5,7 +5,7 @@
         "This file is @generated automatically"
     ],
     "content-hash": "cd8a1a521277ece76752769b1772ec21",
-    "packages": [
+    "packages": [ 
         {
             "name": "doctrine/inflector",
             "version": "2.0.4",
