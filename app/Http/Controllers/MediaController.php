@@ -37,14 +37,16 @@ class MediaController extends Controller
     public function store(Request $request)
     {
         if ($request->image == 'invoice') {
+            $formatimage = array("gif","jpeg","jpg","png");
             $file = $request->file('file');
             $extention = $file->getClientOriginalExtension();
             $size = $file->getSize();
-            $height = Image::make($file)->height();
-            $width = Image::make($file)->width();
+            if (in_array($extention, $formatimage)) {
+                $height = Image::make($file)->height();
+                $width = Image::make($file)->width();
+            }           
             $newname = 'invoice'.date('jnyHis',strtotime(date('Y-m-d H:i:s'))).'.'.$extention;
             $folderupload = public_path('file/invoice');
-            $formatimage = array("gif","jpeg","jpg","png");
             try {
                 if (in_array($extention, $formatimage)) {
                     $img = Image::make($file->path());
@@ -67,14 +69,16 @@ class MediaController extends Controller
         }
 
         if ($request->image == 'pajak') {
+            $formatimage = array("gif","jpeg","jpg","png");
             $file = $request->file('file');
             $extention = $file->getClientOriginalExtension();
             $size = $file->getSize();
-            $height = Image::make($file)->height();
-            $width = Image::make($file)->width();
+            if (in_array($extention, $formatimage)) {
+                $height = Image::make($file)->height();
+                $width = Image::make($file)->width();
+            }
             $newname = 'pajak'.date('jnyHis',strtotime(date('Y-m-d H:i:s'))).'.'.$extention;
             $folderupload = public_path('file/pajak');
-            $formatimage = array("gif","jpeg","jpg","png");
             try {
                 if (in_array($extention, $formatimage)) {
                     $img = Image::make($file->path());
@@ -97,14 +101,17 @@ class MediaController extends Controller
         }
 
         if ($request->image == 'surat_jalan_merah') {
+            $formatimage = array("gif","jpeg","jpg","png");
             $file = $request->file('file');
             $extention = $file->getClientOriginalExtension();
             $size = $file->getSize();
-            $height = Image::make($file)->height();
-            $width = Image::make($file)->width();
+            if (in_array($extention, $formatimage)) {
+                $height = Image::make($file)->height();
+                $width = Image::make($file)->width();
+            }
             $newname = 'surat_jalan_merah'.date('jnyHis',strtotime(date('Y-m-d H:i:s'))).'.'.$extention;
             $folderupload = public_path('file/surat_jalan');
-            $formatimage = array("gif","jpeg","jpg","png");
+            
             try {
                 if (in_array($extention, $formatimage)) {
                     $img = Image::make($file->path());
@@ -127,14 +134,17 @@ class MediaController extends Controller
         }
 
         if ($request->image == 'surat_jalan_hijau') {
+            $formatimage = array("gif","jpeg","jpg","png");
             $file = $request->file('file');
             $extention = $file->getClientOriginalExtension();
             $size = $file->getSize();
-            $height = Image::make($file)->height();
-            $width = Image::make($file)->width();
+            if (in_array($extention, $formatimage)) {
+                $height = Image::make($file)->height();
+                $width = Image::make($file)->width();
+            }
             $newname = 'surat_jalan_hijau'.date('jnyHis',strtotime(date('Y-m-d H:i:s'))).'.'.$extention;
             $folderupload = public_path('file/surat_jalan');
-            $formatimage = array("gif","jpeg","jpg","png");
+            
             try {
                 if (in_array($extention, $formatimage)) {
                     $img = Image::make($file->path());
@@ -158,13 +168,16 @@ class MediaController extends Controller
 
         if ($request->image == 'copy_po') {
             $file = $request->file('file');
+            $formatimage = array("gif","jpeg","jpg","png");
             $extention = $file->getClientOriginalExtension();
             $size = $file->getSize();
-            $height = Image::make($file)->height();
-            $width = Image::make($file)->width();
+            if (in_array($extention, $formatimage)) {
+                $height = Image::make($file)->height();
+                $width = Image::make($file)->width();
+            }
             $newname = 'copy_po'.date('jnyHis',strtotime(date('Y-m-d H:i:s'))).'.'.$extention;
             $folderupload = public_path('file/copy_po');
-            $formatimage = array("gif","jpeg","jpg","png");
+            
             try {
                 if (in_array($extention, $formatimage)) {
                     $img = Image::make($file->path());
@@ -188,13 +201,16 @@ class MediaController extends Controller
 
         if ($request->image == 'surat_jalan_asli') {
             $file = $request->file('file');
+            $formatimage = array("gif","jpeg","jpg","png");
             $extention = $file->getClientOriginalExtension();
             $size = $file->getSize();
-            $height = Image::make($file)->height();
-            $width = Image::make($file)->width();
+            if (in_array($extention, $formatimage)) {
+                $height = Image::make($file)->height();
+                $width = Image::make($file)->width();
+            }
             $newname = 'surat_jalan_asli'.date('jnyHis',strtotime(date('Y-m-d H:i:s'))).'.'.$extention;
             $folderupload = public_path('file/surat_jalan');
-            $formatimage = array("gif","jpeg","jpg","png");
+            
             try {
                 if (in_array($extention, $formatimage)) {
                     $img = Image::make($file->path());
@@ -218,13 +234,16 @@ class MediaController extends Controller
 
         if ($request->image == 'btb') {
             $file = $request->file('file');
+            $formatimage = array("gif","jpeg","jpg","png");
             $extention = $file->getClientOriginalExtension();
             $size = $file->getSize();
-            $height = Image::make($file)->height();
-            $width = Image::make($file)->width();
+            if (in_array($extention, $formatimage)) {
+                $height = Image::make($file)->height();
+                $width = Image::make($file)->width();
+            }
             $newname = 'btb'.date('jnyHis',strtotime(date('Y-m-d H:i:s'))).'.'.$extention;
             $folderupload = public_path('file/btb');
-            $formatimage = array("gif","jpeg","jpg","png");
+            
             try {
                 if (in_array($extention, $formatimage)) {
                     $img = Image::make($file->path());
@@ -247,14 +266,17 @@ class MediaController extends Controller
         }
 
         if ($request->image == 'copy_po_manual') {
+            $formatimage = array("gif","jpeg","jpg","png");
             $file = $request->file('file');
             $extention = $file->getClientOriginalExtension();
             $size = $file->getSize();
-            $height = Image::make($file)->height();
-            $width = Image::make($file)->width();
+            if (in_array($extention, $formatimage)) {
+                $height = Image::make($file)->height();
+                $width = Image::make($file)->width();
+            }
             $newname = 'copy_po_manual'.date('jnyHis',strtotime(date('Y-m-d H:i:s'))).'.'.$extention;
             $folderupload = public_path('file/copy_po');
-            $formatimage = array("gif","jpeg","jpg","png");
+            
             try {
                 if (in_array($extention, $formatimage)) {
                     $img = Image::make($file->path());
@@ -278,13 +300,16 @@ class MediaController extends Controller
 
         if ($request->image == 'tanda_terima') {
             $file = $request->file('file');
+            $formatimage = array("gif","jpeg","jpg","png");
             $extention = $file->getClientOriginalExtension();
             $size = $file->getSize();
-            $height = Image::make($file)->height();
-            $width = Image::make($file)->width();
+            if (in_array($extention, $formatimage)) {
+                $height = Image::make($file)->height();
+                $width = Image::make($file)->width();
+            }
             $newname = 'tanda_terima'.date('jnyHis',strtotime(date('Y-m-d H:i:s'))).'.'.$extention;
             $folderupload = public_path('file/tanda_terima');
-            $formatimage = array("gif","jpeg","jpg","png");
+            
             try {
                 if (in_array($extention, $formatimage)) {
                     $img = Image::make($file->path());
@@ -391,12 +416,12 @@ class MediaController extends Controller
                 $respon = unlink(public_path('file/pajak/'.$request->name));
             }
         }elseif ($request->jenis == 'surat_jalan_merah') {
-            $delete = Media::where('surat_jalan_merah',$request->name)->delete();
+            $delete = Media::where('surat_jalan_merah_upload',$request->name)->delete();
             if ($delete == true) {
                 $respon = unlink(public_path('file/surat_jalan/'.$request->name));
             }
         }elseif ($request->jenis == 'surat_jalan_hijau') {
-            $delete = Media::where('surat_jalan_hijau',$request->name)->delete();
+            $delete = Media::where('surat_jalan_hijau_upload',$request->name)->delete();
             if ($delete == true) {
                 $respon = unlink(public_path('file/surat_jalan/'.$request->name));
             }

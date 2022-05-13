@@ -1,6 +1,10 @@
 $(document).ready(function(){
     $('#example1').DataTable();
-    $('input[name="tgl_faktur"]').datepicker({ dateFormat : 'dd/mm/yy'});
+    $('input[name="tgl_faktur"]').datepicker({ 
+        changeYear: true,
+        changeMonth: true,
+        maxDate:0,
+        dateFormat : 'dd/mm/yy'});
     $.validator.addMethod('filesize', function (value, element, param) {
         return this.optional(element) || (element.files[0].size <= param)
     });

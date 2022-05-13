@@ -8,6 +8,9 @@
 <link rel="stylesheet" type="text/css" href="{{asset('plugins/jquery-ui/jquery-ui.min.css')}}">
 <!-- dropzonejs -->
 <link rel="stylesheet" href="{{asset('plugins/dropzone/dropzone.css')}}">
+<style>
+    .ui-datepicker{z-index: 99999999 !important};
+</style>
 @endsection
 
 @section('content')
@@ -701,9 +704,9 @@
                         if (status == 'true') {
                             var count = dropzonebtb.getAcceptedFiles().length;
                             if (count > 0) {
-                                $("#checkbtb_upload").prop('checked',true);
+                                $("#checkbtb").prop('checked',true);
                             }else{
-                                $("#checkbtb_upload").prop('checked',false);
+                                $("#checkbtb").prop('checked',false);
                             }
                             $("input[value='"+name+"'").remove();
                             var _ref;
@@ -835,9 +838,9 @@
                         if (status == 'true') {
                             var count = dropzonetandaterima.getAcceptedFiles().length;
                             if (count > 0) {
-                                $("#checktanda_terima_upload").prop('checked',true);
+                                $("#checktanda_terima").prop('checked',true);
                             }else{
-                                $("#checktanda_terima_upload").prop('checked',false);
+                                $("#checktanda_terima").prop('checked',false);
                             }
                             $("input[value='"+name+"'").remove();
                             var _ref;

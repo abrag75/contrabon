@@ -16,7 +16,7 @@
         <div class="card card-outline card-info">
             <div class="card-header">
                 <h3 class="card-title">
-                    <a href="{{route('invoice',$data->id)}}" class="btn btn-block bg-gradient-secondary btn-sm"><span class="fa fa-home"></span> Kembali</a>
+                    <a href="{{route('invoice',$data->kontrabon->id)}}" class="btn btn-block bg-gradient-secondary btn-sm"><span class="fa fa-home"></span> Kembali</a>
                 </h3>
             </div>
             <!-- /.card-header -->
