@@ -31,6 +31,8 @@
                                 <div class="form-group row">
                                     <label for="jenis" class="col-6 col-form-label">Tanggal Faktur</label>
                                     <div class="col-6">
+                                        <input type="hidden" name="id_kontrabon" value="{{$data->kontrabon->id}}">
+                                        <input type="hidden" name="id" value="{{$data->id}}">
                                         <input type="text" name='tgl_faktur' id="tgl_faktur" class="form-control" placeholder="Input Tanggal Faktur" value="{{old('tgl_faktur', date('d/m/Y', strtotime($data->tgl_faktur) ?? ''))}}">
                                     </div>
                                 </div>
@@ -43,9 +45,10 @@
                                     </div>
                                 </div>
                             </div>
-                            {{-- <div class="form-check">
+
+                            <div class="form-check">
                                 <div class="form-group row">
-                                    <input type="checkbox" class="form-check-input" id="checkinvoice" onclick="return false">
+                                    <input type="checkbox" class="form-check-input" name="checkinvoice" id="checkinvoice" onclick="return false">
                                     <label for="invoice_upload_name" class="col-6 font-weight-bold">Invoice</label>
                                     <div class="col-lg-6 col-xs-offset-12">
                                         <div id="invoice" class="dropzone">
@@ -58,7 +61,7 @@
 
                             <div class="form-check">
                                 <div class="form-group row">
-                                    <input type="checkbox" class="form-check-input" id="checkpajak" onclick="return false">
+                                    <input type="checkbox" class="form-check-input" name="checkpajak" id="checkpajak" onclick="return false">
                                     <label for="pajak_upload_name" class="col-6 font-weight-bold">Faktur Pajak</label>
                                     <div class="col-lg-6 col-xs-offset-12">
                                         <div id="pajak" class="dropzone">
@@ -71,7 +74,7 @@
                             @if($data->kontrabon->jenis == 'RM')
                             <div class="form-check">
                                 <div class="form-group row">
-                                    <input type="checkbox" class="form-check-input" id="checksurat_jalan_merah" onclick="return false">
+                                    <input type="checkbox" class="form-check-input" name="checksurat_jalan_merah" id="checksurat_jalan_merah" onclick="return false">
                                     <label for="surat_jalan_merah_upload_name" class="col-6 font-weight-bold">Surat Jalan Merah</label>
                                     <div class="col-lg-6 col-xs-offset-12">
                                         <div id="surat_jalan_merah" class="dropzone">
@@ -83,7 +86,7 @@
                             </div>
                             <div class="form-check">
                                 <div class="form-group row">
-                                    <input type="checkbox" class="form-check-input" id="checksurat_jalan_hijau" onclick="return false">
+                                    <input type="checkbox" class="form-check-input" name="checksurat_jalan_hijau" id="checksurat_jalan_hijau" onclick="return false">
                                     <label for="surat_jalan_hijau_upload_name" class="col-6 font-weight-bold">Surat Jalan Hijau</label>
                                     <div class="col-lg-6 col-xs-offset-12">
                                         <div id="surat_jalan_hijau" class="dropzone">
@@ -96,7 +99,7 @@
                             @elseif($data->kontrabon->jenis == 'supplier')
                             <div class="form-check">
                                 <div class="form-group row">
-                                    <input type="checkbox" class="form-check-input" id="checkcopy_po" onclick="return false">
+                                    <input type="checkbox" class="form-check-input" name="checkcopy_po" id="checkcopy_po" onclick="return false">
                                     <label for="copy_po_upload_name" class="col-6 font-weight-bold">Copy PO</label>
                                     <div class="col-lg-6 col-xs-offset-12">
                                         <div id="copy_po" class="dropzone">
@@ -108,7 +111,7 @@
                             </div>
                             <div class="form-check">
                                 <div class="form-group row">
-                                    <input type="checkbox" class="form-check-input" id="checksurat_jalan_asli" onclick="return false">
+                                    <input type="checkbox" class="form-check-input" name="checksurat_jalan_asli" id="checksurat_jalan_asli" onclick="return false">
                                     <label for="surat_jalan_asli_upload_name" class="col-6 font-weight-bold">Surat Jalan Asli</label>
                                     <div class="col-lg-6 col-xs-offset-12">
                                         <div id="surat_jalan_asli" class="dropzone">
@@ -120,7 +123,7 @@
                             </div>
                             <div class="form-check">
                                 <div class="form-group row">
-                                    <input type="checkbox" class="form-check-input" id="checkbtb" onclick="return false">
+                                    <input type="checkbox" class="form-check-input" name="checkbtb" id="checkbtb" onclick="return false">
                                     <label for="btb_upload_name" class="col-6 font-weight-bold">BTB</label>
                                     <div class="col-lg-6 col-xs-offset-12">
                                         <div id="btb" class="dropzone">
@@ -133,7 +136,7 @@
                             @elseif($data->kontrabon->jenis == 'po')
                             <div class="form-check">
                                 <div class="form-group row">
-                                    <input type="checkbox" class="form-check-input" id="checkcopy_po_manual" onclick="return false">
+                                    <input type="checkbox" class="form-check-input" name="checkcopy_po_manual" id="checkcopy_po_manual" onclick="return false">
                                     <label for="copy_po_manual_upload_name" class="col-6 font-weight-bold">Copy PO Manual</label>
                                     <div class="col-lg-6 col-xs-offset-12">
                                         <div id="copy_po_manual" class="dropzone">
@@ -145,7 +148,7 @@
                             </div>
                             <div class="form-check">
                                 <div class="form-group row">
-                                    <input type="checkbox" class="form-check-input" id="checktanda_terima" onclick="return false">
+                                    <input type="checkbox" class="form-check-input" name="checktanda_terima" id="checktanda_terima" onclick="return false">
                                     <label for="tanda_terima_upload_name" class="col-6 font-weight-bold">Tanda Terima </label>
                                     <div class="col-lg-6 col-xs-offset-12">
                                         <div id="tanda_terima" class="dropzone">
@@ -155,7 +158,8 @@
                                     <div id="tanda_terima_upload"></div>
                                 </div>
                             </div>
-                            @endif                       --}}
+                            @endif
+
                         </div>
                         <!-- /.card-body -->
                     </div>
@@ -200,6 +204,7 @@
             acceptedFiles : "image/*,application/pdf",
             addRemoveLinks: true,
             init: function() {
+                var totalimg = [];
                 $.ajax({
                     url: $("#urlimage").html(),
                     type: 'post',
@@ -210,16 +215,27 @@
                     dataType: 'json',
                     success: function(resp){
                         $.each(resp, function(key,value) {
-                            var mockFile = { name: value.name, size: value.size };
-                            dropzoneinvoice.options.addedfile.call(dropzoneinvoice, mockFile);
-                            dropzoneinvoice.options.thumbnail.call(dropzoneinvoice, mockFile, value.path);
-                            // emit("thumbnail", mockFile, value.path);
+                            var mockFile = { name: value.name, size: value.size, accepted: true };
+                            dropzoneinvoice.emit("addedfile", mockFile);
+                            dropzoneinvoice.emit("thumbnail", mockFile, value.path)
+                            {
+                                $('[data-dz-thumbnail]').css('height', '120');
+                                $('[data-dz-thumbnail]').css('width', '120');
+                                $('[data-dz-thumbnail]').css('object-fit', 'cover');
+                            }
                             dropzoneinvoice.emit("complete", mockFile);
+                            totalimg.push(1);
                         });
+                        if (totalimg.length > 0) {
+                            $("#checkinvoice").prop('checked',true);
+                        }else{
+                            $("#checkinvoice").prop('checked',false);
+                        }
                     }
                 });
                 this.on("sending", function(file, xhr, formData){
                     formData.append('image', 'invoice');
+                    formData.append('id_invoice', idinvoice);
                     formData.append('id_kontrabon', idkontrabon);
                 });
             },
@@ -244,7 +260,7 @@
                 file.previewElement.classList.add("dz-error");
             },
             removedfile: function(file, response) {
-                var name = file.previewElement.querySelector('[data-dz-name]').innerHTML; 
+                var name = file.previewElement.querySelector('[data-dz-name]').innerHTML;
                 $.ajax({
                     type: 'POST',
                     url: $("#urldeletefile").html(),
@@ -276,6 +292,7 @@
                 });
             },
         })};
+
         if ($('#pajak').length) {
         var dropzonepajak = new Dropzone("div#pajak",{
             url: $("#urlupload").html(),
@@ -286,8 +303,38 @@
             acceptedFiles : "image/*,application/pdf",
             addRemoveLinks: true,
             init: function() {
+                var totalimg = [];
+                $.ajax({
+                    url: $("#urlimage").html(),
+                    type: 'post',
+                    headers: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                    },
+                    data: {name: 'pajak', id:idinvoice},
+                    dataType: 'json',
+                    success: function(resp){
+                        $.each(resp, function(key,value) {
+                            var mockFile = { name: value.name, size: value.size, accepted: true };
+                            dropzonepajak.emit("addedfile", mockFile);
+                            dropzonepajak.emit("thumbnail", mockFile, value.path)
+                            {
+                                $('[data-dz-thumbnail]').css('height', '120');
+                                $('[data-dz-thumbnail]').css('width', '120');
+                                $('[data-dz-thumbnail]').css('object-fit', 'cover');
+                            }
+                            dropzonepajak.emit("complete", mockFile);
+                            totalimg.push(1);
+                        });
+                        if (totalimg.length > 0) {
+                            $("#checkpajak").prop('checked',true);
+                        }else{
+                            $("#checkpajak").prop('checked',false);
+                        }
+                    }
+                });
                 this.on("sending", function(file, xhr, formData){
                     formData.append('image', 'pajak');
+                    formData.append('id_invoice', idinvoice);
                     formData.append('id_kontrabon', idkontrabon);
                 });
             },
@@ -353,8 +400,38 @@
             acceptedFiles : "image/*,application/pdf",
             addRemoveLinks: true,
             init: function() {
+                var totalimg = [];
+                $.ajax({
+                    url: $("#urlimage").html(),
+                    type: 'post',
+                    headers: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                    },
+                    data: {name: 'surat_jalan_merah', id:idinvoice},
+                    dataType: 'json',
+                    success: function(resp){
+                        $.each(resp, function(key,value) {
+                            var mockFile = { name: value.name, size: value.size, accepted: true };
+                            dropzonesuratjalanmerah.emit("addedfile", mockFile);
+                            dropzonesuratjalanmerah.emit("thumbnail", mockFile, value.path)
+                            {
+                                $('[data-dz-thumbnail]').css('height', '120');
+                                $('[data-dz-thumbnail]').css('width', '120');
+                                $('[data-dz-thumbnail]').css('object-fit', 'cover');
+                            }
+                            dropzonesuratjalanmerah.emit("complete", mockFile);
+                            totalimg.push(1);
+                        });
+                        if (totalimg.length > 0) {
+                            $("#checksurat_jalan_merah").prop('checked',true);
+                        }else{
+                            $("#checksurat_jalan_merah").prop('checked',false);
+                        }
+                    }
+                });
                 this.on("sending", function(file, xhr, formData){
                     formData.append('image', 'surat_jalan_merah');
+                    formData.append('id_invoice', idinvoice);
                     formData.append('id_kontrabon', idkontrabon);
                 });
             },
@@ -420,8 +497,38 @@
             acceptedFiles : "image/*,application/pdf",
             addRemoveLinks: true,
             init: function() {
+                var totalimg = [];
+                $.ajax({
+                    url: $("#urlimage").html(),
+                    type: 'post',
+                    headers: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                    },
+                    data: {name: 'surat_jalan_hijau', id:idinvoice},
+                    dataType: 'json',
+                    success: function(resp){
+                        $.each(resp, function(key,value) {
+                            var mockFile = { name: value.name, size: value.size, accepted: true };
+                            dropzonesuratjalanhijau.emit("addedfile", mockFile);
+                            dropzonesuratjalanhijau.emit("thumbnail", mockFile, value.path)
+                            {
+                                $('[data-dz-thumbnail]').css('height', '120');
+                                $('[data-dz-thumbnail]').css('width', '120');
+                                $('[data-dz-thumbnail]').css('object-fit', 'cover');
+                            }
+                            dropzonesuratjalanhijau.emit("complete", mockFile);
+                            totalimg.push(1);
+                        });
+                        if (totalimg.length > 0) {
+                            $("#checksurat_jalan_hijau").prop('checked',true);
+                        }else{
+                            $("#checksurat_jalan_hijau").prop('checked',false);
+                        }
+                    }
+                });
                 this.on("sending", function(file, xhr, formData){
                     formData.append('image', 'surat_jalan_hijau');
+                    formData.append('id_invoice', idinvoice);
                     formData.append('id_kontrabon', idkontrabon);
                 });
             },
@@ -488,8 +595,38 @@
             acceptedFiles : "image/*,application/pdf",
             addRemoveLinks: true,
             init: function() {
+                var totalimg = [];
+                $.ajax({
+                    url: $("#urlimage").html(),
+                    type: 'post',
+                    headers: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                    },
+                    data: {name: 'copy_po', id:idinvoice},
+                    dataType: 'json',
+                    success: function(resp){
+                        $.each(resp, function(key,value) {
+                            var mockFile = { name: value.name, size: value.size, accepted: true };
+                            dropzonecopypo.emit("addedfile", mockFile);
+                            dropzonecopypo.emit("thumbnail", mockFile, value.path)
+                            {
+                                $('[data-dz-thumbnail]').css('height', '120');
+                                $('[data-dz-thumbnail]').css('width', '120');
+                                $('[data-dz-thumbnail]').css('object-fit', 'cover');
+                            }
+                            dropzonecopypo.emit("complete", mockFile);
+                            totalimg.push(1);
+                        });
+                        if (totalimg.length > 0) {
+                            $("#checkcopy_po").prop('checked',true);
+                        }else{
+                            $("#checkcopy_po").prop('checked',false);
+                        }
+                    }
+                });
                 this.on("sending", function(file, xhr, formData){
                     formData.append('image', 'copy_po');
+                    formData.append('id_invoice', idinvoice);
                     formData.append('id_kontrabon', idkontrabon);
                 });
             },
@@ -556,8 +693,38 @@
             acceptedFiles : "image/*,application/pdf",
             addRemoveLinks: true,
             init: function() {
+                var totalimg = [];
+                $.ajax({
+                    url: $("#urlimage").html(),
+                    type: 'post',
+                    headers: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                    },
+                    data: {name: 'surat_jalan_asli', id:idinvoice},
+                    dataType: 'json',
+                    success: function(resp){
+                        $.each(resp, function(key,value) {
+                            var mockFile = { name: value.name, size: value.size, accepted: true };
+                            dropzonesuratjalanasli.emit("addedfile", mockFile);
+                            dropzonesuratjalanasli.emit("thumbnail", mockFile, value.path)
+                            {
+                                $('[data-dz-thumbnail]').css('height', '120');
+                                $('[data-dz-thumbnail]').css('width', '120');
+                                $('[data-dz-thumbnail]').css('object-fit', 'cover');
+                            }
+                            dropzonesuratjalanasli.emit("complete", mockFile);
+                            totalimg.push(1);
+                        });
+                        if (totalimg.length > 0) {
+                            $("#checksurat_jalan_asli").prop('checked',true);
+                        }else{
+                            $("#checksurat_jalan_asli").prop('checked',false);
+                        }
+                    }
+                });
                 this.on("sending", function(file, xhr, formData){
                     formData.append('image', 'surat_jalan_asli');
+                    formData.append('id_invoice', idinvoice);
                     formData.append('id_kontrabon', idkontrabon);
                 });
             },
@@ -624,8 +791,38 @@
             acceptedFiles : "image/*,application/pdf",
             addRemoveLinks: true,
             init: function() {
+                var totalimg = [];
+                $.ajax({
+                    url: $("#urlimage").html(),
+                    type: 'post',
+                    headers: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                    },
+                    data: {name: 'btb', id:idinvoice},
+                    dataType: 'json',
+                    success: function(resp){
+                        $.each(resp, function(key,value) {
+                            var mockFile = { name: value.name, size: value.size, accepted: true };
+                            dropzonebtb.emit("addedfile", mockFile);
+                            dropzonebtb.emit("thumbnail", mockFile, value.path)
+                            {
+                                $('[data-dz-thumbnail]').css('height', '120');
+                                $('[data-dz-thumbnail]').css('width', '120');
+                                $('[data-dz-thumbnail]').css('object-fit', 'cover');
+                            }
+                            dropzonebtb.emit("complete", mockFile);
+                            totalimg.push(1);
+                        });
+                        if (totalimg.length > 0) {
+                            $("#checkbtb").prop('checked',true);
+                        }else{
+                            $("#checkbtb").prop('checked',false);
+                        }
+                    }
+                });
                 this.on("sending", function(file, xhr, formData){
                     formData.append('image', 'btb');
+                    formData.append('id_invoice', idinvoice);
                     formData.append('id_kontrabon', idkontrabon);
                 });
             },
@@ -667,9 +864,9 @@
                         if (status == 'true') {
                             var count = dropzonebtb.getAcceptedFiles().length;
                             if (count > 0) {
-                                $("#checkbtb_upload").prop('checked',true);
+                                $("#checkbtb").prop('checked',true);
                             }else{
-                                $("#checkbtb_upload").prop('checked',false);
+                                $("#checkbtb").prop('checked',false);
                             }
                             $("input[value='"+name+"'").remove();
                             var _ref;
@@ -691,8 +888,38 @@
             acceptedFiles : "image/*,application/pdf",
             addRemoveLinks: true,
             init: function() {
+                var totalimg = [];
+                $.ajax({
+                    url: $("#urlimage").html(),
+                    type: 'post',
+                    headers: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                    },
+                    data: {name: 'copy_po_manual', id:idinvoice},
+                    dataType: 'json',
+                    success: function(resp){
+                        $.each(resp, function(key,value) {
+                            var mockFile = { name: value.name, size: value.size, accepted: true };
+                            dropzonecopypomanual.emit("addedfile", mockFile);
+                            dropzonecopypomanual.emit("thumbnail", mockFile, value.path)
+                            {
+                                $('[data-dz-thumbnail]').css('height', '120');
+                                $('[data-dz-thumbnail]').css('width', '120');
+                                $('[data-dz-thumbnail]').css('object-fit', 'cover');
+                            }
+                            dropzonecopypomanual.emit("complete", mockFile);
+                            totalimg.push(1);
+                        });
+                        if (totalimg.length > 0) {
+                            $("#checkcopy_po_manual").prop('checked',true);
+                        }else{
+                            $("#checkcopy_po_manual").prop('checked',false);
+                        }
+                    }
+                });
                 this.on("sending", function(file, xhr, formData){
                     formData.append('image', 'copy_po_manual');
+                    formData.append('id_invoice', idinvoice);
                     formData.append('id_kontrabon', idkontrabon);
                 });
             },
@@ -758,8 +985,38 @@
             acceptedFiles : "image/*,application/pdf",
             addRemoveLinks: true,
             init: function() {
+                var totalimg = [];
+                $.ajax({
+                    url: $("#urlimage").html(),
+                    type: 'post',
+                    headers: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                    },
+                    data: {name: 'tanda_terima', id:idinvoice},
+                    dataType: 'json',
+                    success: function(resp){
+                        $.each(resp, function(key,value) {
+                            var mockFile = { name: value.name, size: value.size, accepted: true };
+                            dropzonetandaterima.emit("addedfile", mockFile);
+                            dropzonetandaterima.emit("thumbnail", mockFile, value.path)
+                            {
+                                $('[data-dz-thumbnail]').css('height', '120');
+                                $('[data-dz-thumbnail]').css('width', '120');
+                                $('[data-dz-thumbnail]').css('object-fit', 'cover');
+                            }
+                            dropzonetandaterima.emit("complete", mockFile);
+                            totalimg.push(1);
+                        });
+                        if (totalimg.length > 0) {
+                            $("#checktanda_terima").prop('checked',true);
+                        }else{
+                            $("#checktanda_terima").prop('checked',false);
+                        }
+                    }
+                });
                 this.on("sending", function(file, xhr, formData){
                     formData.append('image', 'tanda_terima');
+                    formData.append('id_invoice', idinvoice);
                     formData.append('id_kontrabon', idkontrabon);
                 });
             },
@@ -801,9 +1058,9 @@
                         if (status == 'true') {
                             var count = dropzonetandaterima.getAcceptedFiles().length;
                             if (count > 0) {
-                                $("#checktanda_terima_upload").prop('checked',true);
+                                $("#checktanda_terima").prop('checked',true);
                             }else{
-                                $("#checktanda_terima_upload").prop('checked',false);
+                                $("#checktanda_terima").prop('checked',false);
                             }
                             $("input[value='"+name+"'").remove();
                             var _ref;

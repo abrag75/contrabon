@@ -27,13 +27,15 @@
                     @elseif($value->status == '2')
                     <i class="fas fa-check bg-green"></i>
                     @elseif($value->status == '3')
-                    <i class="fa fa-paper-plane bg-yellow"></i>
+                    <i class="fas fa-paper-plane bg-yellow"></i>
                     @elseif($value->status == '4')
                     <i class="fas fa-receipt bg-purple"></i>
                     @elseif($value->status == '5')
-                    <i class="far fa-money-bill bg-blue"></i>
+                    <i class="fas fa-money-bill bg-blue"></i>
                     @elseif($value->status == '6')
-                    <i class="fad fa-bullseye-arrow bg-maroon"></i>
+                    <i class="fas fa-bullseye-arrow bg-maroon"></i>
+                    @elseif($value->status == '7')
+                    <i class="fas fa-ban bg-maroon"></i>
                     @endif
                     @php
                     if ($value->status == '0') {
@@ -48,6 +50,8 @@
                         $status = 'Telah di bayar';
                     }elseif($value->status == '6'){
                         $status = 'Telah selesai';
+                    }elseif($value->status == '7'){
+                        $status = 'Telah di Tolak dan di kembalikan';
                     }
                     @endphp
                     <div class="timeline-item">

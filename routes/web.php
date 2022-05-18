@@ -80,6 +80,7 @@ Route::post('kontrabon/data', 'InvoiceController@data')->name('invoice.data');
 Route::post('invoice/teruskan', 'InvoiceController@teruskan')->name('invoice.teruskan');
 Route::get('invoice/bayar/{id}', 'InvoiceController@bayar')->name('invoice.bayar');
 Route::post('kontrabon/terima', 'InvoiceController@terima')->name('invoice.terima');
+Route::post('kontrabon/reject', 'InvoiceController@reject')->name('invoice.reject');
 Route::get('kontrabon/selesai/{id}', 'KontrabonController@selesai')->name('kontrabon.selesai');
 Route::get('kontrabon/redirect/{id}', 'KontrabonController@redirect')->name('kontrabon.redirect');
 Route::post('kontrabon/data/invoice', 'InvoiceController@datainvoice')->name('invoice.data.invoice');

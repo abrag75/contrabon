@@ -47,6 +47,11 @@ class MediaController extends Controller
             }           
             $newname = 'invoice'.date('jnyHis',strtotime(date('Y-m-d H:i:s'))).'.'.$extention;
             $folderupload = public_path('file/invoice');
+            if (isset($request->id_invoice)) {
+                $request->request->add(['invoice_upload' => $newname, 'id_invoice' => $request->id_invoice]);
+            }else{
+                $request->request->add(['invoice_upload' => $newname]);
+            }
             try {
                 if (in_array($extention, $formatimage)) {
                     $img = Image::make($file->path());
@@ -56,7 +61,7 @@ class MediaController extends Controller
                 }else{
                     $file->move($folderupload, $newname);	
                 }
-                $request->request->add(['invoice_upload' => $newname]);
+                #$request->request->add(['invoice_upload' => $newname]);
                 $data = Media::create($request->all());
             } catch (\Throwable $th) {
                 $data = false;
@@ -343,6 +348,7 @@ class MediaController extends Controller
         if ($request->name == 'invoice') {
             $data = Media::where('id_invoice', $request->id)->whereNotNull('invoice_upload')->get();
             $path = public_path('file\invoice');
+            $dirpath = url('file\invoice');
             $dataarray = array();
             foreach ($data as $key => $value) {
                 $file = $path.'/'.$value->invoice_upload;
@@ -350,25 +356,121 @@ class MediaController extends Controller
                 $dataarray[] = array(
                     'id' => $value->id,
                     'name' => $value->invoice_upload,
-                    'path' => $path,
+                    'path' => $dirpath.'/'.$value->invoice_upload,
                     'size' => $size);
             }
         }elseif ($request->name == 'pajak') {
             $data = Media::where('id_invoice', $request->id)->whereNotNull('pajak_upload')->get();
+            $path = public_path('file\pajak');
+            $dirpath = url('file\pajak');
+            $dataarray = array();
+            foreach ($data as $key => $value) {
+                $file = $path.'/'.$value->pajak_upload;
+                $size = filesize($file);
+                $dataarray[] = array(
+                    'id' => $value->id,
+                    'name' => $value->pajak_upload,
+                    'path' => $dirpath.'/'.$value->pajak_upload,
+                    'size' => $size);
+            }
         }elseif ($request->name == 'surat_jalan_merah') {
             $data = Media::where('id_invoice', $request->id)->whereNotNull('surat_jalan_merah_upload')->get();
+            $path = public_path('file\surat_jalan');
+            $dirpath = url('file\surat_jalan');
+            $dataarray = array();
+            foreach ($data as $key => $value) {
+                $file = $path.'/'.$value->surat_jalan_merah_upload;
+                $size = filesize($file);
+                $dataarray[] = array(
+                    'id' => $value->id,
+                    'name' => $value->surat_jalan_merah_upload,
+                    'path' => $dirpath.'/'.$value->surat_jalan_merah_upload,
+                    'size' => $size);
+            }
         }elseif ($request->name == 'surat_jalan_hijau') {
             $data = Media::where('id_invoice', $request->id)->whereNotNull('surat_jalan_hijau_upload')->get();
+            $path = public_path('file\surat_jalan');
+            $dirpath = url('file\surat_jalan');
+            $dataarray = array();
+            foreach ($data as $key => $value) {
+                $file = $path.'/'.$value->surat_jalan_hijau_upload;
+                $size = filesize($file);
+                $dataarray[] = array(
+                    'id' => $value->id,
+                    'name' => $value->surat_jalan_hijau_upload,
+                    'path' => $dirpath.'/'.$value->surat_jalan_hijau_upload,
+                    'size' => $size);
+            }
         }elseif ($request->name == 'copy_po') {
             $data = Media::where('id_invoice', $request->id)->whereNotNull('copy_po_upload')->get();
+            $path = public_path('file\copy_po');
+            $dirpath = url('file\copy_po');
+            $dataarray = array();
+            foreach ($data as $key => $value) {
+                $file = $path.'/'.$value->copy_po_upload;
+                $size = filesize($file);
+                $dataarray[] = array(
+                    'id' => $value->id,
+                    'name' => $value->copy_po_upload,
+                    'path' => $dirpath.'/'.$value->copy_po_upload,
+                    'size' => $size);
+            }
         }elseif ($request->name == 'surat_jalan_asli') {
             $data = Media::where('id_invoice', $request->id)->whereNotNull('surat_jalan_asli_upload')->get();
+            $path = public_path('file\surat_jalan');
+            $dirpath = url('file\surat_jalan');
+            $dataarray = array();
+            foreach ($data as $key => $value) {
+                $file = $path.'/'.$value->surat_jalan_asli_upload;
+                $size = filesize($file);
+                $dataarray[] = array(
+                    'id' => $value->id,
+                    'name' => $value->surat_jalan_asli_upload,
+                    'path' => $dirpath.'/'.$value->surat_jalan_asli_upload,
+                    'size' => $size);
+            }
         }elseif ($request->name == 'btb') {
             $data = Media::where('id_invoice', $request->id)->whereNotNull('btb_hijau_upload')->get();
+            $path = public_path('file\btb');
+            $dirpath = url('file\btb');
+            $dataarray = array();
+            foreach ($data as $key => $value) {
+                $file = $path.'/'.$value->btb_hijau_upload;
+                $size = filesize($file);
+                $dataarray[] = array(
+                    'id' => $value->id,
+                    'name' => $value->btb_hijau_upload,
+                    'path' => $dirpath.'/'.$value->btb_hijau_upload,
+                    'size' => $size);
+            }
         }elseif ($request->name == 'copy_po_manual') {
             $data = Media::where('id_invoice', $request->id)->whereNotNull('copy_po_manual_upload')->get();
+            $path = public_path('file\copy_po');
+            $dirpath = url('file\copy_po');
+            $dataarray = array();
+            foreach ($data as $key => $value) {
+                $file = $path.'/'.$value->copy_po_manual_upload;
+                $size = filesize($file);
+                $dataarray[] = array(
+                    'id' => $value->id,
+                    'name' => $value->copy_po_manual_upload,
+                    'path' => $dirpath.'/'.$value->copy_po_manual_upload,
+                    'size' => $size);
+            }
         }elseif ($request->name == 'tanda_terima') {
             $data = Media::where('id_invoice', $request->id)->whereNotNull('tanda_terima_upload')->get();
+            $path = public_path('file\tanda_terima');
+            $dirpath = url('file\tanda_terima');
+            $dataarray = array();
+            foreach ($data as $key => $value) {
+                $file = $path.'/'.$value->tanda_terima_upload;
+                $size = filesize($file);
+                $dataarray[] = array(
+                    'id' => $value->id,
+                    'name' => $value->tanda_terima_upload,
+                    'path' => $dirpath.'/'.$value->tanda_terima_upload,
+                    'size' => $size);
+            }
         }
 
         return response()->json($dataarray);

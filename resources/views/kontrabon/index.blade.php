@@ -188,6 +188,10 @@
                                             <div class="text-bold pt-2">Loading...</div>
                                         </div>
                                         <button type="button" class="btn btn-sm btn-warning terima terima{{$row->id}}" data-id="{{$row->id}}">Terima</button>
+                                        @can('tolak')
+                                        <button type="button" class="btn btn-sm btn-danger tolak tolak{{$row->id}}" data-id="{{$row->id}}">Tolak</button>
+                                        @endcan
+
                                         @endif
                                         @endif
                                         @if($countinvoice > 0)
@@ -484,6 +488,47 @@
                 <div class="modal-footer justify-content-between">
                     <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
                     <button type="button" class="btn btn-info simpan_download">Download</button>
+                </div>
+            </form>
+        </div>
+        <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+</div>
+<!-- end modal -->
+
+<!-- Modal Tolak -->
+<div class="modal fade" id="modal-tolak" style="display: none;" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Tolak Kontrabon</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <!-- form start -->
+            <form class="form-horizontal" id="form-tolak" method="POST" action="{{route('invoice.reject')}}">
+                @csrf
+                <div class="modal-body">
+                    <div class="card card-info">
+                        <div class="card-header">
+                            <h3 class="card-title">Tolak Kontrabon</h3>
+                        </div>
+                        <!-- /.card-header -->
+                        <div class="card-body">
+                            <input type="hidden" name="id" id="id_tolak">
+                            <div class="form-group row">
+                                <label for="tolak kontrabon" class="col-form-label">Alasan Tolak</label>
+                                <textarea name="tolak" id="alasan" class="form-control" cols="30" rows="10"></textarea>
+                            </div>       
+                        </div>
+                        <!-- /.card-body -->
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-between">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-info simpantolak">Simpan</button>
                 </div>
             </form>
         </div>

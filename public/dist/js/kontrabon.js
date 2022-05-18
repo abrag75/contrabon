@@ -100,6 +100,29 @@ $(document).ready(function(){
       $(element).removeClass('is-invalid');
     }
   })
+  $('#form-tolak').validate({
+    rules:{
+      tolak: {
+        required: true,
+      },
+    },
+    messages: {
+      tolak: {
+        required: 'Alasan harus di isi tidak boleh kosong',
+      },
+    },
+    errorElement: 'span',
+    errorPlacement: function (error, element) {
+      error.addClass('invalid-feedback');
+      element.closest('.form-group').append(error);
+    },
+    highlight: function (element, errorClass, validClass) {
+      $(element).addClass('is-invalid');
+    },
+    unhighlight: function (element, errorClass, validClass) {
+      $(element).removeClass('is-invalid');
+    }
+  })
   $("#example1 tbody").on('click', ".update", function(){
     var id = $(this).data('id');
     var url = $("#url").html();
@@ -296,6 +319,29 @@ $(document).ready(function(){
     });
   });
 
+  $("#example1 tbody").on('click', ".tolak", function(){
+    console.log("test alpa is online")
+    Swal.fire({
+      title: 'Tolak Kontrabon',
+      text: "Yakin akan menolak Kontrabon ini beserta invoice nya",
+      icon: 'error',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'OK'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        $("#id_tolak").val("");
+        $("#alasan").val("");
+        var id = $(this).data('id');
+        $("#id_tolak").val(id);
+        $("#modal-tolak").modal('show');
+        // var url = $("#urltolak").html();
+        
+      }
+    });
+  });
+
   $("#example1 tbody").on('click', ".selesai", function(){
     Swal.fire({
       title: 'Warning',
@@ -453,6 +499,11 @@ $(document).ready(function(){
             //     });
             // }
           });
+
+  $(".simpantolak").click(function () {
+    $(this).attr('disabled');
+    $('#form-tolak').submit();
+  })
 
   $('input[name="jumlah_tagihan"]').autoNumeric('init', {
     aSep: ',', 
