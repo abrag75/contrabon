@@ -264,7 +264,7 @@
                 $.ajax({
                     type: 'POST',
                     url: $("#urldeletefile").html(),
-                    data: {name: name, jenis:'invoice'},
+                    data: {name: name, jenis:'invoice', id_invoice:idinvoice},
                     dataType:'json',
                     headers: {
                         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
@@ -277,7 +277,7 @@
                         }
                         if (status == 'true') {
                             var count = dropzoneinvoice.getAcceptedFiles().length;
-                            if (count > 0) {
+                            if (data.flagdok > 0) {
                                 $("#checkinvoice").prop('checked',true);
                             }else{
                                 $("#checkinvoice").prop('checked',false);
@@ -362,7 +362,7 @@
                 $.ajax({
                     type: 'POST',
                     url: $("#urldeletefile").html(),
-                    data: {name: name, jenis:'pajak'},
+                    data: {name: name, jenis:'pajak', id_invoice:idinvoice},
                     dataType:'json',
                     headers: {
                         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
@@ -375,7 +375,7 @@
                         }
                         if (status == 'true') {
                             var count = dropzonepajak.getAcceptedFiles().length;
-                            if (count > 0) {
+                            if (data.flagdok > 0) {
                                 $("#checkpajak").prop('checked',true);
                             }else{
                                 $("#checkpajak").prop('checked',false);
@@ -459,7 +459,7 @@
                 $.ajax({
                     type: 'POST',
                     url: $("#urldeletefile").html(),
-                    data: {name: name,jenis:'surat_jalan_merah'},
+                    data: {name: name,jenis:'surat_jalan_merah', id_invoice:idinvoice},
                     dataType:'json',
                     headers: {
                         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
@@ -472,7 +472,7 @@
                         }
                         if (status == 'true') {
                             var count = dropzonesuratjalanmerah.getAcceptedFiles().length;
-                            if (count > 0) {
+                            if (data.flagdok > 0) {
                                 $("#checksurat_jalan_merah").prop('checked',true);
                             }else{
                                 $("#checksurat_jalan_merah").prop('checked',false);
@@ -557,7 +557,7 @@
                     type: 'POST',
                     url: $("#urldeletefile").html(),
                     dataType:'json',
-                    data: {name: name, jenis:'surat_jalan_hijau'},
+                    data: {name: name, jenis:'surat_jalan_hijau',id_invoice:idinvoice},
                     headers: {
                         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                     },
@@ -569,7 +569,7 @@
                         }
                         if (status == 'true') {
                             var count = dropzonesuratjalanhijau.getAcceptedFiles().length;
-                            if (count > 0) {
+                            if (data.flagdok > 0) {
                                 $("#checksurat_jalan_hijau").prop('checked',true);
                             }else{
                                 $("#checksurat_jalan_hijau").prop('checked',false);
@@ -655,7 +655,7 @@
                     type: 'POST',
                     url: $("#urldeletefile").html(),
                     dataType:'json',
-                    data: {name: name, jenis:'copy_po'},
+                    data: {name: name, jenis:'copy_po',id_invoice:idinvoice},
                     headers: {
                         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                     },
@@ -667,7 +667,7 @@
                         }
                         if (status == 'true') {
                             var count = dropzonecopypo.getAcceptedFiles().length;
-                            if (count > 0) {
+                            if (data.flagdok > 0) {
                                 $("#checkcopy_po").prop('checked',true);
                             }else{
                                 $("#checkcopy_po").prop('checked',false);
@@ -753,7 +753,7 @@
                     type: 'POST',
                     url: $("#urldeletefile").html(),
                     dataType:'json',
-                    data: {name: name, jenis:'surat_jalan_asli'},
+                    data: {name: name, jenis:'surat_jalan_asli',id_invoice:idinvoice},
                     headers: {
                         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                     },
@@ -765,7 +765,7 @@
                         }
                         if (status == 'true') {
                             var count = dropzonesuratjalanasli.getAcceptedFiles().length;
-                            if (count > 0) {
+                            if (data.flagdok > 0) {
                                 $("#checksurat_jalan_asli").prop('checked',true);
                             }else{
                                 $("#checksurat_jalan_asli").prop('checked',false);
@@ -851,7 +851,7 @@
                     type: 'POST',
                     url: $("#urldeletefile").html(),
                     dataType:'json',
-                    data: {name: name, jenis:'btb'},
+                    data: {name: name, jenis:'btb',id_invoice:idinvoice},
                     headers: {
                         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                     },
@@ -863,7 +863,7 @@
                         }
                         if (status == 'true') {
                             var count = dropzonebtb.getAcceptedFiles().length;
-                            if (count > 0) {
+                            if (data.flagdok > 0) {
                                 $("#checkbtb").prop('checked',true);
                             }else{
                                 $("#checkbtb").prop('checked',false);
@@ -960,7 +960,7 @@
                         }
                         if (status == 'true') {
                             var count = dropzonecopypomanual.getAcceptedFiles().length;
-                            if (count > 0) {
+                            if (data.flagdok > 0) {
                                 $("#checkcopy_po_manual_upload").prop('checked',true);
                             }else{
                                 $("#checkcopy_po_manual_upload").prop('checked',false);
@@ -1045,7 +1045,7 @@
                     type: 'POST',
                     url: $("#urldeletefile").html(),
                     dataType:'json',
-                    data: {name: name, jenis:'tanda_terima'},
+                    data: {name: name, jenis:'tanda_terima', id_invoice:idinvoice},
                     headers: {
                         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                     },
@@ -1057,7 +1057,7 @@
                         }
                         if (status == 'true') {
                             var count = dropzonetandaterima.getAcceptedFiles().length;
-                            if (count > 0) {
+                            if (data.flagdok > 0) {
                                 $("#checktanda_terima").prop('checked',true);
                             }else{
                                 $("#checktanda_terima").prop('checked',false);

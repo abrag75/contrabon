@@ -512,49 +512,63 @@ class MediaController extends Controller
            if ($delete == true) {
                $respon = unlink(public_path('file/invoice/'.$request->name));
            }
+           $cekdokumen = Media::where('id_invoice', $request->id_invoice)->whereNotNull('invoice_upload')->count();
         }elseif ($request->jenis == 'pajak') {
             $delete = Media::where('pajak_upload',$request->name)->delete();
             if ($delete == true) {
                 $respon = unlink(public_path('file/pajak/'.$request->name));
             }
+            $cekdokumen = Media::where('id_invoice', $request->id_invoice)->whereNotNull('pajak_upload')->count();
         }elseif ($request->jenis == 'surat_jalan_merah') {
             $delete = Media::where('surat_jalan_merah_upload',$request->name)->delete();
             if ($delete == true) {
                 $respon = unlink(public_path('file/surat_jalan/'.$request->name));
             }
+            $cekdokumen = Media::where('id_invoice', $request->id_invoice)->whereNotNull('surat_jalan_merah_upload')->count();
         }elseif ($request->jenis == 'surat_jalan_hijau') {
             $delete = Media::where('surat_jalan_hijau_upload',$request->name)->delete();
             if ($delete == true) {
                 $respon = unlink(public_path('file/surat_jalan/'.$request->name));
             }
+            $cekdokumen = Media::where('id_invoice', $request->id_invoice)->whereNotNull('surat_jalan_hijau_upload')->count();
         }elseif ($request->jenis == 'copy_po') {
             $delete = Media::where('copy_po_upload',$request->name)->delete();
             if ($delete == true) {
                 $respon = unlink(public_path('file/copy_po/'.$request->name));
             }
+            $cekdokumen = Media::where('id_invoice', $request->id_invoice)->whereNotNull('copy_po_upload')->count();
         }elseif ($request->jenis == 'surat_jalan_asli') {
             $delete = Media::where('surat_jalan_asli_upload',$request->name)->delete();
             if ($delete == true) {
                 $respon = unlink(public_path('file/surat_jalan/'.$request->name));
             }
+            $cekdokumen = Media::where('id_invoice', $request->id_invoice)->whereNotNull('surat_jalan_asli_upload')->count();
         }elseif ($request->jenis == 'btb') {
             $delete = Media::where('btb_hijau_upload',$request->name)->delete();
             if ($delete == true) {
                 $respon = unlink(public_path('file/btb/'.$request->name));
             }
+            $cekdokumen = Media::where('id_invoice', $request->id_invoice)->whereNotNull('btb_hijau_upload')->count();
         }elseif ($request->jenis == 'copy_po_manual') {
             $delete = Media::where('copy_po_manual_upload',$request->name)->delete();
             if ($delete == true) {
                 $respon = unlink(public_path('file/copy_po/'.$request->name));
             }
+            $cekdokumen = Media::where('id_invoice', $request->id_invoice)->whereNotNull('copy_po_manual_upload')->count();
         }elseif ($request->jenis == 'tanda_terima') {
             $delete = Media::where('tanda_terima_upload',$request->name)->delete();
             if ($delete == true) {
                 $respon = unlink(public_path('file/tanda_terima/'.$request->name));
             }
+            $cekdokumen = Media::where('id_invoice', $request->id_invoice)->whereNotNull('tanda_terima_upload')->count();
+        }
+        if ($cekdokumen > 0) {
+            $flagdok = '1';
+        }else{
+            $flagdok = '0';
         }
         if ($respon == true) {
-            return response()->json(['status' => 200]);
+            return response()->json(['status' => 200, 'flagdok' => $flagdok]);
         }else{
             return response()->json(['status' => 500]);
         }
