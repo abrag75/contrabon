@@ -71,7 +71,7 @@
                             <tr>
                                 <td>{{$no++}}</td>
                                 <td><a href="{{route('tracking.kontrabon', $row->no_kontrabon)}}">{{$row->no_kontrabon}}</a></td>
-                                <td>{{date('d/m/Y', strtotime($row->tanggal))}}</td>
+                                <td>{{date('d/m/Y', strtotime($row->created_at))}}</td>
                                 <td>
                                     @if($row->jenis == 'RM')
                                     Expedisi
@@ -245,6 +245,12 @@
                         </div>
                         <!-- /.card-header -->
                         <div class="card-body">
+                            <div class="form-group row">
+                                <label for="created_at" class="col-6 col-form-label">Tanggal Kontrabon</label>
+                                <div class="col-6">
+                                    <input type="text" name='created_at' id="tgl_kontrabon" class="form-control" placeholder="Input Tanggal Kontrabon">
+                                </div>
+                            </div>
                             <div class="form-group row">
                                 <label for="jenis" class="col-6 col-form-label">Jenis</label>
                                 <div class="col-6">

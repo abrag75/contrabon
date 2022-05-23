@@ -69,7 +69,6 @@ class KontrabonController extends Controller
     public function store(Request $request)
     {
         abort_if(Gate::denies('tambah_contrabon'), Response::HTTP_FORBIDDEN, '403 Forbidden');
-
         $cek = Kontrabon::all();
         if (count($cek) < 1) {
             $newyear = 0;
@@ -108,7 +107,9 @@ class KontrabonController extends Controller
             'totaldocument' => $totaldocument]);
         
         $jumlah_tagihan = str_replace(',', '', $request->jumlah_tagihan);
-        $request->request->add(['jumlah_tagihan' => $jumlah_tagihan]);
+        $create_tgl = str_replace('/','-',$request->created_at);
+        $created_at = ($request->created_at) ? date('Y-m-d H:i:s', strtotime($create_tgl)) : date('Y-m-d H:i:s');
+        $request->request->add(['jumlah_tagihan' => $jumlah_tagihan,'created_at' => $created_at]);
 
         \DB::beginTransaction();
         try {

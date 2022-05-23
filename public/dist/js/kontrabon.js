@@ -3,6 +3,11 @@ $(document).ready(function(){
   $( "#tanggal1" ).datepicker({dateFormat: 'dd-mm-yy'});
   $( "#tanggal2" ).datepicker({dateFormat: 'dd-mm-yy'});
   $( "#tanggal3" ).datepicker({dateFormat: 'dd-mm-yy'});
+  $('input[name="created_at"]').datepicker({ 
+    changeYear: true,
+    changeMonth: true,
+    maxDate:0,
+    dateFormat : 'dd/mm/yy'});
   $('#form-add').validate({
     rules: {
       jenis: {
