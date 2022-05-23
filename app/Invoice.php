@@ -18,7 +18,7 @@ class Invoice extends Model
         'surat_jalan_merah_upload',
         'surat_jalan_hijau_upload',
         'copy_po_upload',
-        'btb_upload',
+        'btb_hijau_upload',
         'surat_jalan_asli_upload',
         'copy_po_manual_upload',
         'tanda_terima_upload',
