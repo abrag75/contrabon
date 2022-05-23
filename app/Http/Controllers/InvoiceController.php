@@ -107,8 +107,8 @@ class InvoiceController extends Controller
             $request->request->add(['tanda_terima_upload' => '1']);
         }
 
-        \DB::beginTransaction();
-        try {
+        // \DB::beginTransaction();
+        // try {
             $data = Invoice::create($request->all());
             if (isset($request->invoice_upload_name)) {
                 $invoice = Media::whereIn('invoice_upload',$request->invoice_upload_name)->where('id_kontrabon',$request->id_kontrabon)->update(['id_invoice' => $data->id]);
@@ -129,7 +129,7 @@ class InvoiceController extends Controller
                 $suratjalanasli = Media::whereIn('surat_jalan_asli_upload',$request->surat_jalan_asli_upload_name)->where('id_kontrabon',$request->id_kontrabon)->update(['id_invoice' => $data->id]);
             }
             if (isset($request->btb_upload_name)) {
-                $btb = Media::whereIn('btb_upload',$request->btb_upload_name)->where('id_kontrabon',$request->id_kontrabon)->update(['id_invoice' => $data->id]);
+                $btb = Media::whereIn('btb_hijau_upload',$request->btb_upload_name)->where('id_kontrabon',$request->id_kontrabon)->update(['id_invoice' => $data->id]);
             }
             if (isset($request->copy_po_manual_upload_name)) {
                 $copypomanual = Media::whereIn('copy_po_manual_upload',$request->copy_po_manual_upload_name)->where('id_kontrabon',$request->id_kontrabon)->update(['id_invoice' => $data->id]);
@@ -146,11 +146,11 @@ class InvoiceController extends Controller
                 'id_invoice' => $data->id,
                 'id_divisi' => Auth::User()->divisi->id);
             loginvoice::create($loginvoice);
-            \DB::commit();
-        } catch (\Exception $e) {
-            \DB::rollback();
-            $data = false;
-        }
+            // \DB::commit();
+        // } catch (\Exception $e) {
+            // \DB::rollback();
+            // $data = false;
+        // }
         $status = 'Buat';
         $msg = 'Invoice';
         $message = Global_function::notifikasi($data, $status, $msg);
