@@ -202,7 +202,7 @@ class KontrabonController extends Controller
             $data = $cek->update($request->all());
             $deskripsi = "kontrabon di edit";
             $request->request->add(['deskripsi' => $deskripsi,'no_kontrabon' => $cek->no_kontrabon,'id_divisi' => $cek->id_divisi]);
-            Logskontrabon::create($request->all());
+            Logskontrabon::create($request->except('id'));
             \DB::commit();
         } catch (\Exception $e) {
             \DB::rollback();
