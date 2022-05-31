@@ -4,6 +4,9 @@
 @section('breadcrumb','Kontrabon')
 @section('breadcrumb_active','Invoice')
 @section('css')
+<style>
+    .ui-datepicker{z-index: 9999 !important};
+</style>
 <link rel="stylesheet" type="text/css" href="{{asset('plugins/jquery-ui/jquery-ui.theme.min.css')}}">
 <link rel="stylesheet" type="text/css" href="{{asset('plugins/jquery-ui/jquery-ui.min.css')}}">
 <!-- dropzonejs -->

@@ -202,7 +202,7 @@ class InvoiceController extends Controller
 
         $request->request->add(['tgl_faktur' => $tgl_faktur, 'nominal_invoice' => $nominal_invoice]);
 
-        $input = $request->only(['id','no_invoice']);
+        $input = $request->only(['id','no_invoice','nominal_invoice']);
 
         $logskontrabon = array(
             'no_kontrabon' => $cek->kontrabon->no_kontrabon,
