@@ -111,7 +111,7 @@
                                     {{-- <a href="{{route('invoice.download.file', ['surat_jalan',$row->id,$row->surat_jalan_asli_upload])}}">{{pathinfo($row->surat_jalan_asli_upload, PATHINFO_FILENAME)}}</a> --}}
                                 </td>
                                 <td>
-                                    @if ($row->btb_upload != null)
+                                    @if ($row->btb_hijau_upload != null)
                                     <button class="btn btn-outline-warning btn-info viewfile" data-name="btb" data-invoice = "{{$row->id}}" data-path="btb">Download</button>
                                     @endif
                                     {{-- <a href="{{route('invoice.download.file', ['btb',$row->id,$row->btb_upload])}}">{{pathinfo($row->btb_upload, PATHINFO_FILENAME)}}</a> --}}
