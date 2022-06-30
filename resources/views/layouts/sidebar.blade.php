@@ -154,6 +154,14 @@
           </li>
           @endcan
           <li class="nav-item">
+            <a href="{{route('download.userguide')}}" class="nav-link">
+              <i class="nav-icon fas fa-book"></i>
+              <p>
+                Panduan
+              </p>
+            </a>
+          </li>
+          <li class="nav-item">
             <a href="#" onclick="event.preventDefault(); document.getElementById('frm-logout').submit();" class="nav-link">
               <i class="nav-icon fas fa-sign-out-alt"></i>
               <p>

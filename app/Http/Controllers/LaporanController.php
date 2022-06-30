@@ -50,4 +50,10 @@ class LaporanController extends Controller
 
 
     }
+
+    public function userguide()
+    {
+        $path = 'public/panduan/';
+        return response()->download($path.'user_guide.pdf');
+    }
 }

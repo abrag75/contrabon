@@ -15,8 +15,9 @@
 //     return redirect()->route('login');
 // });
 
-use App\Http\Controllers\InvoiceController;
+use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\MediaController;
+use App\Http\Controllers\InvoiceController;
 
 Route::get('/', 'DasboardController@login');
 Route::group(['middleware' => 'auth'], function(){
@@ -99,6 +100,8 @@ Route::get('kontrabon/complete','KontrabonController@complete')->name('kontrabon
 Route::get('laporan','LaporanController@index')->name('laporan.index');
 Route::post('search','KontrabonController@search')->name('data.kontrabon');
 Route::post('download','LaporanController@download')->name('laporan.download');
+Route::get('panduan','LaporanController@userguide')->name('download.userguide');
+
 });
 Auth::routes();
 
