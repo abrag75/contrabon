@@ -6,7 +6,7 @@ $(document).ready(function(){
   $('input[name="created_at"]').datepicker({ 
     changeYear: true,
     changeMonth: true,
-    maxDate:0,
+    // maxDate:0,
     dateFormat : 'dd/mm/yy'});
   $('#form-add').validate({
     rules: {
