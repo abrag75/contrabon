@@ -59,7 +59,7 @@
                               <th>Jenis Suplier</th>
                               <th>Nama Suplier</th>
                               <th>Jumlah Tagihan</th>
-                              {{-- <th>Jumlah Invoice</th> --}}
+                              <th>Note</th>
                               <th>Tanggal Bayar</th>
                               <th></th>
                             </tr>
@@ -86,7 +86,16 @@
                                 @php 
                                 $countinvoice = App\Invoice::where('id_kontrabon',$row->id)->count();
                                 @endphp
-                                {{-- <td>{{$countinvoice}}</td> --}}
+                                <td>
+                                    @php
+                                        $kata = substr($row->note,0,25) 
+                                    @endphp
+                                    @if(strlen($row->note) > 25)
+                                        <a href="#" class="detailnote" data-note = "{{$row->note}}">{{ $kata }} .....</a>
+                                    @else
+                                        <a href="#" class="detailnote" data-note ="{{$row->note}}" >{{ $row->note }}</a>
+                                    @endif
+                                </td>
                                 <td>
                                     @if($row->tanggal_bayar != null)
                                     {{date('d/m/Y', strtotime($row->tanggal_bayar))}} ({{number_format($row->nominal)}})
@@ -151,6 +160,7 @@
                                             @else
                                                 @if($row->status != 2)
                                                     <button type="button" class="btn btn-sm btn-success teruskan" data-id="{{$row->id}}">Teruskan</button>
+                                                    <button type="button" class="btn btn-sm btn-warning note" data-id="{{$row->id}}">Note</button>
                                                 @endif
 
                                                 @can('acc_direktur')
@@ -537,6 +547,87 @@
                     <button type="button" class="btn btn-info simpantolak">Simpan</button>
                 </div>
             </form>
+        </div>
+        <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+</div>
+<!-- end modal -->
+
+<!-- Modal Note -->
+<div class="modal fade" id="modal-note" style="display: none;" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Note Kontrabon</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <!-- form start -->
+            <form class="form-horizontal" id="form-note" method="POST" action="{{route('invoice.note')}}">
+                @csrf
+                <div class="modal-body">
+                    <div class="card card-info">
+                        <div class="card-header">
+                            <h3 class="card-title">Note Kontrabon</h3>
+                        </div>
+                        <!-- /.card-header -->
+                        <div class="card-body">
+                            <input type="hidden" name="id" id="id_note">
+                            <div class="form-group row">
+                                <label for="note kontrabon" class="col-form-label">Note</label>
+                                <textarea name="note" id="note" class="form-control" cols="30" rows="10"></textarea>
+                            </div>
+                            <small>
+                                Masukan Note untuk memberitahukan jika kontrabon ini akan lama di divisi anda, 
+                                note akan menghilang tertimpa dari note divisi lain yang menggunakan kontrabon ini,
+                                note yang sudah di berikan untuk kontrabon ini bisa di lihat di tracking kontrabon.
+                            </small>
+                        </div>
+                        <!-- /.card-body -->
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-between">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-info simpan-note">Simpan</button>
+                </div>
+            </form>
+        </div>
+        <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+</div>
+<!-- end modal -->
+
+<!-- Modal Show Note -->
+<div class="modal fade" id="modal-detailnote" style="display: none;" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Note Kontrabon</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">×</span>
+                </button>
+            </div>
+                <div class="modal-body">
+                    <div class="card card-info">
+                        <div class="card-header">
+                            <h3 class="card-title">Note Kontrabon</h3>
+                        </div>
+                        <!-- /.card-header -->
+                        <div class="card-body">
+                            <div class="form-group row">
+                                <label for="note kontrabon" class="col-form-label">Note</label>
+                                <textarea name="note" id="detail-note" class="form-control" cols="30" rows="10" disabled></textarea>
+                            </div>
+                        </div>
+                        <!-- /.card-body -->
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-between">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                </div>
         </div>
         <!-- /.modal-content -->
     </div>

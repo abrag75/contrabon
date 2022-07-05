@@ -128,6 +128,29 @@ $(document).ready(function(){
       $(element).removeClass('is-invalid');
     }
   })
+  $('#form-note').validate({
+    rules:{
+      note: {
+        required: true,
+      },
+    },
+    messages: {
+      note: {
+        required: 'Note harus diisi tidak boleh kosong',
+      },
+    },
+    errorElement: 'span',
+    errorPlacement: function (error, element) {
+      error.addClass('invalid-feedback');
+      element.closest('.form-group').append(error);
+    },
+    highlight: function (element, errorClass, validClass) {
+      $(element).addClass('is-invalid');
+    },
+    unhighlight: function (element, errorClass, validClass) {
+      $(element).removeClass('is-invalid');
+    }
+  })
   $("#example1 tbody").on('click', ".update", function(){
     var id = $(this).data('id');
     var url = $("#url").html();
@@ -256,6 +279,20 @@ $(document).ready(function(){
       }
     });
   });
+
+  $("#example1 tbody").on('click', ".note", function(){
+    var id = $(this).data('id');
+    $("#id_note").val(id);
+    $("#modal-note").modal('show');
+  });
+
+  $("#example1 tbody").on('click', ".detailnote", function(){
+    $("#detail-note").html(" ");
+    var note = $(this).data('note');
+    $("#detail-note").html(note);
+    $("#modal-detailnote").modal('show');
+  });
+  
   $("#pilih_invoice").change(function(){
     var select = $("#pilih_invoice option:selected").val();
     if (select == 'sebagian') {
@@ -325,7 +362,6 @@ $(document).ready(function(){
   });
 
   $("#example1 tbody").on('click', ".tolak", function(){
-    console.log("test alpa is online")
     Swal.fire({
       title: 'Tolak Kontrabon',
       text: "Yakin akan menolak Kontrabon ini beserta invoice nya",
@@ -341,8 +377,22 @@ $(document).ready(function(){
         var id = $(this).data('id');
         $("#id_tolak").val(id);
         $("#modal-tolak").modal('show');
-        // var url = $("#urltolak").html();
-        
+      }
+    });
+  });
+
+  $(".simpan-note").click(function(){
+    Swal.fire({
+      title: 'Note akan di berikan',
+      text: "Yakin akan memberikan note untuk kontrabon ini ? ",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'OK'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        $("#form-note").submit();
       }
     });
   });

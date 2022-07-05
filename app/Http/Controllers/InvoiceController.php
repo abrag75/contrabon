@@ -15,6 +15,7 @@ use App\Trackingkontrabon;
 use App\Log_activityinvoice;
 use Illuminate\Http\Request;
 use App\Http\Global_function;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 
 class InvoiceController extends Controller
@@ -689,5 +690,42 @@ class InvoiceController extends Controller
         }
 
         return response()->json($data);
+    }
+
+    public function note(Request $request)
+    {
+        $kontrabon = Kontrabon::find($request->id);
+        $logskontrabon = array(
+            'no_kontrabon' => $kontrabon->no_kontrabon,
+            'deskripsi' => 'note telah di tambahkan untuk kontrabon ini',
+            'id_divisi' => Auth::User()->id_divisi);
+
+        $desctracking = 'Menambahkan Note : '.$request->note;
+
+        $trackingkontrabon = array(
+            'id_kontrabon' => $kontrabon->id,
+            'deskripsi' => $desctracking,
+            'divisi' => Auth::User()->id_divisi,
+            'status' => 8
+        );
+
+        DB::beginTransaction();
+        try {
+            $data = $kontrabon->update(['note' => $request->note]);
+            Trackingkontrabon::create($trackingkontrabon);
+            Logskontrabon::create($logskontrabon);
+            TraceKontrabon::create(['id_kontrabon' => $kontrabon->id,'id_divisi' => Auth::User()->id_divisi]);
+            DB::commit();    
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data = false;
+        }
+
+        $status = 'Simpan';
+        $msg = 'Note';
+        $message = Global_function::notifikasi($data, $status, $msg);
+        $notif = $message['notif'];
+        $pesan = $message['pesan'];
+        return back()->with($notif,$pesan);
     }
 }

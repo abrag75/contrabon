@@ -36,6 +36,8 @@
                     <i class="fas fa-bullseye-arrow bg-maroon"></i>
                     @elseif($value->status == '7')
                     <i class="fas fa-ban bg-maroon"></i>
+                    @elseif($value->status == '8')
+                    <i class="fas fa-edit bg-gradient-info"></i>
                     @endif
                     @php
                     if ($value->status == '0') {
@@ -52,6 +54,8 @@
                         $status = 'Telah selesai';
                     }elseif($value->status == '7'){
                         $status = 'Telah di Tolak dan di kembalikan';
+                    }elseif($value->status == '8'){
+                        $status = 'Penambahan Note';
                     }
                     @endphp
                     <div class="timeline-item">

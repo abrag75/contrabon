@@ -79,6 +79,7 @@ Route::post('viewfile', 'InvoiceController@viewfile')->name('invoice.viewfile');
 
 Route::post('kontrabon/data', 'InvoiceController@data')->name('invoice.data');
 Route::post('invoice/teruskan', 'InvoiceController@teruskan')->name('invoice.teruskan');
+Route::post('invoice/note', 'InvoiceController@note')->name('invoice.note');
 Route::get('invoice/bayar/{id}', 'InvoiceController@bayar')->name('invoice.bayar');
 Route::post('kontrabon/terima', 'InvoiceController@terima')->name('invoice.terima');
 Route::post('kontrabon/reject', 'InvoiceController@reject')->name('invoice.reject');
