@@ -19,33 +19,33 @@ $(document).ready(function(){
             nominal_invoice: {
                 required: true,
             },
-            checkinvoice: {
-                required: true,
-            },
-            checkpajak: {
-                required: true,
-            },
-            checksurat_jalan_merah: {
-                required: true,
-            },
-            checksurat_jalan_hijau: {
-                required: true,
-            },
-            checkcopy_po: {
-                required: true,
-            },
-            checksurat_jalan_asli: {
-                required: true,
-            },
-            checkbtb: {
-                required: true,
-            },
-            checkcopy_po_manual: {
-                required: true,
-            },
-            checktanda_terima: {
-                required: true,
-            },
+            // checkinvoice: {
+            //     required: true,
+            // },
+            // checkpajak: {
+            //     required: true,
+            // },
+            // checksurat_jalan_merah: {
+            //     required: true,
+            // },
+            // checksurat_jalan_hijau: {
+            //     required: true,
+            // },
+            // checkcopy_po: {
+            //     required: true,
+            // },
+            // checksurat_jalan_asli: {
+            //     required: true,
+            // },
+            // checkbtb: {
+            //     required: true,
+            // },
+            // checkcopy_po_manual: {
+            //     required: true,
+            // },
+            // checktanda_terima: {
+            //     required: true,
+            // },
             // invoice_upload_name: {
             //     required: true,
             //     filesize: 1048576,
@@ -92,33 +92,33 @@ $(document).ready(function(){
             nominal_invoice: {
                 required: "Nominal Invoice tidak boleh kosong",
             },
-            checkinvoice: {
-                required: "File tidak boleh kosong",
-            },
-            checkpajak: {
-                required: "File tidak boleh kosong",
-            },
-            checksurat_jalan_merah: {
-                required: "File tidak boleh kosong",
-            },
-            checksurat_jalan_hijau: {
-                required: "File tidak boleh kosong",
-            },
-            checkcopy_po: {
-                required: "File tidak boleh kosong",
-            },
-            checksurat_jalan_asli: {
-                required: "File tidak boleh kosong",
-            },
-            checkbtb: {
-                required: "File tidak boleh kosong",
-            },
-            checkcopy_po_manual: {
-                required: "File tidak boleh kosong",
-            },
-            checktanda_terima: {
-                required: "File tidak boleh kosong",
-            },
+            // checkinvoice: {
+            //     required: "File tidak boleh kosong",
+            // },
+            // checkpajak: {
+            //     required: "File tidak boleh kosong",
+            // },
+            // checksurat_jalan_merah: {
+            //     required: "File tidak boleh kosong",
+            // },
+            // checksurat_jalan_hijau: {
+            //     required: "File tidak boleh kosong",
+            // },
+            // checkcopy_po: {
+            //     required: "File tidak boleh kosong",
+            // },
+            // checksurat_jalan_asli: {
+            //     required: "File tidak boleh kosong",
+            // },
+            // checkbtb: {
+            //     required: "File tidak boleh kosong",
+            // },
+            // checkcopy_po_manual: {
+            //     required: "File tidak boleh kosong",
+            // },
+            // checktanda_terima: {
+            //     required: "File tidak boleh kosong",
+            // },
             // invoice_upload_name: {
             //     required: "inputan tidak boleh kosong",
             //     filesize: "Ukuran file tidak boleh melebihi 1 MB",
@@ -178,33 +178,33 @@ $(document).ready(function(){
             nominal_invoice: {
                 required: true,
             },
-            invoice_upload_name: {
-                filesize: 1048576,
-            },
-            pajak_upload_name: {
-                filesize: 1048576,
-            },
-            surat_jalan_merah_upload_name: {
-                filesize: 1048576,
-            },
-            surat_jalan_hijau_upload_name: {
-                filesize: 1048576,
-            },
-            copy_po_upload_name: {
-                filesize: 1048576,
-            },
-            surat_jalan_asli_upload_name: {
-                filesize: 1048576,
-            },
-            btb_upload_name: {
-                filesize: 1048576,
-            },
-            copy_po_manual_upload_name: {
-                filesize: 1048576,
-            },
-            tanda_terima_upload_name: {
-                filesize: 1048576,
-            },
+            // invoice_upload_name: {
+            //     filesize: 1048576,
+            // },
+            // pajak_upload_name: {
+            //     filesize: 1048576,
+            // },
+            // surat_jalan_merah_upload_name: {
+            //     filesize: 1048576,
+            // },
+            // surat_jalan_hijau_upload_name: {
+            //     filesize: 1048576,
+            // },
+            // copy_po_upload_name: {
+            //     filesize: 1048576,
+            // },
+            // surat_jalan_asli_upload_name: {
+            //     filesize: 1048576,
+            // },
+            // btb_upload_name: {
+            //     filesize: 1048576,
+            // },
+            // copy_po_manual_upload_name: {
+            //     filesize: 1048576,
+            // },
+            // tanda_terima_upload_name: {
+            //     filesize: 1048576,
+            // },
         },
         messages: {
             no_invoice: {
@@ -216,33 +216,33 @@ $(document).ready(function(){
             nominal_invoice: {
                 required: "Nominal Invoice tidak boleh kosong",
             },
-            invoice_upload_name: {
-                filesize: "Ukuran file tidak boleh melebihi 1 MB",
-            },
-            pajak_upload_name: {
-                filesize: "Ukuran file tidak boleh melebihi 1 MB",
-            },
-            surat_jalan_merah_upload_name: {
-                filesize: "Ukuran file tidak boleh melebihi 1 MB",
-            },
-            surat_jalan_hijau_upload_name: {
-                filesize: "Ukuran file tidak boleh melebihi 1 MB",
-            },
-            copy_po_upload_name: {
-                filesize: "Ukuran file tidak boleh melebihi 1 MB",
-            },
-            surat_jalan_asli_upload_name: {
-                filesize: "Ukuran file tidak boleh melebihi 1 MB",
-            },
-            btb_upload_name: {
-                filesize: "Ukuran file tidak boleh melebihi 1 MB",
-            },
-            copy_po_manual_upload_name: {
-                filesize: "Ukuran file tidak boleh melebihi 1 MB",
-            },
-            tanda_terima_upload_name: {
-                filesize: "Ukuran file tidak boleh melebihi 1 MB",
-            },
+            // invoice_upload_name: {
+            //     filesize: "Ukuran file tidak boleh melebihi 1 MB",
+            // },
+            // pajak_upload_name: {
+            //     filesize: "Ukuran file tidak boleh melebihi 1 MB",
+            // },
+            // surat_jalan_merah_upload_name: {
+            //     filesize: "Ukuran file tidak boleh melebihi 1 MB",
+            // },
+            // surat_jalan_hijau_upload_name: {
+            //     filesize: "Ukuran file tidak boleh melebihi 1 MB",
+            // },
+            // copy_po_upload_name: {
+            //     filesize: "Ukuran file tidak boleh melebihi 1 MB",
+            // },
+            // surat_jalan_asli_upload_name: {
+            //     filesize: "Ukuran file tidak boleh melebihi 1 MB",
+            // },
+            // btb_upload_name: {
+            //     filesize: "Ukuran file tidak boleh melebihi 1 MB",
+            // },
+            // copy_po_manual_upload_name: {
+            //     filesize: "Ukuran file tidak boleh melebihi 1 MB",
+            // },
+            // tanda_terima_upload_name: {
+            //     filesize: "Ukuran file tidak boleh melebihi 1 MB",
+            // },
         },
         errorElement: 'span',
         errorPlacement: function (error, element) {
