@@ -172,6 +172,8 @@
                                                 @endcan
 
                                                 @if($totalinvoice == count($ceksemuainvoice))
+                                                @endif
+
                                                 @can('acc_manager')
                                                     @if($row->status == 1)
                                                         <button type="button" class="btn btn-sm btn-primary acc_manager" data-id="{{$row->id}}">Acc</button>
@@ -182,7 +184,6 @@
                                                     @endif
 
                                                 @endcan
-                                                @endif
 
                                                 @can('acc_direktur')
                                                     @if($row->status == 4)
