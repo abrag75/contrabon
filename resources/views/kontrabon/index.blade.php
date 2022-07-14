@@ -158,10 +158,10 @@
                                                     @endif
                                                 @endcan
                                             @else
-                                                @if($row->status != 2)
+                                                {{-- @if($row->status != 2) --}}
                                                     <button type="button" class="btn btn-sm btn-success teruskan" data-id="{{$row->id}}">Teruskan</button>
                                                     <button type="button" class="btn btn-sm btn-warning note" data-id="{{$row->id}}">Note</button>
-                                                @endif
+                                                {{-- @endif --}}
 
                                                 @can('acc_direktur')
 
