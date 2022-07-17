@@ -6,21 +6,25 @@
 @section('css')
 <link rel="stylesheet" type="text/css" href="{{asset('plugins/jquery-ui/jquery-ui.theme.min.css')}}">
 <link rel="stylesheet" type="text/css" href="{{asset('plugins/jquery-ui/jquery-ui.min.css')}}">
+{{-- <link rel="stylesheet" type="text/css" href="{{asset('plugins/datatables/dataTables.checkboxes.css')}}"> --}}
 @endsection
 
 @section('content')
 <div class="row">
     <div class="col-12">
         <div class="card">
-            @can('tambah_contrabon')
             <div class="card-header">
                 <div class="col-8 row">
+                    @can('tambah_contrabon')
                     <div class="col-sm-4">
                         <button type="button" class="btn btn-block bg-gradient-secondary btn-sm"  data-toggle="modal" data-target="#modal-default"><span class="fa fa-plus"></span> Tambah</button>
                     </div>
+                    @endcan
+                    <div class="col-sm-4">
+                        <button type="button" disabled class="btn btn-block bg-gradient-success btn-sm btn-teruskan"> Teruskan</button>
+                    </div>
                 </div>
             </div>
-            @endcan
             <!-- /.card-header -->
             <div class="card-body">
                 <div class="loading" style="display:none">
@@ -53,7 +57,7 @@
                     <table id="example1" class="table table-bordered table-striped">
                         <thead>
                             <tr>
-                              <th width="10px">No</th>
+                              <th><input type="checkbox" id="checkAll"></th>
                               <th>No Kontrabon</th>
                               <th>Tanggal</th>
                               <th>Jenis Suplier</th>
@@ -66,10 +70,22 @@
                         </thead>
                         <tbody>
                             @if(count($data) > 0)
-                            @php $no = 1; @endphp
+                            {{-- @php $no = 1; @endphp --}}
                             @foreach($data as $row)
                             <tr>
-                                <td>{{$no++}}</td>
+                                {{-- <td>{{$no++}}</td> --}}
+                                @php
+                                    $cek = App\Invoice::where('id_kontrabon', $row->id);
+
+                                    $cekallinvoice = $cek->where('divisi_from',Auth::User()->id_divisi)->where('status_invoice',"!=",'1')->get();
+                                @endphp
+                                <td>
+                                    @if($row->status < 5)
+                                        @if(count($cekallinvoice) > 0)
+                                        <input class="check" type="checkbox" name="id_kontrabon[]" value="{{$row->id}}">
+                                        @endif
+                                    @endif
+                                </td>
                                 <td><a href="{{route('tracking.kontrabon', $row->no_kontrabon)}}">{{$row->no_kontrabon}}</a></td>
                                 <td>{{date('d/m/Y', strtotime($row->created_at))}}</td>
                                 <td>
@@ -111,11 +127,17 @@
                                     <div class="btn-group ">
                                         <a href="{{route('invoice', $row->id)}}" class="btn btn-sm btn-info"><span>Invoice</span></a>
 
+                                        @can('tambah_contrabon')
+                                            @if($row->status < 5)
+                                                <button type="button" class="btn btn-sm btn-success update" data-id="{{$row->id}}">Update</button>
+                                            @endif
+                                        @endcan
+
                                         @if($row->status < 1)
 
                                             @can('tambah_contrabon')
 
-                                                <button type="button" class="btn btn-sm btn-success update" data-id="{{$row->id}}">Update</button>
+                                                {{-- <button type="button" class="btn btn-sm btn-success update" data-id="{{$row->id}}">Update</button> --}}
                                                 @if($countinvoice > 0)
                                                 <button type="button" class="btn btn-sm btn-primary teruskan" data-id="{{$row->id}}">Teruskan</button>
                                                 @endif
@@ -126,10 +148,7 @@
                                         @elseif($row->status >= 1)
 
                                         @php 
-                                        $cek = App\Invoice::where('id_kontrabon', $row->id);
-
-                                        $cekallinvoice = $cek->where('divisi_from',Auth::User()->id_divisi)->where('status_invoice',"!=",'1')->get();
-
+                                        
                                         $totalinvoice = count($cekallinvoice);
 
                                         $cekreceipt = App\Invoice::where('id_kontrabon', $row->id);
@@ -176,8 +195,8 @@
 
                                                 @endcan
 
-                                                @if($totalinvoice == count($ceksemuainvoice))
-                                                @endif
+                                                {{-- @if($totalinvoice == count($ceksemuainvoice))
+                                                @endif --}}
 
                                                 @can('acc_manager')
                                                     @if($row->status == 1)
@@ -280,7 +299,8 @@
                             <div class="form-group row">
                                 <label for="supplier" class="col-6 col-form-label">Nama Suplier</label>
                                 <div class="col-6">
-                                    <input type="text" name='supplier' class="form-control" placeholder="Input Supplier">
+                                    <input type="text" name='supplier' id="name_suplier" class="form-control" placeholder="Input Supplier">
+                                    <div id="suggesstion-box"></div>
                                 </div>
                             </div>
                             <div class="form-group row">
@@ -405,6 +425,55 @@
                 <div class="modal-footer justify-content-between">
                     <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
                     <button type="button" class="btn btn-info simpan_teruskan">Simpan</button>
+                </div>
+            </form>
+        </div>
+        <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+</div>
+<!-- end modal -->
+
+<!-- Modal Teruskan Any-->
+<div class="modal fade" id="modal-teruskanany" style="display: none;" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">invoice</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <!-- form start -->
+            <form class="form-horizontal" id="form-teruskanany" method="POST" action="{{route('invoice.teruskan.kontrabon')}}">
+                @csrf
+                <div class="modal-body">
+                    <div class="card card-info">
+                        <div class="card-header">
+                            <h3 class="card-title">Teruskan Kontrabon</h3>
+                        </div>
+                        <!-- /.card-header -->
+                        <div class="card-body">
+                            <div class="form-group row">
+                                <label for="datainvoice" class="col-6 col-form-label">Pilih Divisi Penerima</label>
+                                <div class="col-6">
+                                    <input type="hidden" name="id_kontrabon" id="id_kontrabon_teruskanany">
+                                    <select class="select2 form-control" name="divisi" id="pilih_divisi">
+                                        @if(count($divisiany) > 0)
+                                        @foreach($divisiany as $divisi)
+                                        <option value="{{$divisi->id}}">{{$divisi->divisi}}</option>
+                                        @endforeach
+                                        @endif
+                                    </select>
+                                </div>
+                            </div>      
+                        </div>
+                        <!-- /.card-body -->
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-between">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-info simpan_teruskanany">Simpan</button>
                 </div>
             </form>
         </div>
@@ -652,11 +721,15 @@
     <div id="urlredirect">{{url('kontrabon/redirect')}}</div>
     <div id="urlgetcb">{{url('kontrabon/edit/tanggal')}}</div>
     <div id="urlinvoicedownload">{{url('kontrabon/data/invoice')}}</div>
+    <div id="urlsuggestion">{{url('kontrabon/name/suplier')}}</div>
 </div>
 
 @endsection
 @section('js')
 <script type="text/javascript" src="{{asset('plugins/autonumeric/autoNumeric.js')}}"></script>
 <script type="text/javascript" src="{{asset('plugins/jquery-ui/jquery-ui.js')}}"></script>
+{{-- <script type="text/javascript" src="{{asset('plugins/datatables/js/dataTables.checkboxes.js')}}"></script> --}}
+<script src="{{asset('plugins/datatables/dataTables.buttons.min.js')}}"></script>
+<script src="{{asset('plugins/datatables/dataTables.select.min.js')}}"></script>
 <script type="text/javascript" src="{{asset('dist/js/kontrabon.js')}}"></script>
 @endsection

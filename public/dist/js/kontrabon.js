@@ -1,5 +1,24 @@
 $(document).ready(function(){
-  $('#example1').DataTable();
+  var oTable = $('#example1').dataTable({
+    stateSave: true
+  });
+  var allPages = oTable.fnGetNodes();
+  $('#checkAll').click( function () {
+      if ($(this).hasClass('allChecked')) {
+          $('input[type="checkbox"]', allPages).prop('checked', false);
+          $(".btn-teruskan").attr('disabled','disabled');
+      } else {
+          $('input[type="checkbox"]', allPages).prop('checked', true);
+          $(".btn-teruskan").removeAttr('disabled');
+      }
+      $(this).toggleClass('allChecked');
+  });
+  if ($('input[type="checkbox"]', allPages).length < 1) {
+    $('#checkAll').attr('disabled','disabled');
+  }else{
+    $('#checkAll').removeAttr('disabled');
+  }
+
   $( "#tanggal1" ).datepicker({dateFormat: 'dd-mm-yy'});
   $( "#tanggal2" ).datepicker({dateFormat: 'dd-mm-yy'});
   $( "#tanggal3" ).datepicker({dateFormat: 'dd-mm-yy'});
@@ -280,6 +299,33 @@ $(document).ready(function(){
     });
   });
 
+  $("#example1 tbody").on('change', "input[type='checkbox']", function(){
+    if ($(this).is(':checked')) {
+      $(this).attr("checked", true);
+      if ($("input[class='check']:checked").length > 0) {
+        $(".btn-teruskan").removeAttr('disabled');
+      }
+    }else{
+      $(this).attr("checked", false);
+      if ($("input[class='check']:checked").length < 1) {
+        $(".btn-teruskan").attr('disabled','disabled');
+      }
+    }
+  });
+
+  $(".btn-teruskan").click(function(){
+    $("#id_kontrabon_teruskanany").val("");
+    var idcb = $("#example1 input:checkbox:checked").map(function(){
+      return $(this).val();
+    }).get();
+    $("#id_kontrabon_teruskanany").val(idcb);
+    $("#modal-teruskanany").modal('show');
+  });
+
+  $(".simpan_teruskanany").click(function () {
+    $("#form-teruskanany").submit();
+  })
+
   $("#example1 tbody").on('click', ".note", function(){
     var id = $(this).data('id');
     $("#id_note").val(id);
@@ -447,6 +493,35 @@ $(document).ready(function(){
       }
     })
   })
+
+  $("#name_suplier").keyup(function () {
+    var url = $("#urlsuggestion").html();
+    var suplier = $(this).val();
+    $.ajax({
+        url: url,
+        type: 'POST',
+        data:{supplier:suplier},
+        headers: {'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')},
+        dataType:'json',
+        beforeSend:function(){
+        },
+        success:function(data){
+          $("#suggesstion-box").show();
+          $("#suggesstion-box").html(data.html);
+        },
+        error:function(xhr, status, error){
+        },
+        complete:function(){
+        }
+    });
+  });
+
+  $("#list-suplier").on("click", ".pilihsuplier", function (){
+    console.log("haiiiii");
+    var val = $(this).data('value');
+    $("#name_suplier").val(val);
+    $("#suggesstion-box").hide();
+  });
 
   $("#jenis").change(function(){
     var jenis = $("#jenis option:selected").val();

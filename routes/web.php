@@ -52,6 +52,8 @@ Route::post('user/update', 'UserController@update')->name('user.update');
 Route::get('user/delete/{id}', 'UserController@destroy')->name('user.delete');
 
 Route::get('kontrabon','KontrabonController@index')->name('kontrabon.index');
+Route::get('kontrabon/{status}','KontrabonController@status')->name('index.kontrabon.status');
+Route::post('kontrabon/name/suplier','KontrabonController@supliername')->name('kontrabon.suplier.name');
 Route::post('kontrabon/store','KontrabonController@store')->name('kontrabon.store');
 Route::get('kontrabon/edit/{id}', 'KontrabonController@edit')->name('kontrabon.edit');
 Route::get('kontrabon/edit/tanggal/{id}', 'KontrabonController@edittanggal')->name('kontrabon.edit.tanggal');
@@ -79,6 +81,9 @@ Route::post('viewfile', 'InvoiceController@viewfile')->name('invoice.viewfile');
 
 Route::post('kontrabon/data', 'InvoiceController@data')->name('invoice.data');
 Route::post('invoice/teruskan', 'InvoiceController@teruskan')->name('invoice.teruskan');
+#15/07/2022
+Route::post('invoice/teruskan/kontrabons', 'InvoiceController@teruskananykontrabon')->name('invoice.teruskan.kontrabon');
+
 Route::post('invoice/note', 'InvoiceController@note')->name('invoice.note');
 Route::get('invoice/bayar/{id}', 'InvoiceController@bayar')->name('invoice.bayar');
 Route::post('kontrabon/terima', 'InvoiceController@terima')->name('invoice.terima');

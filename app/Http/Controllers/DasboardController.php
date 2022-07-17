@@ -2,14 +2,15 @@
 
 namespace App\Http\Controllers;
 
-use App\Dasboard;
+use Gate;
+use App\User;
 use App\Divisi;
 use App\Invoice;
+use App\Dasboard;
 use App\Kontrabon;
-use App\User;
-use Gate;
-use Symfony\Component\HttpFoundation\Response;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Symfony\Component\HttpFoundation\Response;
 
 class DasboardController extends Controller
 {
@@ -24,14 +25,34 @@ class DasboardController extends Controller
 
         $totaldivisi = count(Divisi::all());
         $totaluser = count(User::where('isadmin',0)->get());
-        $datakontrabon = Kontrabon::with('invoice');
-        $kontrabon = Kontrabon::all();
-        $invoice = Invoice::all();
-        $cbbelumacc = Kontrabon::where('status','<',3)->get();
-        $cbkomplit = Kontrabon::where('status',6)->get();
-        $cbthismonth = $datakontrabon->whereRaw('date_format(created_at, "%Y-%m") = "'.date('Y-m', strtotime(now())).'"')->get();
-        $totalinvoiceproses = Kontrabon::select('no_invoice.*')->leftjoin('invoices','kontrabon.id','=','invoices.id_kontrabon')->whereNotIn('kontrabon.status',['0','6'])->count();
-        $totalinvhascash = Invoice::whereNotNull('status_bayar')->count();
+        // if (Auth::User()->hasRole('Admin')) {
+            $datakontrabon = Kontrabon::with('invoice');
+            $kontrabon = Kontrabon::all();
+            $invoice = Invoice::all();
+            $cbbelumacc = Kontrabon::where('status','<',6)->get();
+            $cbkomplit = Kontrabon::where('status',6)->get();
+            $cbthismonth = $datakontrabon->whereRaw('date_format(created_at, "%Y-%m") = "'.date('Y-m', strtotime(now())).'"')->get();
+            $totalinvoiceproses = Kontrabon::select('no_invoice.*')->leftjoin('invoices','kontrabon.id','=','invoices.id_kontrabon')->whereNotIn('kontrabon.status',['0','6'])->count();
+            $totalinvhascash = Invoice::whereNotNull('status_bayar')->count();
+        // }else{
+        //     $datakontrabon = Kontrabon::with(['invoice','trace_kontrabon' => function($q){
+        //         $q->where('trace_kontrabon.id_divisi', '=', Auth::User()->id_divisi);}]);
+        //     $kontrabon = Kontrabon::with('trace_kontrabon')->get();
+        //     $invoice = Invoice::with(['kontrabon','kontrabon.trace_kontrabon'])->get();
+        //     $cbbelumacc = Kontrabon::with('trace_kontrabon')->where('status','<',6)->get();
+        //     $cbkomplit = Kontrabon::with(['trace_kontrabon' => function($q){
+        //         $q->where('trace_kontrabon.id_divisi', '=', Auth::User()->id_divisi);}])
+        //         ->where('status',6)->get();
+        //     $cbthismonth = $datakontrabon->whereRaw('date_format(created_at, "%Y-%m") = "'.date('Y-m', strtotime(now())).'"')->get();
+        //     $totalinvoiceproses = Kontrabon::select('no_invoice.*')
+        //     ->leftjoin('invoices','kontrabon.id','=','invoices.id_kontrabon')
+        //     ->leftjoin('trace_kontrabon','trace_kontrabon.id_kontrabon',"=",'kontrabon.id')
+        //     ->whereNotIn('kontrabon.status',['0','6'])
+        //     ->where('trace_kontrabon.id_divisi',Auth::User()->id_divisi)->count();
+        //     $totalinvhascash = Invoice::with(['trace_kontrabon' => function($q){
+        //         $q->where('trace_kontrabon.id_divisi','=', Auth::User()->id_divisi);}])
+        //     ->whereNotNull('status_bayar')->count();
+        // }
         
         return view('kontrabon.dasboard',compact('totaldivisi','totaluser','kontrabon','invoice','cbbelumacc','cbkomplit','cbthismonth','datakontrabon','totalinvoiceproses','totalinvhascash'));
     }

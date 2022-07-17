@@ -425,6 +425,125 @@ class InvoiceController extends Controller
         return back()->with($notif,$pesan);
     }
 
+    public function teruskananykontrabon(Request $request)
+    {
+        $divisi_from = Auth::User()->id_divisi;
+        $tgl_from = date('Y-m-d H:i:s');
+        $divisi_to = $request->divisi;
+        $status = '1';
+        $request->request->add(['divisi_from' => $divisi_from, 'tgl_from' => $tgl_from, 'divisi_to' => $divisi_to, 'status_invoice' => $status]);
+        $requestall = $request->only('divisi_from','tgl_from','divisi_to','status_invoice');
+        $namedivisi_from = Divisi::find($divisi_from);
+        $namedivisi_to = Divisi::find($divisi_to);
+        $idkontrabon = explode(",",$request->id_kontrabon);
+        foreach ($idkontrabon as $k => $kontrabonid) {
+            if(is_numeric($kontrabonid)){
+                $cek = Invoice::with('kontrabon')->where('id_kontrabon',$kontrabonid)->where('divisi_from',Auth::User()->id_divisi)->where('status_invoice',2);
+                $cekkontrabon = $cek;
+                $id_invoice = array(); 
+                foreach ($cekkontrabon->get() as $key => $valueid) {
+                    $id_invoice[] .= $valueid->id;
+                }
+                $info = $cek->get();
+                if (count($info) > 1) {
+                    $some = 'beberapa';
+                }else{
+                    $some = 'satu';
+                }
+
+                $arraykontrabon = array();
+            
+                foreach ($info as $key => $value) {
+                    $arraykontrabon[] .= $value->no_invoice;
+                }
+                $desctracking = count($arraykontrabon).' Invoice telah di teruskan ke divisi '.$namedivisi_to->divisi.' dengan rincian no invoice '.implode(',', $arraykontrabon);
+
+                $logskontrabon = array(
+                    'no_kontrabon' => $info[0]->kontrabon->no_kontrabon,
+                    'deskripsi' => 'No kontrabon '.$info[0]->kontrabon->no_kontrabon.' dengan '.$some.' invoice sudah di teruskan dari '.$namedivisi_from->divisi.' ke '.$namedivisi_to->divisi,
+                    'id_divisi' => $divisi_from
+                );
+
+                $trackingkontrabon = array(
+                    'id_kontrabon' => $kontrabonid,
+                    'deskripsi' => $desctracking,
+                    'divisi' => Auth::User()->id_divisi,
+                    'status' => 3
+                );
+
+                $invoice = Invoice::where('id_kontrabon',$kontrabonid)->get();
+                $messageemail = array();
+                $noinvoice = array();
+                $messageemail[] .='No kontrabon '.$info[0]->kontrabon->no_kontrabon.' dengan '.count($invoice).' invoice telah selesai, dengan no invoice <br>';
+                foreach ($invoice as $key => $value) {
+                    $messageemail[] .= $value->no_invoice.'<br>';
+                }
+
+                $inputemail = array(
+                    'email' => \Auth::User()->email,
+                    'id_kontrabon' => $kontrabonid,
+                    'pesan' => implode('', $messageemail),
+                    'status' => 0);
+
+                $cekemail = Email::where('id_kontrabon',$kontrabonid)->where('email',\Auth::User()->email)->first();
+
+                $cekstatuscb = Kontrabon::find($kontrabonid)->status;
+            
+                $cekloginvoice = loginvoice::whereRaw('id_invoice in ('.implode(',',$id_invoice).') and id_divisi = '.$divisi_to)->count();
+
+                \DB::beginTransaction();
+                try {
+                    $data = $cek->update($requestall);
+                    if ($cekstatuscb < 1) {
+                        Kontrabon::find($kontrabonid)->update(['status' => 1]);
+                    }
+                    if ($cekloginvoice < 1) {
+                        foreach ($id_invoice as $key => $value) {
+                            loginvoice::create([
+                                'id_invoice' => $value,
+                                'id_divisi' => $divisi_to]);
+                        }
+                    }
+
+                    foreach ($id_invoice as $k => $row) {
+                        Log_activityinvoice::create([
+                            'id_kontrabon' => $kontrabonid,
+                            'id_invoice' => $row,
+                            'from' => $divisi_from,
+                            'to' => $divisi_to]);
+                    }
+                    
+                    Trackingkontrabon::create($trackingkontrabon);
+                    Logskontrabon::create($logskontrabon);
+                    $request->request->add(['id_kontrabon' => $kontrabonid, 'id_divisi' => $divisi_to]);
+                    TraceKontrabon::create($request->only('id_kontrabon','id_divisi'));
+                    if ($cekemail == null) {
+                        Email::create($inputemail);
+                    }
+                    \DB::commit();
+                } catch (\Exception $e) {
+                    \DB::rollback();
+                    $data = false;
+                    $status = 'Teruskan';
+                    $msg = 'Kontrabon';
+                    $message = Global_function::notifikasi($data, $status, $msg);
+                    $notif = $message['notif'];
+                    $pesan = $message['pesan'];
+                    return back()->with($notif,$pesan);
+                }
+            }else{
+                $data = true;
+            }
+        }
+        $data = true;
+        $status = 'Teruskan';
+        $msg = 'Kontrabon';
+        $message = Global_function::notifikasi($data, $status, $msg);
+        $notif = $message['notif'];
+        $pesan = $message['pesan'];
+        return back()->with($notif,$pesan);
+    }
+
     public function terima(Request $request)
     {
         $cek = Invoice::where('id_kontrabon',$request->id)->where('divisi_to',Auth::User()->id_divisi)->where('status_invoice',1);

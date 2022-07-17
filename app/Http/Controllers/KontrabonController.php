@@ -37,8 +37,38 @@ class KontrabonController extends Controller
             ->distinct()->get();
         }
         $divisi = Divisi::all()->except(Auth::User()->divisi->id);
+        $divisiany = $divisi;
         $cekdivisi = Divisi::where('id', Auth::User()->divisi->id)->first();
-        return view('kontrabon.index',compact('jenis','data','jenisupdate','divisi','cekdivisi'));
+        return view('kontrabon.index',compact('jenis','data','jenisupdate','divisi','cekdivisi','divisiany'));
+    }
+
+    public function status($status)
+    {
+        abort_if(Gate::denies('menu_kontrabon'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+
+        $jenis = collect(['RM' => 'Ekpedisi','supplier' => 'Supplier', 'po' => 'Po Manual'])->prepend('Pilih Jenis');
+        $jenisupdate = $jenis;
+
+        \DB::EnableQuerylog();
+        if (Auth::User()->isadmin == 1) {
+            if ($status == 'proses') {
+                $data = Kontrabon::where('status',"<",6)->get();
+            }else{
+                $data = Kontrabon::where('status',6)->get();
+            }
+        }else{
+            $data = Kontrabon::select('kontrabon.*')->leftjoin("trace_kontrabon","trace_kontrabon.id_kontrabon","=","kontrabon.id")->where('trace_kontrabon.id_divisi',Auth::User()->id_divisi);
+            if ($status == 'proses') {
+                $data->where('kontrabon.status',"<",6);
+            }else{
+                $data->where('kontrabon.status',6);
+            }
+            $data = $data->distinct()->get();
+        }
+        $divisi = Divisi::all()->except(Auth::User()->divisi->id);
+        $divisiany = $divisi;
+        $cekdivisi = Divisi::where('id', Auth::User()->divisi->id)->first();
+        return view('kontrabon.index',compact('jenis','data','jenisupdate','divisi','cekdivisi','divisiany'));
     }
 
     public function complete()
@@ -364,5 +394,21 @@ class KontrabonController extends Controller
         $notif = $message['notif'];
         $pesan = $message['pesan'];
         return back()->with($notif,$pesan);
+    }
+
+    public function supliername(Request $request)
+    {
+        $name = $request->supplier;
+        $data = Kontrabon::select('supplier')->where('supplier',"like", $name.'%')->get();
+        $html = '';
+        if (count($data) > 0) {
+            $html .= '<ul class="list-group" id="list-suplier">';
+            foreach ($data as $key => $value) {
+                $html .= '<li class="pilihsuplier list-group-item" data-value = "'.$value->supplier.'">'.$value->supplier.'</li>';
+            }
+            $html .= '</ul>';
+        }
+
+        return response()->json(['html' => $html]);
     }
 }

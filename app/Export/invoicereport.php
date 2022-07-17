@@ -27,7 +27,9 @@ $spreadsheet->setActiveSheetIndex(0)
     ->setCellValue('A4','Tel (021) 6680103 (Hunting) Fax (021) 6680104')
     ->setCellValue('F2','No CB')
     ->setCellValue('F3','Tanggal')
-    ->setCellValue('D6','CONTRABON');
+    ->setCellValue('D6','CONTRABON')
+    ->setCellValue('A7','Supplier')
+    ->setCellValue('A8','Tanggal Bayar');
 
 #set width colum
 $worksheet->getColumnDimension('C')->setWidth(18);
@@ -37,12 +39,14 @@ $worksheet->getStyle("A2")->getFont()->setBold(true);
 $worksheet->getStyle("F2")->getFont()->setBold(true);
 $worksheet->getStyle("F3")->getFont()->setBold(true);
 $worksheet->getStyle("D6")->getFont()->setBold(true);
+$worksheet->getStyle("A7:C10")->getFont()->setBold(true);
+// $worksheet->getStyle("A8")->getFont()->setBold(true);
 
 #setunderline
 $worksheet->getStyle("D6")->getFont()->setunderline(true)->setsize(12);
 
 #header faktur
-$no_colom = 8;
+$no_colom = 12;
 // $child_no_colom = 4;
 $spreadsheet->setActiveSheetIndex(0)
     ->setCellValue('A'.$no_colom, 'No')
@@ -60,11 +64,26 @@ $worksheet->getRowDimension($no_colom)->setRowHeight(30);
 #align top
 $worksheet->getStyle("A".$no_colom.":G".$no_colom)->getAlignment()->setVertical('top');
 if (count($data) > 0) {
-$worksheet->setCellValue('G2', $data[0]->kontrabon->no_kontrabon);
-$worksheet->setCellValue('G3', date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($data[0]->kontrabon->created_at)))->getStyle('G3')->getNumberFormat()->setFormatCode("dd/mm/YYYY");
+    $worksheet->setCellValue('G2', $data[0]->kontrabon->no_kontrabon);
+    $worksheet->setCellValue('G3', date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($data[0]->kontrabon->created_at)))->getStyle('G3')->getNumberFormat()->setFormatCode("dd/mm/YYYY");
+    #supplier
+    $worksheet->setCellValue('B7', $data[0]->kontrabon->supplier);
+    #Tanggal Bayar
+    $worksheet->setCellValue('B8', '1.');
+    $worksheet->setCellValue('B9', '2.');
+    $worksheet->setCellValue('B10', '3.');
+    if ($data[0]->kontrabon->tanggal_bayar != null) {
+        $worksheet->setCellValue('C8', date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($data[0]->kontrabon->tanggal_bayar)))->getStyle('C8')->getNumberFormat()->setFormatCode("dd/mm/YYYY");
+    }
+    if ($data[0]->kontrabon->tanggal_bayar2 != null) {
+        $worksheet->setCellValue('C9', date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($data[0]->kontrabon->tanggal_bayar2)))->getStyle('C9')->getNumberFormat()->setFormatCode("dd/mm/YYYY");
+    }
+    if ($data[0]->kontrabon->tanggal_bayar3 != null) {
+        $worksheet->setCellValue('C10', date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($data[0]->kontrabon->tanggal_bayar3)))->getStyle('C10')->getNumberFormat()->setFormatCode("dd/mm/YYYY");
+    }
 }
 
-$no_isicolom = 9;
+$no_isicolom = 13;
 $no = 1;
 if (count($data) > 0) {
 foreach ($data as $key => $value) {

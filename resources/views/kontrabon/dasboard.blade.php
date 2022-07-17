@@ -64,7 +64,7 @@
           <div class="col-sm-3 col-6">
             <div class="description-block border-right">
               <h5 class="description-header">{{count($cbbelumacc)}}</h5>
-              <span class="description-text">TOTAL CB BELUM ACC</span>
+              <span class="description-text">TOTAL CB PROSES</span>
             </div>
             <!-- /.description-block -->
           </div>
@@ -177,15 +177,17 @@
 
   <div class="col-md-4">
     <!-- Info Boxes Style 2 -->
-    <div class="info-box mb-3 bg-danger">
-      <span class="info-box-icon"><i class="fas fa-cloud-download-alt"></i></span>
+    <a href="{{route('index.kontrabon.status','proses')}}">
+      <div class="info-box mb-3 bg-danger">
+        <span class="info-box-icon"><i class="fas fa-cloud-download-alt"></i></span>
 
-      <div class="info-box-content">
-        <span class="info-box-text">CB Menunggu ACC</span>
-        <span class="info-box-number">{{count($datakontrabon->whereIn('status',['2','4'])->get())}}</span>
+        <div class="info-box-content">
+          <span class="info-box-text">CB PROSES</span>
+          <span class="info-box-number">{{count($datakontrabon->whereIn('status',['2','4'])->get())}}</span>
+        </div>
+        <!-- /.info-box-content -->
       </div>
-      <!-- /.info-box-content -->
-    </div>
+    </a>
     <!-- /.info-box -->
     <div class="info-box mb-3 bg-warning">
       <span class="info-box-icon"><i class="fas fa-tag"></i></span>
@@ -207,15 +209,17 @@
       <!-- /.info-box-content -->
     </div>
     <!-- /.info-box -->
-    <div class="info-box mb-3 bg-success">
-      <span class="info-box-icon"><i class="far fa-heart"></i></span>
+    <a href="{{route('index.kontrabon.status','complete')}}">
+      <div class="info-box mb-3 bg-success">
+        <span class="info-box-icon"><i class="far fa-heart"></i></span>
 
-      <div class="info-box-content">
-        <span class="info-box-text">CB Komplit</span>
-        <span class="info-box-number">{{count($cbkomplit)}}</span>
+        <div class="info-box-content">
+          <span class="info-box-text">CB Komplit</span>
+          <span class="info-box-number">{{count($cbkomplit)}}</span>
+        </div>
+        <!-- /.info-box-content -->
       </div>
-      <!-- /.info-box-content -->
-    </div>
+    </a>
     <!-- /.info-box -->
   </div>
   <!-- /.col -->
