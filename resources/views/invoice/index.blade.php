@@ -19,12 +19,14 @@
                     <div class="col-sm-4">
                         <a href="{{route('kontrabon.index')}}" class="btn btn-block bg-gradient-secondary btn-sm"><span class="fa fa-home"></span> Kembali</a>
                     </div>
+                    @can('tambah_contrabon')
                     @if($kontrabon->status < 2)
                     <div class="col-sm-4">
                         <a href="{{route('invoice.create',$kontrabon->id)}}" class="btn btn-block bg-gradient-secondary btn-sm"><span class="fa fa-plus"></span> Tambah</a>
                         {{-- <button type="button" class="btn btn-block bg-gradient-secondary btn-sm"  data-toggle="modal" data-target="#modal-default"><span class="fa fa-plus"></span> Tambah</button> --}}
                     </div>
                     @endif
+                    @endcan
                 </div>
             </div>
             <!-- /.card-header -->
