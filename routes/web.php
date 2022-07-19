@@ -52,7 +52,6 @@ Route::post('user/update', 'UserController@update')->name('user.update');
 Route::get('user/delete/{id}', 'UserController@destroy')->name('user.delete');
 
 Route::get('kontrabon','KontrabonController@index')->name('kontrabon.index');
-Route::get('kontrabon/{status}','KontrabonController@status')->name('index.kontrabon.status');
 Route::post('kontrabon/name/suplier','KontrabonController@supliername')->name('kontrabon.suplier.name');
 Route::post('kontrabon/store','KontrabonController@store')->name('kontrabon.store');
 Route::get('kontrabon/edit/{id}', 'KontrabonController@edit')->name('kontrabon.edit');
@@ -66,7 +65,7 @@ Route::get('kontrabon/acc','AcckontrabonController@index')->name('kontrabon.acc'
 Route::post('kontrabon/acc/store','AcckontrabonController@store')->name('Acckontrabon.store');
 Route::post('kontrabon/acc/direktur','AcckontrabonController@accdirektur')->name('Acckontrabon.acc.direktur');
 Route::post('kontrabon/acc/terima/direktur','AcckontrabonController@terimadirektur')->name('Acckontrabon.terima.direktur');
-
+Route::get('kontrabon/{status}','KontrabonController@status')->name('index.kontrabon.status');
 
 Route::get('invoice/{id}','InvoiceController@index')->name('invoice');
 Route::get('invoice/create/{id}','InvoiceController@create')->name('invoice.create');
