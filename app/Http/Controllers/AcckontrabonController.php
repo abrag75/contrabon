@@ -2,16 +2,19 @@
 
 namespace App\Http\Controllers;
 
-use App\Email;
-use App\Http\Global_function;
-use App\Invoice;
-use App\Kontrabon;
-use App\Logskontrabon;
-use App\Trackingkontrabon;
 use Auth;
 use Gate;
-use Symfony\Component\HttpFoundation\Response;
+use App\Email;
+use App\Invoice;
+use App\cektahun;
+use App\Kontrabon;
+use App\Logskontrabon;
+use App\TraceKontrabon;
+use App\Trackingkontrabon;
 use Illuminate\Http\Request;
+use App\Http\Global_function;
+use App\loginvoice;
+use Symfony\Component\HttpFoundation\Response;
 
 class AcckontrabonController extends Controller
 {
@@ -48,9 +51,9 @@ class AcckontrabonController extends Controller
         abort_if(Gate::denies('menu_acc_CB'), Response::HTTP_FORBIDDEN, '403 Forbidden');
         
         #$tanggal_bayar = date('Y-m-d', strtotime($request->tanggal_bayar));
+        $cek = Kontrabon::find($request->id);
         $status = '3';
         $request->request->add(['status' => $status]);
-        $cek = Kontrabon::find($request->id);
         $logskontrabon = array(
             'no_kontrabon' => $cek->no_kontrabon,
             'deskripsi' => 'Di acc oleh Manager',

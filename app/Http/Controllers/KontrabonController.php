@@ -2,17 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use Auth;
+use Gate;
 use App\Divisi;
-use App\Http\Global_function;
+use App\Invoice;
+use App\cektahun;
 use App\Kontrabon;
+use App\loginvoice;
 use App\Logskontrabon;
 use App\TraceKontrabon;
 use App\Trackingkontrabon;
-use App\cektahun;
-use Auth;
-use Gate;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use App\Http\Global_function;
+use Illuminate\Database\Eloquent\Builder;
 use Symfony\Component\HttpFoundation\Response;
 
 class KontrabonController extends Controller
@@ -410,5 +412,224 @@ class KontrabonController extends Controller
         }
 
         return response()->json(['html' => $html]);
+    }
+
+    public function split(Request $request)
+    {
+        abort_if(Gate::denies('split'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+
+        $cek = Kontrabon::find($request->id);
+        $cektahun = cektahun::where('tahun',date('Y'))->count();
+        if ($cektahun < 1) {
+            $newyear = 0;
+            $row = 1;
+        }else{
+            $newyear = 1;
+            $lastnumber = Kontrabon::whereRaw("date_format(created_at, '%Y%') = ".date('Y')."")->max('runningid');
+            $row = $lastnumber+1;
+        }
+        $duplicateinvoice = array();
+        #cek invoice yang di pisah
+        if ($request->has('no_invoice')) {
+            $createcb = 1;
+            $jml_invoice = array();
+            $remarks = 'Split dari no. kontrabon '.$cek->no_kontrabon;
+            $item = Invoice::where('id_kontrabon',$request->id);
+            $iteminvoice = $item->get();
+            #cek invoice di dalam kontrabon yang ada di luar divisi
+            // Invoice::where('id_kontrabon',$request->id)
+            $cekinvoice = $item->where('divisi_from',"!=",Auth::User()->id_divisi)
+            ->get();
+
+            if (count($cekinvoice) > 0) {
+                $itemsinvoice = [];
+                foreach ($cekinvoice as $key => $value) {
+                    $itemsinvoice[] .= $value->id;
+                }
+                $arrayno_invoice = array_merge($request->no_invoice, $itemsinvoice);
+            }else{
+                $arrayno_invoice = $request->no_invoice; 
+            }
+
+            foreach ($request->no_invoice as $key => $value) {
+                $jml_invoice[] .= $value;
+            }
+            if(count($iteminvoice) == count($jml_invoice))
+            {
+                return back()->with('failed','semua invoices tidak boleh di split, harap pilih beberapa jangan semua');
+            }
+
+            #buat no kontrabon
+            $invoiceselected = $request->no_invoice;
+            $no_kontrabon = 'CB'.date('Y').'-'.sprintf("%04s", $row);
+        }else{
+            $createcb = 1;
+            $remarks = 'Split dari no. kontrabon '.$cek->no_kontrabon;
+            #cek invoice di dalam kontrabon yang ada di luar divisi
+            $cekinvoice = Invoice::where('id_kontrabon',$request->id)
+            ->where('divisi_from',"!=",Auth::User()->id_divisi)
+            ->get();
+            if (count($cekinvoice) > 0) {
+                $invoiceselected = $cekinvoice;
+                $no_kontrabon = 'CB'.date('Y').'-'.sprintf("%04s", $row);
+            }
+        }
+        $remarkscb = 'Split ke no. kontrabon '.$no_kontrabon;
+
+        \DB::beginTransaction();
+        try {
+                $data = $cek->update(['remarks' => $remarkscb]);
+                $duplicatekontrabon = [
+                    'no_kontrabon' => $no_kontrabon,
+                    'tanggal' => $cek->tanggal,
+                    'jenis' => $cek->jenis,
+                    'supplier' => $cek->supplier,
+                    'jumlah_tagihan' => $cek->jumlah_tagihan,
+                    'tanggal_bayar' => $cek->tanggal_bayar,
+                    'created_at' => date('Y-m-d H:i:s'),
+                    'updated_at' => date('Y-m-d H:i:s'),
+                    'status' => 1,
+                    'id_divisi' => $cek->id_divisi,
+                    'totaldocument' => $cek->totaldocument,
+                    'runningid' => $row,
+                    'tanggal_bayar2' => $cek->tanggal_bayar2,
+                    'ket_tanggal_bayar' => $cek->ket_tanggal_bayar,
+                    'nominal' => $cek->nominal,
+                    'nominal2' => $cek->nominal2,
+                    'nominal3' => $cek->nominal3,
+                    'note' => $cek->note,
+                    'remarks' => $remarks
+                ];
+                $newcontrabon = Kontrabon::create($duplicatekontrabon);
+                if ($newyear < 1) {
+                    cektahun::create(['tahun' => date('Y')]);
+                }
+                foreach ($invoiceselected as $key => $value) {
+                    $cekinvoicesduplicate = Invoice::findorfail($value);
+                    $duplicateinvoice[] = [
+                        'id_kontrabon' => $newcontrabon->id,
+                        'no_invoice' => $cekinvoicesduplicate->no_invoice,
+                        'divisi_from' => $cekinvoicesduplicate->divisi_from,
+                        'tgl_from' => $cekinvoicesduplicate->tgl_from,
+                        'divisi_to' => $cekinvoicesduplicate->divisi_to,
+                        'tgl_to' => $cekinvoicesduplicate->tgl_to,
+                        'invoice_upload' => $cekinvoicesduplicate->invoice_upload,
+                        'pajak_upload' => $cekinvoicesduplicate->pajak_upload,
+                        'surat_jalan_merah_upload' => $cekinvoicesduplicate->surat_jalan_merah_upload,
+                        'surat_jalan_hijau_upload' => $cekinvoicesduplicate->surat_jalan_hijau_upload,
+                        'copy_po_upload' => $cekinvoicesduplicate->copy_po_upload,
+                        'surat_jalan_asli_upload' => $cekinvoicesduplicate->surat_jalan_asli_upload,
+                        'btb_upload' => $cekinvoicesduplicate->btb_upload,
+                        'copy_po_manual_upload' => $cekinvoicesduplicate->copy_po_manual_upload,
+                        'tanda_terima_upload' => $cekinvoicesduplicate->tanda_terima_upload,
+                        'created_at' => $cekinvoicesduplicate->created_at,
+                        'updated_at' => $cekinvoicesduplicate->updated_at,
+                        'status_invoice' => $cekinvoicesduplicate->status_invoice,
+                        'status_bayar' => $cekinvoicesduplicate->status_bayar,
+                        'tgl_faktur' => $cekinvoicesduplicate->tgl_faktur,
+                        'nominal_invoice' => $cekinvoicesduplicate->nominal_invoice,
+                        'waktu_pembayaran' => $cekinvoicesduplicate->waktu_pembayaran,
+                        'flag_acc' => $cekinvoicesduplicate->flag_acc,
+                        'flag_split' => $cekinvoicesduplicate->flag_splite
+                    ];
+                }
+
+                $trackingkontrabon = array(
+                    'id_kontrabon' => $newcontrabon->id,
+                    'deskripsi' => 'Split dari nomor kontrabon '.$cek->no_kontrabon.' dengan no invoice '.implode(",",$invoiceselected),
+                    'divisi' => Auth::User()->id_divisi,
+                    'status' => 9);
+                
+                $logskontrabon = array(
+                    'no_kontrabon' => $no_kontrabon,
+                    'deskripsi' => 'Split Kontrabon',
+                    'id_divisi' => Auth::User()->id_divisi
+                );
+
+                $tracekontrabon = array(
+                    'id_kontrabon' => $newcontrabon->id,
+                    'id_divisi' => Auth::User()->id_divisi
+                );
+                Invoice::insert($duplicateinvoice);
+                $logsinvoice = array();
+                $idsinvoice = Invoice::where('id_kontrabon',$newcontrabon->id)->get();
+                foreach ($idsinvoice as $key => $value) {
+                    $logsinvoice[] = [
+                        'id_invoice' => $value->id, 
+                        'id_divisi' => Auth::User()->id_divisi];
+                };
+                loginvoice::insert($logsinvoice);
+                Trackingkontrabon::create($trackingkontrabon);
+                Logskontrabon::create($logskontrabon);
+                TraceKontrabon::create($tracekontrabon);
+
+                $notif = 'success';
+                $isi = 'Invoice berhasil di split dan di buat ke dalam kontrabon baru, no kontrabon '.$no_kontrabon;
+            \DB::commit();
+        } catch (\Throwable $th) {
+            \DB::rollback();
+            $notif = 'failed';
+            $isi = "Invoice gagal di split ke dalam kontrabon baru";
+        }
+
+        return back()->with($notif, $isi);
+    }
+
+    public function addtanggallunas(Request $request)
+    {
+        abort_if(Gate::denies('tambah_contrabon'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+        $converttgl = date('Y-m-d', strtotime($request->tanggal_lunas));
+        $cek = Kontrabon::findorfail($request->id_kontrabon);
+        $logskontrabon = array(
+            'no_kontrabon' => $cek->no_kontrabon,
+            'deskripsi' => 'Tanggal Lunas di ubah',
+            'id_divisi' => Auth::User()->id_divisi
+        );
+
+        \DB::beginTransaction();
+        try {
+            $data = $cek->update(['tanggal_lunas' => $converttgl]);
+            Logskontrabon::create($logskontrabon);
+            \DB::commit();
+        } catch (\Throwable $th) {
+            \DB::rollback();
+            $data = false;
+        }
+
+        $status = 'ubah';
+        $msg = 'Tanggal lunas';
+        $message = Global_function::notifikasi($data, $status, $msg);
+        $notif = $message['notif'];
+        $pesan = $message['pesan'];
+        return back()->with($notif,$pesan);
+
+    }
+
+    public function addsmis(Request $request)
+    {
+        abort_if(Gate::denies('tambah_contrabon'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+        $cek = Kontrabon::findorfail($request->id_kontrabon);
+        $logskontrabon = array(
+            'no_kontrabon' => $cek->no_kontrabon,
+            'deskripsi' => 'ID Smis di tambahkan',
+            'id_divisi' => Auth::User()->id_divisi
+        );
+
+        \DB::beginTransaction();
+        try {
+            $data = $cek->update(['idsmis' => $request->idsmis]);
+            Logskontrabon::create($logskontrabon);
+            \DB::commit();
+        } catch (\Throwable $th) {
+            \DB::rollback();
+            $data = false;
+        }
+
+        $status = 'Input';
+        $msg = 'Id Smis';
+        $message = Global_function::notifikasi($data, $status, $msg);
+        $notif = $message['notif'];
+        $pesan = $message['pesan'];
+        return back()->with($notif,$pesan);
     }
 }

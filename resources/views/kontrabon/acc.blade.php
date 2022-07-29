@@ -117,8 +117,8 @@
 </div>
 <!-- end modal -->
 
-<div id="url" style="display:none;">{{url('kontrabon/acc/')}}</div>
 <div id="urldelete" style="display:none;">{{url('kontrabon/delete/')}}</div>
+<div id="urlinvoice">{{url('kontrabon/data/invoice')}}</div>
 @endsection
 @section('js')
 <script type="text/javascript" src="{{asset('plugins/autonumeric/autoNumeric.js')}}"></script>
@@ -229,6 +229,7 @@
               }
             });
         });
+
         $("#jenis").change(function(){
             var jenis = $("#jenis option:selected").val();
             if (jenis === 'RM') {

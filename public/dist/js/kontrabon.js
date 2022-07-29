@@ -1,6 +1,11 @@
 $(document).ready(function(){
   var oTable = $('#example1').dataTable({
-    stateSave: true
+    stateSave: true,
+    columnDefs: [{
+      orderable: false,
+      targets: 0
+    }],
+    order: [[1, 'asc']]
   });
   var allPages = oTable.fnGetNodes();
   $('#checkAll').click( function () {
@@ -27,6 +32,7 @@ $(document).ready(function(){
     changeMonth: true,
     // maxDate:0,
     dateFormat : 'dd/mm/yy'});
+  $("#tanggal_lunas").datepicker({dateFormat: 'dd-mm-yy'});
   $('#form-add').validate({
     rules: {
       jenis: {
@@ -156,6 +162,52 @@ $(document).ready(function(){
     messages: {
       note: {
         required: 'Note harus diisi tidak boleh kosong',
+      },
+    },
+    errorElement: 'span',
+    errorPlacement: function (error, element) {
+      error.addClass('invalid-feedback');
+      element.closest('.form-group').append(error);
+    },
+    highlight: function (element, errorClass, validClass) {
+      $(element).addClass('is-invalid');
+    },
+    unhighlight: function (element, errorClass, validClass) {
+      $(element).removeClass('is-invalid');
+    }
+  })
+  $('#form-tanggal_lunas').validate({
+    rules:{
+      tanggal_lunas: {
+        required: true,
+      },
+    },
+    messages: {
+      tanggal_lunas: {
+        required: 'Tanggal harus diisi tidak boleh kosong',
+      },
+    },
+    errorElement: 'span',
+    errorPlacement: function (error, element) {
+      error.addClass('invalid-feedback');
+      element.closest('.form-group').append(error);
+    },
+    highlight: function (element, errorClass, validClass) {
+      $(element).addClass('is-invalid');
+    },
+    unhighlight: function (element, errorClass, validClass) {
+      $(element).removeClass('is-invalid');
+    }
+  })
+  $('#form-smis').validate({
+    rules:{
+      idsmis: {
+        required: true,
+      },
+    },
+    messages: {
+      idsmis: {
+        required: 'ID harus diisi tidak boleh kosong',
       },
     },
     errorElement: 'span',
@@ -517,7 +569,6 @@ $(document).ready(function(){
   });
 
   $("#list-suplier").on("click", ".pilihsuplier", function (){
-    console.log("haiiiii");
     var val = $(this).data('value');
     $("#name_suplier").val(val);
     $("#suggesstion-box").hide();
@@ -832,5 +883,78 @@ $(document).ready(function(){
     }else{
       $("#form-download").submit();
     }
+  });
+
+  $("#example1 tbody").on('click', ".split", function(){
+    var id = $(this).data('id');
+    var url = $("#urlinvoicedownload").html();
+    $.ajax({
+        url :url,
+        type :"post",
+        headers: {
+          'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        data:{id:id},
+        dataType : 'json',
+        beforeSend:function(){
+          $('#form-split')[0].reset();
+        },
+        success:function(data){
+            var html = '';
+            $.each(data, function(index, value){
+                html += '<div class="form-group row">'
+                html += '<div class="col-6">'
+                html += '<div class="form-check">'
+                html += '<input type="checkbox" name="no_invoice[]" class="form-check-input" value="'+value.id+'">'
+                html +='<label class="form-check-label">'+value.no_invoice+'</label>&nbsp;'
+                html +='<span class="fa fa-times" style="color:red"></span>'
+                html +='</div>'
+                html +='</div>'
+                html +='</div>'
+            });
+            $("#id_kontrabon_split").val(data[0].id_kontrabon);
+            $("#invoiceperkontrabonsplit").html(html);
+            $("#modal-split").modal('show');
+        }
+    });
+  });
+
+  $(".split_invoice").click(function () {
+      Swal.fire({
+        title: 'Peringatan',
+        text: "Yakin akan melakukan split untuk Kontrabon ini",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'OK'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          // var id = $(this).data('id');
+          // $("#id").val(id);
+          $("#form-split").submit();
+          // $("#modal-default").modal('show');
+        }
+      });
+  });
+
+  $("#example1 tbody").on('click', ".inputsmis", function(){
+    $("#id_kontrabonsmis").val("");
+    $("#idsmis").val("");
+    var id = $(this).data('id');
+    var smis = $(this).data('smis');
+    $("#id_kontrabonsmis").val(id);
+    $("#idsmis").val(smis);
+    $("#modal-idsmis").modal('show');
+  });
+
+  $("#example1 tbody").on('click', ".set_tanggal_lunas", function(){
+    $("#id_kontrabonlunas").val("");
+    $("#tanggal_lunas").val("");
+    var id = $(this).data('id');
+    var tanggal_lunas = $(this).data('tanggal_lunas');
+    $("#id_kontrabonlunas").val(id);
+    $("#tanggal_lunas").val(tanggal_lunas);
+    $("#modal-tanggal_lunas").modal('show');
   });
 });

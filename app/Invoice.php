@@ -26,7 +26,9 @@ class Invoice extends Model
         'status_bayar',
         'tgl_faktur',
         'nominal_invoice',
-        'waktu_pembayaran'];
+        'waktu_pembayaran',
+        'flag_acc',
+        'flag_split'];
 
     protected $date = [
         'tgl_from',

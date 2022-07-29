@@ -643,7 +643,7 @@ class InvoiceController extends Controller
             $arraykontrabon[] .= $value->no_invoice;
         }
 
-        $desctracking = count($arraykontrabon).' Invoice telah di tolak oleh divisi '.$namedivisi_to->divisi.' dengan rincian no invoice '.implode(',', $arraykontrabon).'dengan alasan '.$request->alasan;
+        $desctracking = count($arraykontrabon).' Invoice telah di tolak oleh divisi '.$namedivisi_to->divisi.' dengan rincian no invoice '.implode(',', $arraykontrabon).'dengan alasan '.$request->tolak;
 
         $logskontrabon = array(
             'no_kontrabon' => $result[0]->kontrabon->no_kontrabon,

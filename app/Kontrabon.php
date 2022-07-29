@@ -27,6 +27,9 @@ class Kontrabon extends Model
         'id_divisi',
         'totaldocument',
         'note',
+        'remarks',
+        'idsmis',
+        'tanggal_lunas',
         'created_at'];
 
     #relasi ke divisi

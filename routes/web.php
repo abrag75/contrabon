@@ -60,6 +60,9 @@ Route::post('kontrabon/tanggal/bayar', 'KontrabonController@addtanggalbayar')->n
 Route::post('kontrabon/update','KontrabonController@update')->name('kontrabon.update');
 Route::get('kontrabon/delete/{id}', 'KontrabonController@destroy')->name('kontrabon.delete');
 Route::get('kontrabon/request/acc/{id}', 'KontrabonController@requestacc');
+Route::post('kontrabon/split','KontrabonController@split')->name('kontrabon.split');
+Route::post('kontrabon/tanggal/lunas', 'KontrabonController@addtanggallunas')->name('kontrabon.add.tanggal_lunas');
+Route::post('kontrabon/smis/id', 'KontrabonController@addsmis')->name('kontrabon.add.smis');
 
 Route::get('kontrabon/acc','AcckontrabonController@index')->name('kontrabon.acc');
 Route::post('kontrabon/acc/store','AcckontrabonController@store')->name('Acckontrabon.store');

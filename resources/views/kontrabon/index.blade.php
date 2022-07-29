@@ -65,6 +65,9 @@
                               <th>Jumlah Tagihan</th>
                               <th>Note</th>
                               <th>Tanggal Bayar</th>
+                              <th>Tanggal Lunas</th>
+                              <th>ID smis</th>
+                              <th>Reff</th>
                               <th></th>
                             </tr>
                         </thead>
@@ -124,6 +127,14 @@
                                     @endif
                                 </td>
                                 <td>
+                                    {{($row->tanggal_lunas != null) ? date('d/m/Y', strtotime($row->tanggal_lunas)) : ''}}
+                                </td>
+                                <td>
+                                    {{$row->idsmis}}
+                                </td>
+                                <td>{{$row->remarks}}</td>
+                                <td>
+                                    <div class="form-group">
                                     <div class="btn-group ">
                                         <a href="{{route('invoice', $row->id)}}" class="btn btn-sm btn-info"><span>Invoice</span></a>
 
@@ -173,6 +184,8 @@
                                             @if($statusbayar > 0)
                                                 @can('tambah_contrabon')
                                                     @if($row->status == 5)
+                                                        <button type="button" class="btn btn-sm btn-success inputsmis " data-smis="{{$row->idsmis}}" data-id="{{$row->id}}">Smis</button>
+                                                        <button type="button" class="btn btn-sm btn-warning set_tanggal_lunas" data-tanggal_lunas="{{($row->tanggal_lunas != null ) ? date('d-m-y', strtotime($row->tanggal_lunas)) : ''}}" data-id="{{$row->id}}">Lunas</button>
                                                         <button type="button" class="btn btn-sm btn-danger selesai selesai{{$row->id}}" data-id="{{$row->id}}">Selesai</button>
                                                     @endif
                                                 @endcan
@@ -235,6 +248,18 @@
                                             @endcan
                                         @endif
                                     </div>
+                                    </div>
+                                    &nbsp;
+                                    @if ($row->status < 2)
+                                        @if(count($cekallinvoice) > 1)
+                                        <div class="form-group">
+                                            <div class="btn-group">
+                                                <button type="button" class="btn btn-sm bg-gradient-teal split" data-id="{{$row->id}}">Split</button>
+                                            </div>
+                                        </div>
+                                        @endif
+                                        
+                                    @endif
                                 </td>
                             </tr>
                             @endforeach
@@ -507,31 +532,31 @@
                             <div class="form-group row">
                                 <label for="tanggal1" class="col-2 col-form-label" style="font-size:13px">Tanggal 1</label>
                                 <div class="col-4">
-                                    <input type="text" name="tanggal_bayar" class="form-control" id="tanggal1">
+                                    <input type="text" name="tanggal_bayar" class="form-control" id="tanggal1" autocomplete="off">
                                 </div>
                                 <label for="tanggal1" class="col-2 col-form-label" style="font-size:13px">Nominal 1</label>
                                 <div class="col-4">
-                                    <input type="text" name="nominal" class="form-control" id="nominal">
+                                    <input type="text" name="nominal" class="form-control" id="nominal" autocomplete="off">
                                 </div>
                             </div>
                             <div class="form-group row">
                                 <label for="tanggal1" class="col-2 col-form-label" style="font-size:13px">Tanggal 2</label>
                                 <div class="col-4">
-                                    <input type="text" name="tanggal_bayar2" class="form-control" id="tanggal2">
+                                    <input type="text" name="tanggal_bayar2" class="form-control" id="tanggal2" autocomplete="off">
                                 </div>
                                 <label for="tanggal1" class="col-2 col-form-label" style="font-size:13px">Nominal 2</label>
                                 <div class="col-4">
-                                    <input type="text" name="nominal2" class="form-control" id="nominal2">
+                                    <input type="text" name="nominal2" class="form-control" id="nominal2" autocomplete="off">
                                 </div>
                             </div>
                             <div class="form-group row">
                                 <label for="tanggal1" class="col-2 col-form-label" style="font-size:13px">Tanggal 3</label>
                                 <div class="col-4">
-                                    <input type="text" name="tanggal_bayar3" class="form-control" id="tanggal3">
+                                    <input type="text" name="tanggal_bayar3" class="form-control" id="tanggal3" autocomplete="off">
                                 </div>
                                 <label for="tanggal1" class="col-2 col-form-label" style="font-size:13px">Nominal 3</label>
                                 <div class="col-4">
-                                    <input type="text" name="nominal3" class="form-control" id="nominal3">
+                                    <input type="text" name="nominal3" class="form-control" id="nominal3" autocomplete="off">
                                 </div>
                             </div>        
                         </div>
@@ -703,6 +728,129 @@
                 <div class="modal-footer justify-content-between">
                     <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
                 </div>
+        </div>
+        <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+</div>
+<!-- end modal -->
+
+<!-- Modal Split -->
+<div class="modal fade" id="modal-split" style="display: none;" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Pilih Invoice</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <!-- form start -->
+            <form class="form-horizontal" id="form-split" method="POST" action="{{route('kontrabon.split')}}">
+                @csrf
+                <div class="modal-body">
+                    <div class="card card-info">
+                        <div class="card-header">
+                            {{-- <h3 class="card-title">Download</h3> --}}
+                            <small style="text-align: justify">
+                                silahkan cek jika nomor. invoice akan di split menjadi nomor kontrabon yang berbeda.
+                            </small>
+                        </div>
+                        <!-- /.card-header -->
+                        <div class="card-body">
+                            <input type="hidden" name="id" id="id_kontrabon_split">
+                            <div id="invoiceperkontrabonsplit"></div>        
+                        </div>
+                        <!-- /.card-body -->
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-between">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-info split_invoice">Split</button>
+                </div>
+            </form>
+        </div>
+        <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+</div>
+<!-- end modal -->
+
+<!-- Modal Set Tanggal Lunas-->
+<div class="modal fade" id="modal-tanggal_lunas" style="display: none;" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Tanggal Lunas</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <!-- form start -->
+            <form class="form-horizontal" id="form-tanggal_lunas" method="POST" action="{{route('kontrabon.add.tanggal_lunas')}}">
+                @csrf
+                <div class="modal-body">
+                    <div class="card card-info">
+                        <div class="card-header">
+                            <h3 class="card-title">Set Tanggal Lunas</h3>
+                        </div>
+                        <!-- /.card-header -->
+                        <div class="card-body">
+                            <input type="hidden" name="id_kontrabon" id="id_kontrabonlunas">
+                            <div class="form-group row">
+                                <label for="tanggal_lunas" class="col-form-label">Tanggal</label>
+                                <input type="text" name="tanggal_lunas" class="form-control" id="tanggal_lunas" autocomplete="off">
+                            </div>      
+                        </div>
+                        <!-- /.card-body -->
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-between">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-info tanggal_lunas_simpan">Simpan</button>
+                </div>
+            </form>
+        </div>
+        <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+</div>
+<!-- end modal -->
+
+<!-- Modal Set ID SMIS -->
+<div class="modal fade" id="modal-idsmis" style="display: none;" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">ID SMIS</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <!-- form start -->
+            <form class="form-horizontal" id="form-smis" method="POST" action="{{route('kontrabon.add.smis')}}">
+                @csrf
+                <div class="modal-body">
+                    <div class="card card-info">
+                        <div class="card-header">
+                            <h3 class="card-title">Set ID SMIS</h3>
+                        </div>
+                        <!-- /.card-header -->
+                        <div class="card-body">
+                            <input type="hidden" name="id_kontrabon" id="id_kontrabonsmis">
+                            <div class="form-group row">
+                                <label for="idsmis" class="col-form-label">ID SMIS</label>
+                                <input type="text" name="idsmis" class="form-control" id="idsmis" autocomplete="off">
+                            </div>       
+                        </div>
+                        <!-- /.card-body -->
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-between">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-info idsmis_simpan">Simpan</button>
+                </div>
+            </form>
         </div>
         <!-- /.modal-content -->
     </div>

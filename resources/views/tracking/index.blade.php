@@ -38,6 +38,8 @@
                     <i class="fas fa-ban bg-maroon"></i>
                     @elseif($value->status == '8')
                     <i class="fas fa-edit bg-gradient-info"></i>
+                    @elseif($value->status == '9')
+                    <i class="fas fa-copy bg-gradient-gray-dark"></i>
                     @endif
                     @php
                     if ($value->status == '0') {
@@ -56,6 +58,8 @@
                         $status = 'Telah di Tolak dan di kembalikan';
                     }elseif($value->status == '8'){
                         $status = 'Penambahan Note';
+                    }elseif($value->status == '9'){
+                        $status = 'Split Kontrabon';
                     }
                     @endphp
                     <div class="timeline-item">
