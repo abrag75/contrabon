@@ -101,7 +101,12 @@
                                     @endif
                                 </td>
                                 <td>{{$row->supplier}}</td>
-                                <td>{{number_format($row->jumlah_tagihan)}}</td>
+                                <td>
+                                    @php 
+                                        $jmltagihan = App\Invoice::where('id_kontrabon',$row->id)->where('flag_split',0)->sum('nominal_invoice');
+                                    @endphp
+                                    {{number_format($jmltagihan)}}
+                                </td>
                                 @php 
                                 $countinvoice = App\Invoice::where('id_kontrabon',$row->id)->count();
                                 @endphp
@@ -110,9 +115,9 @@
                                         $kata = substr($row->note,0,25) 
                                     @endphp
                                     @if(strlen($row->note) > 25)
-                                        <a href="#" class="detailnote" data-note = "{{$row->note}}">{{ $kata }} .....</a>
+                                        <a href="#" class="detailnote" data-id="{{$row->id}}" data-note = "{{$row->note}}">{{ $kata }} .....</a>
                                     @else
-                                        <a href="#" class="detailnote" data-note ="{{$row->note}}" >{{ $row->note }}</a>
+                                        <a href="#" class="detailnote" data-id="{{$row->id}}" data-note ="{{$row->note}}" >{{ $row->note }}</a>
                                     @endif
                                 </td>
                                 <td>
@@ -328,7 +333,7 @@
                                     <div id="suggesstion-box"></div>
                                 </div>
                             </div>
-                            <div class="form-group row">
+                            <div class="form-group row" style="display: none">
                                 <label for="tagihan" class="col-6 col-form-label">Jumlah Tagihan</label>
                                 <div class="col-6">
                                     <input type="text" name='jumlah_tagihan' class="form-control" placeholder="Input Jumlah tagihan">
@@ -717,10 +722,7 @@
                         </div>
                         <!-- /.card-header -->
                         <div class="card-body">
-                            <div class="form-group row">
-                                <label for="note kontrabon" class="col-form-label">Note</label>
-                                <textarea name="note" id="detail-note" class="form-control" cols="30" rows="10" disabled></textarea>
-                            </div>
+                            <div id="areanoteshow"></div>
                         </div>
                         <!-- /.card-body -->
                     </div>
@@ -870,6 +872,7 @@
     <div id="urlgetcb">{{url('kontrabon/edit/tanggal')}}</div>
     <div id="urlinvoicedownload">{{url('kontrabon/data/invoice')}}</div>
     <div id="urlsuggestion">{{url('kontrabon/name/suplier')}}</div>
+    <div id="urlnote">{{url('kontrabon/note')}}</div>
 </div>
 
 @endsection

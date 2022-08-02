@@ -41,10 +41,10 @@ $(document).ready(function(){
       supplier: {
         required: true,
       },
-      jumlah_tagihan: {
-        required: true,
-        number:true,
-      }
+      // jumlah_tagihan: {
+      //   required: true,
+      //   number:true,
+      // }
     },
     messages: {
       jenis: {
@@ -53,10 +53,10 @@ $(document).ready(function(){
       supplier: {
         required: "Nama supplier tidak boleh kosong",
       },
-      jumlah_tagihan: {
-        required: "Tagihan tidak boleh kosong",
-        number:"tidak boleh mengandung karakter huruf",
-      }
+      // jumlah_tagihan: {
+      //   required: "Tagihan tidak boleh kosong",
+      //   number:"tidak boleh mengandung karakter huruf",
+      // }
     },
     errorElement: 'span',
     errorPlacement: function (error, element) {
@@ -385,10 +385,36 @@ $(document).ready(function(){
   });
 
   $("#example1 tbody").on('click', ".detailnote", function(){
-    $("#detail-note").html(" ");
+    // $("#detail-note").html(" ");
+    var id = $(this).data('id');
+    var url = $("#urlnote").html();
     var note = $(this).data('note');
-    $("#detail-note").html(note);
-    $("#modal-detailnote").modal('show');
+    $.ajax({
+      url: url,
+      type: 'POST',
+      data:{id:id},
+      headers: {'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')},
+      dataType:'json',
+      beforeSend:function(){
+      },
+      success:function(data){
+        var html = '';
+        $.each(data, function (index, value) {
+          html += '<div class="form-group row">';
+          html += '<label for="note kontrabon" class="col-form-label">'+value.divisi+'</label>';
+          html += '<textarea class="form-control" cols="30" rows="5" disabled style="text-align:justify">'+value.deskripsi.replace('Menambahkan Note : ','')+'</textarea>';
+          html += '</div>';
+        });
+        $("#areanoteshow").html(html);
+      },
+      error:function(xhr, status, error){
+        var html = 'error, Mohon reload ulang page anda jika terus berlanjut silahkan login ulang';
+        $("#areanoteshow").html(html);
+      },
+      complete:function(){
+        $("#modal-detailnote").modal('show');
+      }
+    });
   });
   
   $("#pilih_invoice").change(function(){

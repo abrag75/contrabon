@@ -137,12 +137,16 @@
                                     $cekinvoice = App\Kontrabon::find($row->id_kontrabon);
                                     $divisi = App\Divisi::where('id',$row->divisi_to)->first();
                                     @endphp
-                                    @if($cekinvoice->status > 0 and $row->status_bayar == null)
-                                    Invoice telah di berikan ke divisi {{$divisi->divisi ?? ''}}
-                                    @elseif($cekinvoice->status > 0 and $row->status_bayar != null)
-                                    Invoice Sudah Lunas
-                                    @else
-                                    Invoice masih berada di Finance
+                                    @if ($row->flag_split > 0)
+                                        Invoice ini sudah tidak ada di kontrabon ini
+                                    @else   
+                                        @if($cekinvoice->status > 0 and $row->status_bayar == null)
+                                        Invoice telah di berikan ke divisi {{$divisi->divisi ?? ''}}
+                                        @elseif($cekinvoice->status > 0 and $row->status_bayar != null)
+                                        Invoice Sudah Lunas
+                                        @else
+                                        Invoice masih berada di Finance
+                                        @endif
                                     @endif
                                 </td>
                                 <td>
@@ -158,18 +162,20 @@
                                         $divisi = App\Divisi::where('id',Auth::User()->id_divisi)->first();
                                         $kontrabon = App\Kontrabon::where('id',$row->id_kontrabon)->first();
                                         @endphp
-                                        @if($row->divisi_to == Auth::User()->id_divisi and $row->status_invoice != 1)
-                                            @if($row->status != 2 and $row->status_bayar == null)
-                                                <button type="button" class="btn btn-primary teruskan" data-id="{{$row->id}}">Teruskan</button>
+                                        @if ($row->flag_split < 1)
+                                            @if($row->divisi_to == Auth::User()->id_divisi and $row->status_invoice != 1)
+                                                @if($row->status != 2 and $row->status_bayar == null)
+                                                    <button type="button" class="btn btn-primary teruskan" data-id="{{$row->id}}">Teruskan</button>
+                                                @endif
                                             @endif
+                                            @can('bayar_invoice')
+                                            @if($kontrabon->status == 5)
+                                            @if($cekinvoice->status > 0 and $row->status_bayar == null)
+                                            <button type="button" class="btn btn-success bayar" data-id="{{$row->id}}">Lunas</button>
+                                            @endif
+                                            @endif
+                                            @endcan
                                         @endif
-                                        @can('bayar_invoice')
-                                        @if($kontrabon->status == 5)
-                                        @if($cekinvoice->status > 0 and $row->status_bayar == null)
-                                        <button type="button" class="btn btn-success bayar" data-id="{{$row->id}}">Lunas</button>
-                                        @endif
-                                        @endif
-                                        @endcan
                                     </div>
                                 </td>
                             </tr>

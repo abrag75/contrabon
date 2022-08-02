@@ -33,10 +33,10 @@ class KontrabonController extends Controller
 
         \DB::EnableQuerylog();
         if (Auth::User()->isadmin == 1) {
-            $data = Kontrabon::all();
+            $data = Kontrabon::orderby('id','DESC')->get();
         }else{
             $data = Kontrabon::select('kontrabon.*')->leftjoin("trace_kontrabon","trace_kontrabon.id_kontrabon","=","kontrabon.id")->where('trace_kontrabon.id_divisi',Auth::User()->id_divisi)
-            ->distinct()->get();
+            ->distinct()->orderby('id','DESC')->get();
         }
         $divisi = Divisi::all()->except(Auth::User()->divisi->id);
         $divisiany = $divisi;
@@ -437,7 +437,6 @@ class KontrabonController extends Controller
             $item = Invoice::where('id_kontrabon',$request->id);
             $iteminvoice = $item->get();
             #cek invoice di dalam kontrabon yang ada di luar divisi
-            // Invoice::where('id_kontrabon',$request->id)
             $cekinvoice = $item->where('divisi_from',"!=",Auth::User()->id_divisi)
             ->get();
 
@@ -475,6 +474,13 @@ class KontrabonController extends Controller
             }
         }
         $remarkscb = 'Split ke no. kontrabon '.$no_kontrabon;
+        $noinvoiceselected = array();
+        $totaltagihaninvoice = array();
+        $convertidinvoice = Invoice::whereIn('id',$invoiceselected)->get();
+        foreach ($convertidinvoice as $key => $value) {
+            $noinvoiceselected[] .= $value->no_invoice;
+            $totaltagihaninvoice[] .= $value->nominal_invoice;
+        }
 
         \DB::beginTransaction();
         try {
@@ -484,7 +490,7 @@ class KontrabonController extends Controller
                     'tanggal' => $cek->tanggal,
                     'jenis' => $cek->jenis,
                     'supplier' => $cek->supplier,
-                    'jumlah_tagihan' => $cek->jumlah_tagihan,
+                    'jumlah_tagihan' => array_sum($totaltagihaninvoice),
                     'tanggal_bayar' => $cek->tanggal_bayar,
                     'created_at' => date('Y-m-d H:i:s'),
                     'updated_at' => date('Y-m-d H:i:s'),
@@ -530,13 +536,13 @@ class KontrabonController extends Controller
                         'nominal_invoice' => $cekinvoicesduplicate->nominal_invoice,
                         'waktu_pembayaran' => $cekinvoicesduplicate->waktu_pembayaran,
                         'flag_acc' => $cekinvoicesduplicate->flag_acc,
-                        'flag_split' => $cekinvoicesduplicate->flag_splite
+                        'flag_split' => $cekinvoicesduplicate->flag_split
                     ];
                 }
 
                 $trackingkontrabon = array(
                     'id_kontrabon' => $newcontrabon->id,
-                    'deskripsi' => 'Split dari nomor kontrabon '.$cek->no_kontrabon.' dengan no invoice '.implode(",",$invoiceselected),
+                    'deskripsi' => 'Split dari nomor kontrabon '.$cek->no_kontrabon.' dengan no invoice '.implode(",",$noinvoiceselected),
                     'divisi' => Auth::User()->id_divisi,
                     'status' => 9);
                 
@@ -558,6 +564,7 @@ class KontrabonController extends Controller
                         'id_invoice' => $value->id, 
                         'id_divisi' => Auth::User()->id_divisi];
                 };
+                Invoice::where('id_kontrabon',$request->id)->whereIn('id', $invoiceselected)->update(["flag_split" => 1]);
                 loginvoice::insert($logsinvoice);
                 Trackingkontrabon::create($trackingkontrabon);
                 Logskontrabon::create($logskontrabon);
@@ -631,5 +638,16 @@ class KontrabonController extends Controller
         $notif = $message['notif'];
         $pesan = $message['pesan'];
         return back()->with($notif,$pesan);
+    }
+
+    public function note(Request $request)
+    {
+        $datanote = Trackingkontrabon::join('divisi','trackingkontrabons.divisi',"=",'divisi.id')
+        ->select('deskripsi','divisi.divisi as divisi')
+        ->where('id_kontrabon',$request->id)
+        ->where('deskripsi','like',"Menambahkan Note%")
+        ->get();
+
+        return response()->json($datanote);
     }
 }

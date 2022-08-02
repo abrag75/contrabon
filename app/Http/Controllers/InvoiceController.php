@@ -307,7 +307,7 @@ class InvoiceController extends Controller
 
     public function datainvoice(Request $request)
     {
-        $invoice = Invoice::with(['kontrabon','loginvoice'])->where('id_kontrabon',$request->id);
+        $invoice = Invoice::with(['kontrabon','loginvoice'])->where('id_kontrabon',$request->id)->where('flag_split',0);
         if (\Auth::User()->isadmin == 1) {
             $data = $invoice->get();
         }else{

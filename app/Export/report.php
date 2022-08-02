@@ -139,8 +139,15 @@ $spreadsheet->getActiveSheet()
         $worksheet->setCellValue('B'.$i, $value->no_kontrabon);
         $worksheet->setCellValue('C'.$i, $value->supplier);
         $worksheet->setCellValue('D'.$i, $value->no_invoice);
-        $worksheet->setCellValue('E'.$i, $value->nominal_invoice)->getStyle('E'.$i)->getNumberFormat()->setFormatCode('#,###');
-        $worksheet->setCellValue('F'.$i, ($value->status_bayar == '1') ? 'Lunas':'Belum Lunas');
+        if ($value->flag_split > 0) {
+            $nominalinvoice = 0;
+            $statusbayar = 'Invoice tidak ada di kontrabon ini';
+        }else{
+            $nominalinvoice = $value->nominal_invoice;
+            $statusbayar = ($value->status_bayar == '1') ? 'Lunas':'Belum Lunas';
+        }
+        $worksheet->setCellValue('E'.$i, $nominalinvoice)->getStyle('E'.$i)->getNumberFormat()->setFormatCode('#,###');
+        $worksheet->setCellValue('F'.$i, $statusbayar);
 
         $worksheet->setCellValue('G'.$i, date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($value->tanggal_bayar)))->getStyle('G'.$i)->getNumberFormat()->setFormatCode("dd/mm/YYYY");
 

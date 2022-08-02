@@ -94,6 +94,7 @@ Route::get('kontrabon/selesai/{id}', 'KontrabonController@selesai')->name('kontr
 Route::get('kontrabon/redirect/{id}', 'KontrabonController@redirect')->name('kontrabon.redirect');
 Route::post('kontrabon/data/invoice', 'InvoiceController@datainvoice')->name('invoice.data.invoice');
 Route::post('kontrabon/invoice/download', 'LaporanController@invoicedownload')->name('invoice.download');
+Route::post('kontrabon/note', 'KontrabonController@note')->name('kontrabon.note');
 
 Route::resource('media', 'MediaController', ['except' => ['show']]);
 Route::post('media/show', 'MediaController@show')->name('media.show');
