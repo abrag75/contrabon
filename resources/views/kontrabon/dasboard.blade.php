@@ -3,6 +3,10 @@
 @section('title_wrapper','Dasboard')
 @section('breadcrumb','Dasboard')
 @section('breadcrumb_active','Dasboard')
+@section('css')
+<link rel="stylesheet" type="text/css" href="{{asset('plugins/jquery-ui/jquery-ui.theme.min.css')}}">
+<link rel="stylesheet" type="text/css" href="{{asset('plugins/jquery-ui/jquery-ui.min.css')}}">
+@endsection
 
 @section('content')
 
@@ -90,13 +94,13 @@
 <!-- Main row -->
 <div class="row">
   <!-- Left col -->
-  <div class="col-md-8">
+  <div class="col-md-12">
     <!-- /.card -->
 
     <!-- TABLE: LATEST ORDERS -->
     <div class="card">
       <div class="card-header border-transparent">
-        <h3 class="card-title">Kontrabon Bulan Ini</h3>
+        <h3 class="card-title">Kontrabon</h3>
 
         <div class="card-tools">
           <button type="button" class="btn btn-tool" data-card-widget="collapse">
@@ -106,21 +110,57 @@
             <i class="fas fa-times"></i>
           </button>
         </div>
+        
       </div>
       <!-- /.card-header -->
-      <div class="card-body p-0">
+      <div class="card-body">
+        <div class="row">
+          <div class="col-sm-3">
+            <!-- text input -->
+            <div class="form-group">
+                <label>Tanggal Dari</label>
+                <input type="text" class="form-control" name="tanggal" id="date1" placeholder="Masukan tanggal ...">
+            </div>
+        </div>
+        <div class="col-sm-3">
+            <div class="form-group">
+                <label>Tanggal Sampai</label>
+                <input type="text" class="form-control" name="tanggal" id="date2" placeholder="Masukan tanggal ..." >
+            </div>
+        </div>
+        <div class="col-sm-3">
+          <div class="form-group">
+              <label>Status</label>
+              <select class="form-control" id="status">
+                <option value="0"> Draft</option>
+                <option value="1"> Proses</option>
+                <option value="2"> Menunggu Acc Manager</option>
+                <option value="3"> Acc Manager</option>
+                <option value="4"> Menunggu Acc Direktur</option>
+                <option value="5"> Acc Direktur</option>
+                <option value="6"> Selesai</option>
+              </select>
+          </div>
+      </div>
+        <div class="col-sm-3">
+            <div class="form-group">
+                <label>&nbsp;</label><br>
+                <button class="btn btn-danger cari">Cari</button>
+            </div>
+        </div>
+        </div>
         <div class="table-responsive">
-          <table class="table m-0">
+          <table class="table m-0" id="tbcontabon">
             <thead>
-            <tr>
+              <tr>
               <th>No Kontrabon</th>
               <th>Jenis Kontrabon</th>
               <th>Status</th>
               <th>Total Invoice</th>
-            </tr>
+              </tr>
             </thead>
-            <tbody>
-            @if(count($cbthismonth) > 0)
+            {{-- <tbody> --}}
+            {{-- @if(count($cbthismonth) > 0)
             @foreach($cbthismonth as $key => $value)
             <tr>
                 <td><a href="{{route('tracking.kontrabon', $value->no_kontrabon)}}">{{$value->no_kontrabon}}</a></td>
@@ -158,8 +198,8 @@
                 </td>
             </tr>
             @endforeach
-            @endif
-            </tbody>
+            @endif --}}
+            {{-- </tbody> --}}
           </table>
         </div>
         <!-- /.table-responsive -->
@@ -175,7 +215,7 @@
   </div>
   <!-- /.col -->
 
-  <div class="col-md-4">
+  {{-- <div class="col-md-4">
     <!-- Info Boxes Style 2 -->
     <a href="{{route('index.kontrabon.status','proses')}}">
       <div class="info-box mb-3 bg-danger">
@@ -221,9 +261,124 @@
       </div>
     </a>
     <!-- /.info-box -->
-  </div>
+  </div> --}}
   <!-- /.col -->
+  <div id="urldasboard" style="display: none">{{url('contrabon/dasboard')}}</div>
+  <div id="urldasboardcari" style="display: none">{{route('dasboard.filter')}}</div>
+
 </div>
 <!-- /.row -->
+@endsection
+@section('js')
+<script type="text/javascript" src="{{asset('plugins/jquery-ui/jquery-ui.js')}}"></script>
+<script>
+  $(document).ready(function(){
+    $.ajaxSetup({
+      headers: {
+          'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      }
+    });
+    $('input[name="tanggal"]').datepicker({ 
+        changeYear: true,
+        changeMonth: true,
+        dateFormat : 'dd-mm-yy'});
 
+    var url = $("#urldasboardcari").html();
+    var oTable = $('#tbcontabon').DataTable({
+      processing: true,
+      serverSide: true,
+      ajax: {
+          url: url,
+          method:'POST',
+          data: function (d) {
+              d.date1 = $("#date1").val();
+              d.date2 = $("#date2").val();
+              d.status = $("#status").val();
+          }
+      },
+      columns: [
+        {data: 'no_kontrabon', name: 'no_kontrabon'},
+        {data: 'jenis', name: 'jenis'},
+        {data: 'status', name: 'status'},
+        {data: 'total_invoice', name: 'total_invoice'},
+      ]
+    });
+
+    $('.cari').on('click', function(e) {
+        oTable.draw();
+    });
+
+    
+    // var table = $('#tbcontabon').DataTable({
+    //   ajax: '',
+    //   serverSide: true,
+    //   processing: true,
+    //   aaSorting:[[0,"desc"]],
+    //   retrieve: true,
+    //   columns: [
+    //     {data: 'no_kontrabon', name: 'no_kontrabon'},
+    //     {data: 'jenis', name: 'jenis'},
+    //     {data: 'status', name: 'status'},
+    //     {data: 'total_invoice', name: 'total_invoice'},
+    //   ]
+    // });
+
+    // $(".cari").click(function () {
+    //   var date1 = $("#date1").val();
+    //   var date2 = $("#date2").val();
+    //   var status = $("#status").val();
+    //   var url = $("urldasboardcari").html();
+    //   var table = $('#tbcontabon').DataTable({
+    //   ajax: url,
+    //   serverSide: true,
+    //   processing: true,
+    //   aaSorting:[[0,"desc"]],
+    //   retrieve: true,
+    //   columns: [
+    //     {data: 'no_kontrabon', name: 'no_kontrabon'},
+    //     {data: 'jenis', name: 'jenis'},
+    //     {data: 'status', name: 'status'},
+    //     {data: 'total_invoice', name: 'total_invoice'},
+    //   ]
+
+    //     $.ajax({
+    //       url: url,
+    //       method: 'POST',
+    //       data: {
+    //           date1: date1,
+    //           date2: date2,
+    //           status: status,
+    //       },
+    //       dataType: 'json',
+    //       success: function(result) {
+    //         table.draw();
+    //         // $('#tbcontabon').DataTable().ajax.reload();
+    //       }
+    //     });
+    //   });
+    //   // var table = $('#tbcontabon').DataTable({
+    //   //   ajax: {
+    //   //     'type': 'POST',
+    //   //     'url': url,
+    //   //     'data':{
+    //   //       'date1':date1,
+    //   //       'date2':date2,
+    //   //       'status':status
+    //   //     },
+    //   //     'headers': {'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')},
+    //   //   },
+    //   //   serverSide: true,
+    //   //   processing: true,
+    //   //   aaSorting:[[0,"desc"]],
+    //   //   retrieve: true,
+    //   //   columns: [
+    //   //     {data: 'no_kontrabon', name: 'no_kontrabon'},
+    //   //     {data: 'jenis', name: 'jenis'},
+    //   //     {data: 'status', name: 'status'},
+    //   //     {data: 'total_invoice', name: 'total_invoice'},
+    //   //   ]
+    //   // });
+    // // });
+  });
+</script>    
 @endsection

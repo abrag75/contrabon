@@ -111,6 +111,8 @@ Route::post('search','KontrabonController@search')->name('data.kontrabon');
 Route::post('download','LaporanController@download')->name('laporan.download');
 Route::get('panduan','LaporanController@userguide')->name('download.userguide');
 
+Route::post('dasboard/filter','DasboardController@filter')->name('dasboard.filter');
+
 });
 Auth::routes();
 

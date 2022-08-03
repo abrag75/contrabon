@@ -11,6 +11,7 @@ use App\Kontrabon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
+use Yajra\DataTables\Facades\DataTables;
 
 class DasboardController extends Controller
 {
@@ -19,7 +20,7 @@ class DasboardController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
         abort_if(Gate::denies('menu_dasboard_CB'), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
@@ -53,6 +54,62 @@ class DasboardController extends Controller
         //         $q->where('trace_kontrabon.id_divisi','=', Auth::User()->id_divisi);}])
         //     ->whereNotNull('status_bayar')->count();
         // }
+        if ($request->ajax()) {
+            $date1 = isset($request->date1) ? $request->date1 : null;
+            $date2 = isset($request->date2) ? $request->date2 : null;
+            $status = isset($request->status) ? $request->status : null;
+            // $request->status;
+            // if (($date1 != null) or ($date2 != null)) {
+                $data = Kontrabon::where('status',$status)->whereRaw('tanggal between "'.$date1.'" and "'.$date2.'"')->get();
+            
+                // }else{
+                // $data = array();
+            // }
+            $table = Datatables::of($data);
+
+            $table->addColumn('no_kontrabon', function ($row) {
+                return $row->no_kontrabon ? $row->no_kontrabon : '';
+            });
+
+            $table->addColumn('jenis', function ($row) {
+                if($row->jenis == 'RM'){
+                    $jenis = "Expedisi";
+                }elseif($row->jenis == 'supplier'){
+                    $jenis="Supplier";
+                }elseif($row->jenis == 'po'){
+                    $jenis = "PO Manual";
+                }
+                return $jenis;
+            });
+
+            $table->addColumn('status', function ($row) {
+                if($row->status == 0){
+                    $status = '<span class="badge badge-success">Draff</span>';
+                }elseif($row->status == 1){
+                    $status = '<span class="badge badge-warning">Proses</span>';
+                }elseif($row->status == 2){
+                    $status = '<span class="badge badge-info">Menuggu Acc Manager</span>';
+                }elseif($row->status == 3){
+                    $status = '<span class="badge badge-danger">Acc Manager</span>';
+                }elseif($row->status == 4){
+                    $status = '<span class="badge badge-info">Menuggu Acc Direktur</span>';
+                }elseif($row->status == 5){
+                    $status = '<span class="badge badge-danger">Acc Direktur</span>';
+                }elseif($row->status == 6){
+                    $status = '<span class="badge badge-primary">Selesai</span>';
+                }
+                return $status;
+            });
+
+            $table->addColumn('total_invoice', function ($row) {
+                $totalinvoice = Invoice::where('id_kontrabon', $row->id)->where('flag_split',0)->count();
+                return '<a href="'.url('/invoice', $row->id).'">'.$totalinvoice.'</a>';
+            });
+
+            $table->rawColumns(['status','total_invoice']);
+
+            return $table->make(true);
+        }
         
         return view('kontrabon.dasboard',compact('totaldivisi','totaluser','kontrabon','invoice','cbbelumacc','cbkomplit','cbthismonth','datakontrabon','totalinvoiceproses','totalinvhascash'));
     }
@@ -134,5 +191,51 @@ class DasboardController extends Controller
         }else{
             return redirect('/login');
         }
+    }
+
+    public function filter(Request $request)
+    {
+        $date1 = isset($request->date1) ? date('Y-m-d', strtotime($request->date1)) : date('Y-m-d');
+        $date2 = isset($request->date2) ? date('Y-m-d', strtotime($request->date2)) : date('Y-m-d');
+        $status = isset($request->status) ? $request->status : null;
+        $data = Kontrabon::where('status',$status)->whereRaw('tanggal between "'.$date1.'" and "'.$date2.'"')->get();
+        $table = Datatables::of($data);
+        $table->addColumn('no_kontrabon', function ($row) {
+            return $row->no_kontrabon ? $row->no_kontrabon : '';
+        });
+        $table->addColumn('jenis', function ($row) {
+            if($row->jenis == 'RM'){
+                $jenis = "Expedisi";
+            }elseif($row->jenis == 'supplier'){
+                $jenis="Supplier";
+            }elseif($row->jenis == 'po'){
+                $jenis = "PO Manual";
+            }
+            return $jenis;
+        });
+        $table->addColumn('status', function ($row) {
+            if($row->status == 0){
+                $status = '<span class="badge badge-success">Draff</span>';
+            }elseif($row->status == 1){
+                $status = '<span class="badge badge-warning">Proses</span>';
+            }elseif($row->status == 2){
+                $status = '<span class="badge badge-info">Menuggu Acc Manager</span>';
+            }elseif($row->status == 3){
+                $status = '<span class="badge badge-danger">Acc Manager</span>';
+            }elseif($row->status == 4){
+                $status = '<span class="badge badge-info">Menuggu Acc Direktur</span>';
+            }elseif($row->status == 5){
+                $status = '<span class="badge badge-danger">Acc Direktur</span>';
+            }elseif($row->status == 6){
+                $status = '<span class="badge badge-primary">Selesai</span>';
+            }
+            return $status;
+        });
+        $table->addColumn('total_invoice', function ($row) {
+            $totalinvoice = Invoice::where('id_kontrabon', $row->id)->where('flag_split',0)->count();
+            return '<a href="'.url('/invoice', $row->id).'">'.$totalinvoice.'</a>';
+        });
+        $table->rawColumns(['status','total_invoice']);
+        return $table->make(true);
     }
 }

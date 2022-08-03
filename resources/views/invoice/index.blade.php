@@ -151,18 +151,18 @@
                                 </td>
                                 <td>
                                     <div class="btn-group">
-                                        @can('edit_invoice')
-                                        <a href="{{route('invoice.edit', $row->id)}}" class="btn btn-sm btn-success">Update</a>
-                                        {{-- <button type="button" class="btn btn-sm btn-success update" data-id="{{$row->id}}">Update</button> --}}
-                                        @if($kontrabon->status < 1)
-                                        <button type="button" class="btn btn-sm btn-danger delete" data-id="{{$row->id}}">Hapus</button>
-                                        @endif
-                                        @endcan
-                                        @php 
-                                        $divisi = App\Divisi::where('id',Auth::User()->id_divisi)->first();
-                                        $kontrabon = App\Kontrabon::where('id',$row->id_kontrabon)->first();
-                                        @endphp
                                         @if ($row->flag_split < 1)
+                                            @can('edit_invoice')
+                                            <a href="{{route('invoice.edit', $row->id)}}" class="btn btn-sm btn-success">Update</a>
+                                            {{-- <button type="button" class="btn btn-sm btn-success update" data-id="{{$row->id}}">Update</button> --}}
+                                            @if($kontrabon->status < 1)
+                                            <button type="button" class="btn btn-sm btn-danger delete" data-id="{{$row->id}}">Hapus</button>
+                                            @endif
+                                            @endcan
+                                            @php 
+                                            $divisi = App\Divisi::where('id',Auth::User()->id_divisi)->first();
+                                            $kontrabon = App\Kontrabon::where('id',$row->id_kontrabon)->first();
+                                            @endphp
                                             @if($row->divisi_to == Auth::User()->id_divisi and $row->status_invoice != 1)
                                                 @if($row->status != 2 and $row->status_bayar == null)
                                                     <button type="button" class="btn btn-primary teruskan" data-id="{{$row->id}}">Teruskan</button>
