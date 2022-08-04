@@ -80,7 +80,7 @@
                                 @php
                                     $cek = App\Invoice::where('id_kontrabon', $row->id);
 
-                                    $cekallinvoice = $cek->where('divisi_from',Auth::User()->id_divisi)->where('status_invoice',"!=",'1')->get();
+                                    $cekallinvoice = $cek->where('divisi_from',Auth::User()->id_divisi)->where('status_invoice',"!=",'1')->where('flag_split',0)->get();
                                 @endphp
                                 <td>
                                     @if($row->status < 5)
