@@ -525,7 +525,7 @@ class KontrabonController extends Controller
                         'surat_jalan_hijau_upload' => $cekinvoicesduplicate->surat_jalan_hijau_upload,
                         'copy_po_upload' => $cekinvoicesduplicate->copy_po_upload,
                         'surat_jalan_asli_upload' => $cekinvoicesduplicate->surat_jalan_asli_upload,
-                        'btb_upload' => $cekinvoicesduplicate->btb_upload,
+                        'btb_hijau_upload' => $cekinvoicesduplicate->btb_hijau_upload,
                         'copy_po_manual_upload' => $cekinvoicesduplicate->copy_po_manual_upload,
                         'tanda_terima_upload' => $cekinvoicesduplicate->tanda_terima_upload,
                         'created_at' => $cekinvoicesduplicate->created_at,
