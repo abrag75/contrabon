@@ -46,7 +46,13 @@
                                     @endif
                                 </td>
                                 <td>{{$row->supplier}}</td>
-                                <td>{{number_format($row->jumlah_tagihan)}}</td>
+                                <td>
+                                    @php 
+                                        $jmltagihan = App\Invoice::where('id_kontrabon',$row->id)->where('flag_split',0)->sum('nominal_invoice');
+                                    @endphp
+                                    {{number_format($jmltagihan)}}
+                                    {{-- {{number_format($row->jumlah_tagihan)}} --}}
+                                </td>
                                 <td>{{$row->ket_tanggal_bayar}}</td>
                                 <td>
                                     <div class="btn-group">
