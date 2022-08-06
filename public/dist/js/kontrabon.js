@@ -3,9 +3,14 @@ $(document).ready(function(){
     stateSave: true,
     columnDefs: [{
       orderable: false,
-      targets: 0
+      targets: 0,
+    },
+    {
+      targets: 11,
+      searchable: true,
+      visible: false
     }],
-    order: [[1, 'asc']]
+    order: [[1, 'desc']]
   });
   var allPages = oTable.fnGetNodes();
   $('#checkAll').click( function () {
@@ -285,18 +290,43 @@ $(document).ready(function(){
   $("#example1 tbody").on('click', ".terima_direktur", function(){
       Swal.fire({
         title: 'Peringatan',
-        text: "Kontrabon telah di Acc oleh Direktur",
+        text: "Kontrabon Akan di Acc oleh Direktur",
         icon: 'question',
+        showDenyButton: true,
         showCancelButton: true,
         confirmButtonColor: '#3085d6',
         cancelButtonColor: '#d33',
-        confirmButtonText: 'OK'
+        confirmButtonText: 'OK',
+        denyButtonText: `Tolak`,
       }).then((result) => {
         if (result.isConfirmed) {
           var id = $(this).data('id');
           $("#id_terima").val(id);
+          $("#ditolak").val("");
+          $("#flag_acc").val("");
+          $("#flag_acc").val("1");
           $("#form-terima_direktur").submit();
-          // $("#modal-default").modal('show');
+        } else if (result.isDenied) {
+          Swal.fire({
+            title: 'Tolak Kontrabon',
+            text: "kontrabon ini akan di tolak ?",
+            icon: 'warning',
+            input : 'text',
+            inputPlaceholder:'Masukan keterangan tolak',
+            showCancelButton: true,
+            confirmButtonText: 'Ok',
+          }).then((result) => {
+            if (result.isConfirmed) {
+              var id = $(this).data('id');
+              $("#id_terima").val(id);
+              $("#ditolak").val("");
+              $("#ditolak").val(result.value);
+              $("#flag_acc").val("");
+              $("#flag_acc").val("2");
+              $("#form-terima_direktur").submit();
+            }
+          })
+
         }
       });
   });

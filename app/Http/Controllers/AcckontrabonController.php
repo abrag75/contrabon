@@ -166,7 +166,7 @@ class AcckontrabonController extends Controller
             'id_kontrabon' => $request->id,
             'deskripsi' => 'No Kontrabon '.$cek->no_kontrabon.' meminta acc Direktur',
             'divisi' => Auth::User()->id_divisi,
-            'status' => 2);
+            'status' => 1);
 
         \DB::beginTransaction();
         try {
@@ -191,20 +191,30 @@ class AcckontrabonController extends Controller
     {
         abort_if(Gate::denies('acc_direktur'), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
+        if ($request->flag == 2) {
+            $status = 3;
+            $deskripsilogscb = 'Kontrabon di Tolak Direktur';
+            $deskripsitrackingcb = 'telah di Tolak Direktur';
+            $statustracking = 7;
+        }else{
+            $status = 5;
+            $deskripsilogscb = 'Kontrabon di Acc Direktur';
+            $deskripsitrackingcb = 'telah di acc Direktur';
+            $statustracking = 2;
+        }
         $cek = Kontrabon::find($request->id_terima);
-        $status = 5;
         $request->request->add(['status' => $status]);
         $logskontrabon = array(
             'no_kontrabon' => $cek->no_kontrabon,
-            'deskripsi' => 'Kontrabon di Acc Direktur',
+            'deskripsi' => $deskripsilogscb,
             'id_divisi' => $cek->id_divisi
         );
 
         $trackingkontrabon = array(
             'id_kontrabon' => $request->id_terima,
-            'deskripsi' => 'No Kontrabon '.$cek->no_kontrabon.' telah di acc Direktur',
+            'deskripsi' => 'No Kontrabon '.$cek->no_kontrabon.' '.$deskripsitrackingcb,
             'divisi' => Auth::User()->id_divisi,
-            'status' => 2);
+            'status' => $statustracking);
 
         \DB::beginTransaction();
         try {
@@ -217,7 +227,11 @@ class AcckontrabonController extends Controller
             $data = false;
         }
 
-        $status = 'Acc Direktur';
+        if ($request->flag == 2) {
+            $status = 'Tolak Direktur';
+        }else{
+            $status = 'Acc Direktur';
+        }
         $msg = 'Kontrabon';
         $message = Global_function::notifikasi($data, $status, $msg);
         $notif = $message['notif'];

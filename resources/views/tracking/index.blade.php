@@ -24,6 +24,8 @@
                 <div>
                     @if($value->status == '0')
                     <i class="fas fa-plus bg-green"></i>
+                    @elseif($value->status == '1')
+                    <i class="fas fa-pause bg-gradient-teal"></i>
                     @elseif($value->status == '2')
                     <i class="fas fa-check bg-green"></i>
                     @elseif($value->status == '3')
@@ -44,6 +46,8 @@
                     @php
                     if ($value->status == '0') {
                         $status = 'Telah di buat';
+                    }elseif($value->status == '1'){
+                        $status = 'Menunggu di acc';
                     }elseif($value->status == '2'){
                         $status = 'Telah di acc';
                     }elseif($value->status == '3'){

@@ -68,6 +68,7 @@
                               <th>Tanggal Lunas</th>
                               <th>ID smis</th>
                               <th>Reff</th>
+                              <th>Invoice</th>
                               <th></th>
                             </tr>
                         </thead>
@@ -139,6 +140,14 @@
                                 </td>
                                 <td>{{$row->remarks}}</td>
                                 <td>
+                                    @php
+                                        $invoicehidden = App\Invoice::select('no_invoice')->where('id_kontrabon', $row->id)->where('flag_split',0)->get();
+                                    @endphp
+                                    @foreach ($invoicehidden as $item => $inv)
+                                        {{$inv->no_invoice}}
+                                    @endforeach
+                                </td>
+                                <td>
                                     <div class="form-group">
                                     <div class="btn-group ">
                                         <a href="{{route('invoice', $row->id)}}" class="btn btn-sm btn-info"><span>Invoice</span></a>
@@ -196,8 +205,10 @@
                                                 @endcan
                                             @else
                                                 @if($row->status != 2)
-                                                    <button type="button" class="btn btn-sm btn-success teruskan" data-id="{{$row->id}}">Teruskan</button>
-                                                    <button type="button" class="btn btn-sm btn-warning note" data-id="{{$row->id}}">Note</button>
+                                                    @if($row->status != 4)
+                                                        <button type="button" class="btn btn-sm btn-success teruskan" data-id="{{$row->id}}">Teruskan</button>
+                                                        <button type="button" class="btn btn-sm btn-warning note" data-id="{{$row->id}}">Note</button>
+                                                    @endif
                                                 @else
                                                     @can('terima_teruskan')
                                                         <button type="button" class="btn btn-sm btn-success teruskan" data-id="{{$row->id}}">Teruskan</button>
@@ -208,7 +219,7 @@
                                                 @can('acc_direktur')
 
                                                     @if($row->status == 3)
-                                                        <button type="button" class="btn btn-sm btn-primary acc_direktur" data-id="{{$row->id}}">Acc</button>
+                                                        <button type="button" class="btn btn-sm btn-primary acc_direktur" data-id="{{$row->id}}">Acc Direct</button>
                                                     @endif
 
                                                 @endcan
@@ -229,7 +240,7 @@
 
                                                 @can('acc_direktur')
                                                     @if($row->status == 4)
-                                                        <button type="button" class="btn btn-sm btn-primary terima_direktur" data-id="{{$row->id}}">Terima Acc</button>
+                                                        <button type="button" class="btn btn-sm btn-primary terima_direktur" data-id="{{$row->id}}">Acc</button>
                                                     @endif
                                                 @endcan
 
@@ -282,6 +293,8 @@
             <form class="form-horizontal" id="form-terima_direktur" method="POST" action="{{route('Acckontrabon.terima.direktur')}}" style="display:none;">
                 @csrf
                 <input type="hidden" name="id_terima" id="id_terima">
+                <input type="hidden" name="alasan" id="ditolak">
+                <input type="hidden" name="flag" id="flag_acc">
             </form>
         </div>
         <!-- /.card -->
