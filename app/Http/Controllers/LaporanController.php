@@ -26,7 +26,7 @@ class LaporanController extends Controller
         
         $tanggal1 = date('Y-m-d', strtotime($request->tanggal1));
         $tanggal2 = date('Y-m-d', strtotime($request->tanggal2));
-        $query = \DB::Table('invoices')->select('invoices.*','no_kontrabon','supplier','tanggal_bayar','nominal','tanggal_bayar2','tanggal_bayar3','nominal2','nominal3')->leftjoin('kontrabon','invoices.id_kontrabon',"=",'kontrabon.id')->orderby('no_kontrabon','ASC');
+        $query = \DB::Table('invoices')->select('invoices.*','kontrabon.id as idkontrabon','no_kontrabon','supplier','tanggal_bayar','nominal','tanggal_bayar2','tanggal_bayar3','nominal2','nominal3')->leftjoin('kontrabon','invoices.id_kontrabon',"=",'kontrabon.id')->orderby('no_kontrabon','ASC');
         if ($request->no_kontrabon != null) {
             $query->where('kontrabon.no_kontrabon',$request->no_kontrabon);
         }
