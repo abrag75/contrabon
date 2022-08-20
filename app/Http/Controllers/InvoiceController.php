@@ -733,6 +733,55 @@ class InvoiceController extends Controller
         return back()->with($notif,$pesan);
     }
 
+    public function bayars(Request $request)
+    {
+        $datas = Invoice::with('kontrabon')->whereIn('id',$request->id);
+        $cek = $datas->get();
+        $logskontrabon = array();
+        $trackingkontrabon = array();
+        $tracekontrabon = array();
+
+        if(!$cek->isEmpty()){
+            foreach ($cek as $key => $value) {
+                $logskontrabon[] = [
+                    'no_kontrabon' => $value->kontrabon->no_kontrabon,
+                    'deskripsi' => 'No kontrabon '.$value->kontrabon->no_kontrabon.' telah di lakukan pembayaran',
+                    'id_divisi' => Auth::User()->id_divisi];
+
+                $desctracking = 'No Invoice '.$value->no_invoice.' telah di bayar';
+
+                $trackingkontrabon[] = [
+                    'id_kontrabon' => $value->id_kontrabon,
+                    'deskripsi' => $desctracking,
+                    'divisi' => Auth::User()->id_divisi,
+                    'status' => 5];
+
+                $tracekontrabon[] = [
+                    'id_kontrabon' => $value->id_kontrabon,
+                    'id_divisi' => Auth::User()->id_divisi];
+            }
+        }
+
+        \DB::beginTransaction();
+        try {
+            $data = $datas->update(['status_bayar'=>'1', 'waktu_pembayaran' => date('Y-m-d')]);
+            Trackingkontrabon::insert($trackingkontrabon);
+            Logskontrabon::insert($logskontrabon);
+            TraceKontrabon::insert($tracekontrabon);
+            \DB::commit();    
+        } catch (\Exception $e) {
+            \DB::rollback();
+            $data = false;
+        }
+
+        $status = 'Bayar';
+        $msg = 'Invoice';
+        $message = Global_function::notifikasi($data, $status, $msg);
+        $notif = $message['notif'];
+        $pesan = $message['pesan'];
+        return back()->with($notif,$pesan);
+    }
+
     public function download($path, $id, $name)
     {
         if ($path == 'invoice') {

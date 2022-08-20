@@ -1,5 +1,43 @@
 $(document).ready(function(){
-    $('#example1').DataTable();
+    var oTable = $('#example1').dataTable({
+        columnDefs: [{
+            orderable: false,
+            targets: 0,
+        }],
+        order: [[1, 'desc']]
+    });
+    var allPages = oTable.fnGetNodes();
+    $('#checkAll').click( function () {
+        if ($(this).hasClass('allChecked')) {
+            $('input[type="checkbox"]', allPages).prop('checked', false);
+            $(".btn-bayar").attr('disabled','disabled');
+        } else {
+            $('input[type="checkbox"]', allPages).prop('checked', true);
+            $(".btn-bayar").removeAttr('disabled');
+        }
+        $(this).toggleClass('allChecked');
+    });
+
+    if ($('input[type="checkbox"]', allPages).length < 1) {
+        $('#checkAll').attr('disabled','disabled');
+    }else{
+        $('#checkAll').removeAttr('disabled');
+    }
+
+    $("#example1 tbody").on('change', "input[type='checkbox']", function(){
+        if ($(this).is(':checked')) {
+          $(this).attr("checked", true);
+          if ($("input[class='check']:checked").length > 0) {
+            $(".btn-bayar").removeAttr('disabled');
+          }
+        }else{
+          $(this).attr("checked", false);
+          if ($("input[class='check']:checked").length < 1) {
+            $(".btn-bayar").attr('disabled','disabled');
+          }
+        }
+      });
+
     $('input[name="tgl_faktur"]').datepicker({ 
         changeYear: true,
         changeMonth: true,
@@ -380,6 +418,28 @@ $(document).ready(function(){
             }
         });
     });
+
+    $(".btn-bayar").click(function(){
+        Swal.fire({
+            title: 'Peringatan',
+            text: "Invoice yang di cek akan dinyatakan lunas ?",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'OK'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                var html = '';
+                var idinv = $("#example1 input[name='id_invoice[]']:checked").map(function(){
+                    html += '<input type="hidden" name="id[]" value="'+$(this).val()+'">'
+                    // return $(this).val();
+                }).get();
+                $("#idinvoices").html(html);
+                $("#form-bayar").submit();
+            }
+        });
+    })
 
     $("#invoice_upload").change(function(){
         var browse = $("#invoice_upload")[0].files.length;

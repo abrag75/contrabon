@@ -348,6 +348,25 @@ $(document).ready(function(){
       }
     });
   });
+
+  $("#example1 tbody").on('click', ".batal", function(){
+    Swal.fire({
+      title: 'Batalkan Kontrabon !',
+      text: "Yakin akan membatalkan kontrabon ini ?",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'OK'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        var id = $(this).data('id');
+        var url = $("#urlbatal").html();
+        window.location.href = url+'/'+id;
+      }
+    });
+  });
+
   $("#example1 tbody").on('click', ".teruskan", function(){
     var id = $(this).data('id');
     var url = $("#urlteruskan").html();

@@ -2,11 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use Gate;
 use App\Divisi;
 use App\Invoice;
 use App\Kontrabon;
+use App\Trackingkontrabon;
 use App\Log_activityinvoice;
-use Gate;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -33,11 +34,22 @@ class LaporanController extends Controller
             $query->whereRaw('date_format(kontrabon.created_at, "%Y-%m-%d") between "'.$tanggal1.'" and "'.$tanggal2.'"');
         }
 
+        $querynote = Trackingkontrabon::join('kontrabon','trackingkontrabons.id_kontrabon',"=",'kontrabon.id')
+        ->selectRaw('count(id_kontrabon) as totalnote') ;
+        if ($request->no_kontrabon != null) {
+            $querynote->where('kontrabon.no_kontrabon',$request->no_kontrabon);
+        }
+        if ($request->tanggal1 != null and $request->tanggal2 != null) {
+            $querynote->whereRaw('date_format(kontrabon.created_at, "%Y-%m-%d") between "'.$tanggal1.'" and "'.$tanggal2.'"');
+        }
+        $querynote->where('deskripsi','like',"Menambahkan Note%") ;
+
         $divisi = collect(Divisi::all());
         $finance = $divisi->where('divisi','FINANCE')->first()->id;
         $accounting = $divisi->where('divisi','ACCOUNTING')->first()->id;
         $data = $query->get();
-
+        $notefinance = $querynote->where('divisi',$finance)->groupBy('id_kontrabon')->orderby('totalnote','DESC')->first();
+        $noteaccounting = $querynote->where('divisi',$accounting)->groupBy('id_kontrabon')->orderby('totalnote','DESC')->first();
         include(app_path().'\export\report.php');
     }
 

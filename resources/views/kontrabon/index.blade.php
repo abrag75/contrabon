@@ -170,7 +170,7 @@
 
                                             @endcan
 
-                                        @elseif($row->status >= 1)
+                                        @elseif($row->status >= 1 and $row->status < 10)
 
                                         @php 
                                         
@@ -242,6 +242,10 @@
                                                     @if($row->status == 4)
                                                         <button type="button" class="btn btn-sm btn-primary terima_direktur" data-id="{{$row->id}}">Acc</button>
                                                     @endif
+                                                @endcan
+
+                                                @can('batal_kontrabon')
+                                                    <button type="button" class="btn btn-sm btn-danger batal" data-id="{{$row->id}}">Batal</button>
                                                 @endcan
 
                                             @endif
@@ -876,6 +880,7 @@
 <div style="display:none;">
     <div id="url">{{url('kontrabon/edit/')}}</div>
     <div id="urldelete">{{url('kontrabon/delete/')}}</div>
+    <div id="urlbatal">{{url('kontrabon/batal/')}}</div>
     <div id="urlrequestacc">{{url('kontrabon/request/acc')}}</div>
     <div id="urlteruskan">{{url('kontrabon/data')}}</div>
     <div id="urlterima">{{url('kontrabon/terima')}}</div>

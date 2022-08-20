@@ -26,6 +26,12 @@
                         {{-- <button type="button" class="btn btn-block bg-gradient-secondary btn-sm"  data-toggle="modal" data-target="#modal-default"><span class="fa fa-plus"></span> Tambah</button> --}}
                     </div>
                     @endif
+                    @if($kontrabon->status == 5)
+                    <div class="col-sm-4">
+                        <button type="button" class="btn btn-block bg-gradient-info btn-sm btn-bayar" disabled><span class="fa fa-check"></span> Lunas</button>
+                    </div>
+                    @endif
+
                     @endcan
                 </div>
             </div>
@@ -35,7 +41,9 @@
                     <table id="example1" class="table table-bordered table-striped">
                         <thead>
                             <tr>
-                              <th width="10px" rowspan="2" style="vertical-align: middle">No</th>
+                              <th width="10px" rowspan="2" style="vertical-align: middle">
+                                <input type="checkbox" id="checkAll">
+                                </th>
                               <th rowspan="2" style="vertical-align: middle">No Kontrabon</th>
                               <th rowspan="2" style="vertical-align: middle">No Invoice</th>
                               <th rowspan="2" style="vertical-align: middle">Tgl Faktur</th>
@@ -65,7 +73,13 @@
                             @php $no = 1; @endphp
                             @foreach($data as $row)
                             <tr>
-                                <td>{{$no++}}</td>
+                                <td>
+                                    @if($kontrabon->status == 5)
+                                        @if($row->status_bayar == null)
+                                            <input class="check" type="checkbox" name="id_invoice[]" value="{{$row->id}}">                                        
+                                        @endif
+                                    @endif
+                                </td>
                                 <td>{{$row->kontrabon->no_kontrabon}}</td>
                                 <td>{{$row->no_invoice}}</td>
                                 <td>{{date('d/m/Y', strtotime($row->tgl_faktur))}}</td>
@@ -539,6 +553,11 @@
     </div>
     <!-- /.modal-dialog -->
 </div>
+<form action="{{route('invoice.bayars')}}" method="POST" id="form-bayar">
+    @csrf
+    <div id="idinvoices"></div>
+    {{-- <input type="hidden" name="id" id="idinvoices"> --}}
+</form>
 <!-- end download -->
 
 <!-- end modal -->

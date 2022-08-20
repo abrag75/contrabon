@@ -59,6 +59,7 @@ Route::get('kontrabon/edit/tanggal/{id}', 'KontrabonController@edittanggal')->na
 Route::post('kontrabon/tanggal/bayar', 'KontrabonController@addtanggalbayar')->name('kontrabon.add.tanggal_bayar');
 Route::post('kontrabon/update','KontrabonController@update')->name('kontrabon.update');
 Route::get('kontrabon/delete/{id}', 'KontrabonController@destroy')->name('kontrabon.delete');
+Route::get('kontrabon/batal/{id}', 'KontrabonController@cancel')->name('kontrabon.batal');
 Route::get('kontrabon/request/acc/{id}', 'KontrabonController@requestacc');
 Route::post('kontrabon/split','KontrabonController@split')->name('kontrabon.split');
 Route::post('kontrabon/tanggal/lunas', 'KontrabonController@addtanggallunas')->name('kontrabon.add.tanggal_lunas');
@@ -88,6 +89,7 @@ Route::post('invoice/teruskan/kontrabons', 'InvoiceController@teruskananykontrab
 
 Route::post('invoice/note', 'InvoiceController@note')->name('invoice.note');
 Route::get('invoice/bayar/{id}', 'InvoiceController@bayar')->name('invoice.bayar');
+Route::post('invoice/bayars', 'InvoiceController@bayars')->name('invoice.bayars');
 Route::post('kontrabon/terima', 'InvoiceController@terima')->name('invoice.terima');
 Route::post('kontrabon/reject', 'InvoiceController@reject')->name('invoice.reject');
 Route::get('kontrabon/selesai/{id}', 'KontrabonController@selesai')->name('kontrabon.selesai');

@@ -42,6 +42,8 @@
                     <i class="fas fa-edit bg-gradient-info"></i>
                     @elseif($value->status == '9')
                     <i class="fas fa-copy bg-gradient-gray-dark"></i>
+                    @elseif($value->status == '10')
+                    <i class="fa fa-window-close bg-maroon"></i>
                     @endif
                     @php
                     if ($value->status == '0') {
@@ -64,6 +66,8 @@
                         $status = 'Penambahan Note';
                     }elseif($value->status == '9'){
                         $status = 'Split Kontrabon';
+                    }elseif($value->status == '10'){
+                        $status = 'Telah di batalkan';
                     }
                     @endphp
                     <div class="timeline-item">

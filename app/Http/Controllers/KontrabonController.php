@@ -650,4 +650,43 @@ class KontrabonController extends Controller
 
         return response()->json($datanote);
     }
+
+    public function cancel($id)
+    {
+        abort_if(Gate::denies('batal_kontrabon'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+        
+        $cek = Kontrabon::find($id);
+
+        $inputlogs = array(
+            'no_kontrabon' => $cek->no_kontrabon,
+            'deskripsi' => 'Kontrabon di batalkan',
+            'id_divisi' => Auth::User()->id_divisi);
+
+        $desctracking = 'No Kontrabon '.$cek->no_kontrabon.' telah di batalkan';
+
+        $trackingkontrabon = array(
+            'id_kontrabon' => $id,
+            'deskripsi' => $desctracking,
+            'divisi' => Auth::User()->id_divisi,
+            'status' => 10
+        );
+
+        \DB::beginTransaction();
+        try {
+            $data = $cek->update(['status' => 10]);
+            Trackingkontrabon::create($trackingkontrabon);
+            Logskontrabon::create($inputlogs);
+            \DB::commit();
+        } catch (\Exception $e) {
+            \DB::rollback();
+            $data = false;
+        }
+
+        $status = 'Batalkan';
+        $msg = 'Kontrabon';
+        $message = Global_function::notifikasi($data, $status, $msg);
+        $notif = $message['notif'];
+        $pesan = $message['pesan'];
+        return back()->with($notif,$pesan);
+    }
 }
