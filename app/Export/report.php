@@ -46,41 +46,42 @@ $spreadsheet->setActiveSheetIndex(0)
     ->setCellValue('R'.$child_no_colom, 'Finance-Divisi Bersngkutan')
     ->setCellValue('S'.$child_no_colom, 'Finance-Direksi')
     ->setCellValue('T'.$child_no_colom, 'Finance Bayar')
-    ->setCellValue('U'.$no_colom, 'Finance')
+    ->setCellValue('U'.$no_colom, 'FINANCE')
     ;
 
     #column note finance
-    $columnawalaccounting = 'U';
-    if ($noteaccounting != null) {
-        for ($i=0; $i < $noteaccounting->totalnote; $i++) { 
-            $spreadsheet->setActiveSheetIndex(0)
-            ->setCellValue($columnawalaccounting.$child_no_colom, 'Note '.$i);
-            $columnawalaccounting++;
-        }
-    }else{
-        $spreadsheet->setActiveSheetIndex(0)
-            ->setCellValue($columnawalaccounting.$child_no_colom, '');
-    }
-    #tambah 1 kolom terakhir untuk kolom finance
-    $tambah1colomfinance = 1;
-    $colomnakhiraccounting = $columnawalaccounting;
-    for ($k=0; $k < $tambah1colomfinance; $k++) { 
-        $colomnakhiraccounting++;
-    };
-    $spreadsheet->setActiveSheetIndex(0)
-    ->setCellValue($colomnakhiraccounting.$no_colom, 'ACCOUNTING');
-
-    #column note accounting
-    $colomakhirfinance = $colomnakhiraccounting;
+    $columnawalfinance = 'U';
     if ($notefinance != null) {
         for ($i=0; $i < $notefinance->totalnote; $i++) { 
             $spreadsheet->setActiveSheetIndex(0)
-            ->setCellValue($colomakhirfinance.$child_no_colom, 'Note '.($i+1));
-            $colomakhirfinance++;
+            ->setCellValue($columnawalfinance.$child_no_colom, 'Note '.($i+1));
+            $columnawalfinance++;
         }
     }else{
         $spreadsheet->setActiveSheetIndex(0)
-        ->setCellValue($colomakhirfinance.$child_no_colom, '');
+            ->setCellValue($columnawalfinance.$child_no_colom, '');
+    }
+    #tambah 1 kolom terakhir untuk kolom finance
+    $tambah1colomfinance = 1;
+    $colomnakhirfinance = $columnawalfinance;
+    $colomnawalaccounting = $colomnakhirfinance;
+    for ($k=0; $k < $tambah1colomfinance; $k++) { 
+        $colomnawalaccounting++;
+    };
+    $spreadsheet->setActiveSheetIndex(0)
+    ->setCellValue($colomnawalaccounting.$no_colom, 'ACCOUNTING');
+
+    #column note accounting
+    $colomnakhiraccounting = $colomnawalaccounting;
+    if ($noteaccounting != null) {
+        for ($i=0; $i < $noteaccounting->totalnote; $i++) { 
+            $spreadsheet->setActiveSheetIndex(0)
+            ->setCellValue($colomnakhiraccounting.$child_no_colom, 'Note '.($i+1));
+            $colomnakhiraccounting++;
+        }
+    }else{
+        $spreadsheet->setActiveSheetIndex(0)
+        ->setCellValue($colomnakhiraccounting.$child_no_colom, '');
     }
 
 #colum autosize
@@ -104,7 +105,7 @@ $spreadsheet->getActiveSheet()->getColumnDimension('Q')->setAutoSize(true);
 $spreadsheet->getActiveSheet()->getColumnDimension('R')->setAutoSize(true);
 $spreadsheet->getActiveSheet()->getColumnDimension('S')->setAutoSize(true);
 $spreadsheet->getActiveSheet()->getColumnDimension('T')->setAutoSize(true);
-$spreadsheet->getActiveSheet()->getColumnDimension('U')->setAutoSize(true);
+// $spreadsheet->getActiveSheet()->getColumnDimension('U')->setAutoSize(true);
 // $spreadsheet->getActiveSheet()->getColumnDimension('J')->setAutoSize(true);
 
 #merge cell & colum
@@ -123,8 +124,8 @@ $spreadsheet->getActiveSheet()
     ->mergeCells('K'.$no_colom.':K'.$child_no_colom)
     ->mergeCells('L'.$no_colom.':L'.$child_no_colom)
     ->mergeCells('M'.$no_colom.':T'.$no_colom)
-    ->mergeCells('U'.$no_colom.':'.$columnawalaccounting.$no_colom)
-    ->mergeCells($colomnakhiraccounting.$no_colom.':'.$colomakhirfinance.$no_colom)
+    ->mergeCells('U'.$no_colom.':'.$columnawalfinance.$no_colom)
+    ->mergeCells($colomnawalaccounting.$no_colom.':'.$colomnakhiraccounting.$no_colom)
     // ->mergeCells('I'.$no_colom.':I'.$child_no_colom)
     // ->mergeCells('J'.$no_colom.':J'.$child_no_colom)
     ;
@@ -159,8 +160,8 @@ $spreadsheet->getActiveSheet()
             $cellToMergeJ = 'J'.$startRow.':J'.$i;
             $cellToMergeK = 'K'.$startRow.':K'.$i;
             $cellToMergeL = 'L'.$startRow.':L'.$i;
-            $cellToMergeU = 'U'.$startRow.':'.$columnawalaccounting.$i;
-            $cellToMergedinamic = $colomakhirfinance.$startRow.':'.$colomakhirfinance.$i;
+            // $cellToMergeU = 'U'.$startRow.':'.$columnawalaccounting.$i;
+            // $cellToMergedinamic = $colomakhirfinance.$startRow.':'.$colomakhirfinance.$i;
 
             $spreadsheet->getActiveSheet()->mergeCells($cellToMergeA)->getStyle($cellToMergeA)->getAlignment()->setVertical('center');
             $spreadsheet->getActiveSheet()->mergeCells($cellToMergeB)->getStyle($cellToMergeB)->getAlignment()->setVertical('center');
@@ -171,8 +172,8 @@ $spreadsheet->getActiveSheet()
             $spreadsheet->getActiveSheet()->mergeCells($cellToMergeJ)->getStyle($cellToMergeJ)->getAlignment()->setVertical('center');
             $spreadsheet->getActiveSheet()->mergeCells($cellToMergeK)->getStyle($cellToMergeK)->getAlignment()->setVertical('center');
             $spreadsheet->getActiveSheet()->mergeCells($cellToMergeL)->getStyle($cellToMergeL)->getAlignment()->setVertical('center');
-            $spreadsheet->getActiveSheet()->mergeCells($cellToMergeU)->getStyle($cellToMergeU);
-            $spreadsheet->getActiveSheet()->mergeCells($cellToMergedinamic)->getStyle($cellToMergedinamic);
+            // $spreadsheet->getActiveSheet()->mergeCells($cellToMergeU)->getStyle($cellToMergeU);
+            // $spreadsheet->getActiveSheet()->mergeCells($cellToMergedinamic)->getStyle($cellToMergedinamic);
             $startRow = -1;
         }
 
@@ -274,7 +275,7 @@ $spreadsheet->getActiveSheet()
             $worksheet->setCellValue('U'.$i, "");
         }else{
             foreach ($ceknotefinance as $key => $v) {
-                $worksheet->setCellValue($columnawalisifinance.$i, $v->deskripsi);
+                $worksheet->setCellValue($columnawalisifinance.$i, substr($v->deskripsi,19));
                 $columnawalisifinance++;
             }
         }
@@ -291,12 +292,12 @@ $spreadsheet->getActiveSheet()
         ->where('divisi',$accounting)
         ->where('id_kontrabon',$value->idkontrabon)->get();
 
-        $columnawalisiaccounting = $colomnterakhirfinance;
+        $columnawalisiaccounting = $colomnawalaccounting;
         if ($ceknoteaccounting->isEmpty()) {
-            $worksheet->setCellValue($colomnterakhirfinance.$i, "");
+            $worksheet->setCellValue($columnawalisiaccounting.$i, "");
         }else{
             foreach ($ceknoteaccounting as $key => $va) {
-                $worksheet->setCellValue($columnawalisiaccounting.$i, $va->deskripsi);
+                $worksheet->setCellValue($columnawalisiaccounting.$i, substr($va->deskripsi,19));
                 $columnawalisiaccounting++;
             }
         }

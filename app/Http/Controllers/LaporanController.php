@@ -26,6 +26,7 @@ class LaporanController extends Controller
         
         $tanggal1 = date('Y-m-d', strtotime($request->tanggal1));
         $tanggal2 = date('Y-m-d', strtotime($request->tanggal2));
+        
         $query = \DB::Table('invoices')->select('invoices.*','kontrabon.id as idkontrabon','no_kontrabon','supplier','tanggal_bayar','nominal','tanggal_bayar2','tanggal_bayar3','nominal2','nominal3')->leftjoin('kontrabon','invoices.id_kontrabon',"=",'kontrabon.id')->orderby('no_kontrabon','ASC');
         if ($request->no_kontrabon != null) {
             $query->where('kontrabon.no_kontrabon',$request->no_kontrabon);
@@ -34,22 +35,29 @@ class LaporanController extends Controller
             $query->whereRaw('date_format(kontrabon.created_at, "%Y-%m-%d") between "'.$tanggal1.'" and "'.$tanggal2.'"');
         }
 
-        $querynote = Trackingkontrabon::join('kontrabon','trackingkontrabons.id_kontrabon',"=",'kontrabon.id')
+        $querynotefinance = Trackingkontrabon::join('kontrabon','trackingkontrabons.id_kontrabon',"=",'kontrabon.id')
         ->selectRaw('count(id_kontrabon) as totalnote') ;
         if ($request->no_kontrabon != null) {
-            $querynote->where('kontrabon.no_kontrabon',$request->no_kontrabon);
+            $querynotefinance->where('kontrabon.no_kontrabon',$request->no_kontrabon);
         }
         if ($request->tanggal1 != null and $request->tanggal2 != null) {
-            $querynote->whereRaw('date_format(kontrabon.created_at, "%Y-%m-%d") between "'.$tanggal1.'" and "'.$tanggal2.'"');
+            $querynotefinance->whereRaw('date_format(kontrabon.created_at, "%Y-%m-%d") between "'.$tanggal1.'" and "'.$tanggal2.'"');
         }
-        $querynote->where('deskripsi','like',"Menambahkan Note%") ;
 
+        $querynoteaccounting = Trackingkontrabon::join('kontrabon','trackingkontrabons.id_kontrabon',"=",'kontrabon.id')
+        ->selectRaw('count(id_kontrabon) as totalnote') ;
+        if ($request->no_kontrabon != null) {
+            $querynoteaccounting->where('kontrabon.no_kontrabon',$request->no_kontrabon);
+        }
+        if ($request->tanggal1 != null and $request->tanggal2 != null) {
+            $querynoteaccounting->whereRaw('date_format(kontrabon.created_at, "%Y-%m-%d") between "'.$tanggal1.'" and "'.$tanggal2.'"');
+        }
         $divisi = collect(Divisi::all());
         $finance = $divisi->where('divisi','FINANCE')->first()->id;
         $accounting = $divisi->where('divisi','ACCOUNTING')->first()->id;
         $data = $query->get();
-        $notefinance = $querynote->where('divisi',$finance)->groupBy('id_kontrabon')->orderby('totalnote','DESC')->first();
-        $noteaccounting = $querynote->where('divisi',$accounting)->groupBy('id_kontrabon')->orderby('totalnote','DESC')->first();
+        $notefinance = $querynotefinance->where('deskripsi','like',"Menambahkan Note%")->where('divisi',$finance)->groupBy('id_kontrabon')->orderby('totalnote','DESC')->first() ;
+        $noteaccounting = $querynoteaccounting->where('deskripsi','like',"Menambahkan Note%")->where('divisi',$accounting)->groupBy('id_kontrabon')->orderby('totalnote','DESC')->first() ;
         include(app_path().'\export\report.php');
     }
 
