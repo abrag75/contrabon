@@ -203,6 +203,9 @@ class DasboardController extends Controller
         $table->addColumn('no_kontrabon', function ($row) {
             return $row->no_kontrabon ? $row->no_kontrabon : '';
         });
+        $table->addColumn('supplier', function ($row){
+            return $row->supplier ? $row->supplier : '';
+        });
         $table->addColumn('jenis', function ($row) {
             if($row->jenis == 'RM'){
                 $jenis = "Expedisi";

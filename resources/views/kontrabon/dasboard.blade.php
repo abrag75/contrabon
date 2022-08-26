@@ -154,6 +154,7 @@
             <thead>
               <tr>
               <th>No Kontrabon</th>
+              <th>Supplier</th>
               <th>Jenis Kontrabon</th>
               <th>Status</th>
               <th>Total Invoice</th>
@@ -298,6 +299,7 @@
       },
       columns: [
         {data: 'no_kontrabon', name: 'no_kontrabon'},
+        {data: 'supplier', name: 'supplier'},
         {data: 'jenis', name: 'jenis'},
         {data: 'status', name: 'status'},
         {data: 'total_invoice', name: 'total_invoice'},

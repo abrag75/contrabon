@@ -46,11 +46,12 @@ $spreadsheet->setActiveSheetIndex(0)
     ->setCellValue('R'.$child_no_colom, 'Finance-Divisi Bersngkutan')
     ->setCellValue('S'.$child_no_colom, 'Finance-Direksi')
     ->setCellValue('T'.$child_no_colom, 'Finance Bayar')
-    ->setCellValue('U'.$no_colom, 'FINANCE')
+    ->setCellValue('U'.$no_colom, 'ID SMIS')
+    ->setCellValue('V'.$no_colom, 'FINANCE')
     ;
 
     #column note finance
-    $columnawalfinance = 'U';
+    $columnawalfinance = 'V';
     if ($notefinance != null) {
         for ($i=0; $i < $notefinance->totalnote; $i++) { 
             $spreadsheet->setActiveSheetIndex(0)
@@ -124,7 +125,7 @@ $spreadsheet->getActiveSheet()
     ->mergeCells('K'.$no_colom.':K'.$child_no_colom)
     ->mergeCells('L'.$no_colom.':L'.$child_no_colom)
     ->mergeCells('M'.$no_colom.':T'.$no_colom)
-    ->mergeCells('U'.$no_colom.':'.$columnawalfinance.$no_colom)
+    ->mergeCells('V'.$no_colom.':'.$columnawalfinance.$no_colom)
     ->mergeCells($colomnawalaccounting.$no_colom.':'.$colomnakhiraccounting.$no_colom)
     // ->mergeCells('I'.$no_colom.':I'.$child_no_colom)
     // ->mergeCells('J'.$no_colom.':J'.$child_no_colom)
@@ -134,7 +135,7 @@ $spreadsheet->getActiveSheet()
 $spreadsheet->getActiveSheet()
     ->getStyle('A1:I1')->getAlignment()->setHorizontal('center');
 $spreadsheet->getActiveSheet()
-    ->getStyle('A'.$no_colom.':U'.$child_no_colom)->getAlignment()->setHorizontal('center')->setVertical('center');
+    ->getStyle('A'.$no_colom.':V'.$child_no_colom)->getAlignment()->setHorizontal('center')->setVertical('center');
 
     $worksheet = $spreadsheet->getActiveSheet();
     $i = 5;
@@ -264,15 +265,18 @@ $spreadsheet->getActiveSheet()
         }else{
             $worksheet->setCellValue('T'.$i, date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($value->waktu_pembayaran)))->getStyle('T'.$i)->getNumberFormat()->setFormatCode("dd/mm/YYYY");
         }
+
+        $worksheet->setCellValue('U'.$i, $value->idsmis);
+
         #cell note Finance
         $ceknotefinance = Trackingkontrabon::select('deskripsi')
         ->where('deskripsi','like',"Menambahkan Note%")
         ->where('divisi',$finance)
         ->where('id_kontrabon',$value->idkontrabon)->get();
 
-        $columnawalisifinance = 'U';
+        $columnawalisifinance = 'V';
         if ($ceknotefinance->isEmpty()) {
-            $worksheet->setCellValue('U'.$i, "");
+            $worksheet->setCellValue('V'.$i, "");
         }else{
             foreach ($ceknotefinance as $key => $v) {
                 $worksheet->setCellValue($columnawalisifinance.$i, substr($v->deskripsi,19));
