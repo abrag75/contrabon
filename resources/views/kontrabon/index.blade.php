@@ -116,9 +116,9 @@
                                         $kata = substr($row->note,0,25) 
                                     @endphp
                                     @if(strlen($row->note) > 25)
-                                        <a href="#" class="detailnote" data-id="{{$row->id}}" data-note = "{{$row->note}}">{{ $kata }} .....</a>
+                                        <a href="javascript:void()" class="detailnote" data-id="{{$row->id}}" data-note = "{{$row->note}}">{{ $kata }} .....</a>
                                     @else
-                                        <a href="#" class="detailnote" data-id="{{$row->id}}" data-note ="{{$row->note}}" >{{ $row->note }}</a>
+                                        <a href="javascript:void()" class="detailnote" data-id="{{$row->id}}" data-note ="{{$row->note}}" >{{ $row->note }}</a>
                                     @endif
                                 </td>
                                 <td>
