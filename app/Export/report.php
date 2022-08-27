@@ -266,7 +266,24 @@ $spreadsheet->getActiveSheet()
             $worksheet->setCellValue('T'.$i, date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($value->waktu_pembayaran)))->getStyle('T'.$i)->getNumberFormat()->setFormatCode("dd/mm/YYYY");
         }
 
-        $worksheet->setCellValue('U'.$i, $value->idsmis);
+        $idsmis = App\smis::select('idsmis')->where('id_kontrabon',$value->idkontrabon)->get();
+        if (count($idsmis) > 0) {
+            if (count($idsmis) > 1) {
+                $smisids = array();
+                foreach ($idsmis as $d => $row) {
+                    $smisids[] .= $row->idsmis;
+                }
+                $smis = implode(",",$smisids);
+            }else{
+                foreach ($idsmis as $d => $row) {
+                    $smis = $row->idsmis;
+                }
+            }
+        }else{
+            $smis = '';
+        }
+
+        $worksheet->setCellValue('U'.$i, $smis);
 
         #cell note Finance
         $ceknotefinance = Trackingkontrabon::select('deskripsi')

@@ -14,6 +14,7 @@ use App\TraceKontrabon;
 use App\Trackingkontrabon;
 use Illuminate\Http\Request;
 use App\Http\Global_function;
+use App\smis;
 use Illuminate\Database\Eloquent\Builder;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -624,7 +625,7 @@ class KontrabonController extends Controller
 
         \DB::beginTransaction();
         try {
-            $data = $cek->update(['idsmis' => $request->idsmis]);
+            $data = smis::create($request->all());
             Logskontrabon::create($logskontrabon);
             \DB::commit();
         } catch (\Throwable $th) {

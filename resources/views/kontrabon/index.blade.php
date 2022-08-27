@@ -136,7 +136,20 @@
                                     {{($row->tanggal_lunas != null) ? date('d/m/Y', strtotime($row->tanggal_lunas)) : ''}}
                                 </td>
                                 <td>
-                                    {{$row->idsmis}}
+                                    @php
+                                        $idsmis = App\smis::where('id_kontrabon',$row->id)->get();
+                                    @endphp
+                                    @if (count($idsmis) > 0)
+                                        @if (count($idsmis) > 1)
+                                            @foreach ($idsmis as $item)
+                                                {{$item->idsmis}} <br>
+                                            @endforeach
+                                        @else
+                                            @foreach ($idsmis as $item)
+                                                {{$item->idsmis}}
+                                            @endforeach
+                                        @endif    
+                                    @endif
                                 </td>
                                 <td>{{$row->remarks}}</td>
                                 <td>
