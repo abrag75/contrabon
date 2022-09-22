@@ -20,7 +20,8 @@ $spreadsheet->getActiveSheet()
 $spreadsheet->setActiveSheetIndex(0);
 
 $no_colom = 3;
-$child_no_colom = 4;
+// $child_no_colom = 4;
+$child_no_colom = 3;
 $spreadsheet->setActiveSheetIndex(0)
     ->setCellValue('A1', ' ')
     // ->setCellValue('A'.$no_colom, 'No')
@@ -112,35 +113,34 @@ $spreadsheet->getActiveSheet()->getColumnDimension('U')->setAutoSize(true);
 #merge cell & colum
 $spreadsheet->getActiveSheet()
     ->mergeCells('A1:I1')
-    ->mergeCells('A'.$no_colom.':A'.$child_no_colom)
-    ->mergeCells('B'.$no_colom.':B'.$child_no_colom)
-    ->mergeCells('C'.$no_colom.':C'.$child_no_colom)
-    ->mergeCells('D'.$no_colom.':D'.$child_no_colom)
-    ->mergeCells('E'.$no_colom.':E'.$child_no_colom)
-    ->mergeCells('F'.$no_colom.':F'.$child_no_colom)
-    ->mergeCells('G'.$no_colom.':G'.$child_no_colom)
-    ->mergeCells('H'.$no_colom.':H'.$child_no_colom)
-    ->mergeCells('I'.$no_colom.':I'.$child_no_colom)
-    ->mergeCells('J'.$no_colom.':J'.$child_no_colom)
-    ->mergeCells('K'.$no_colom.':K'.$child_no_colom)
-    ->mergeCells('L'.$no_colom.':L'.$child_no_colom)
-    ->mergeCells('M'.$no_colom.':M'.$child_no_colom)
+    // ->mergeCells('A'.$no_colom.':A'.$child_no_colom)
+    // ->mergeCells('B'.$no_colom.':B'.$child_no_colom)
+    // ->mergeCells('C'.$no_colom.':C'.$child_no_colom)
+    // ->mergeCells('D'.$no_colom.':D'.$child_no_colom)
+    // ->mergeCells('E'.$no_colom.':E'.$child_no_colom)
+    // ->mergeCells('F'.$no_colom.':F'.$child_no_colom)
+    // ->mergeCells('G'.$no_colom.':G'.$child_no_colom)
+    // ->mergeCells('H'.$no_colom.':H'.$child_no_colom)
+    // ->mergeCells('I'.$no_colom.':I'.$child_no_colom)
+    // ->mergeCells('J'.$no_colom.':J'.$child_no_colom)
+    // ->mergeCells('K'.$no_colom.':K'.$child_no_colom)
+    // ->mergeCells('L'.$no_colom.':L'.$child_no_colom)
+    // ->mergeCells('M'.$no_colom.':M'.$child_no_colom)
     // ->mergeCells('N'.$no_colom.':U'.$no_colom)
-    ->mergeCells('N'.$no_colom.':N'.$child_no_colom)
-    ->mergeCells('O'.$no_colom.':O'.$child_no_colom)
-    ->mergeCells('P'.$no_colom.':P'.$child_no_colom)
-    ->mergeCells('Q'.$no_colom.':Q'.$child_no_colom)
-    ->mergeCells('R'.$no_colom.':R'.$child_no_colom)
-    ->mergeCells('S'.$no_colom.':S'.$child_no_colom)
-    ->mergeCells('T'.$no_colom.':T'.$child_no_colom)
-    ->mergeCells('U'.$no_colom.':U'.$child_no_colom)
-    ->mergeCells('V'.$no_colom.':V'.$child_no_colom)
+    // ->mergeCells('N'.$no_colom.':N'.$child_no_colom)
+    // ->mergeCells('O'.$no_colom.':O'.$child_no_colom)
+    // ->mergeCells('P'.$no_colom.':P'.$child_no_colom)
+    // ->mergeCells('Q'.$no_colom.':Q'.$child_no_colom)
+    // ->mergeCells('R'.$no_colom.':R'.$child_no_colom)
+    // ->mergeCells('S'.$no_colom.':S'.$child_no_colom)
+    // ->mergeCells('T'.$no_colom.':T'.$child_no_colom)
+    // ->mergeCells('U'.$no_colom.':U'.$child_no_colom)
+    // ->mergeCells('V'.$no_colom.':V'.$child_no_colom)
     // ->mergeCells('W'.$no_colom.':'.$columnawalfinance.$no_colom)
     // ->mergeCells($colomnawalaccounting.$no_colom.':'.$colomnakhiraccounting.$no_colom)
     // ->mergeCells('I'.$no_colom.':I'.$child_no_colom)
     // ->mergeCells('J'.$no_colom.':J'.$child_no_colom)
     ;
-
 #Set Horizontal center text
 $spreadsheet->getActiveSheet()
     ->getStyle('A1:I1')->getAlignment()->setHorizontal('center');
@@ -148,8 +148,8 @@ $spreadsheet->getActiveSheet()
     ->getStyle('A'.$no_colom.':W'.$child_no_colom)->getAlignment()->setHorizontal('center')->setVertical('center');
 
     $worksheet = $spreadsheet->getActiveSheet();
-    $i = 5;
-    $start = 5;
+    $i = 4;
+    $start = 4;
     $startRow = -1;
     $previousKey = '';
 
@@ -200,12 +200,17 @@ $spreadsheet->getActiveSheet()
         $worksheet->setCellValue('C'.$i, $value->supplier);
         $worksheet->setCellValue('D'.$i, $value->jeniskontrabon);
         $worksheet->setCellValue('E'.$i, $value->no_invoice);
-        if ($value->flag_split > 0) {
+        if ($value->status == 10) {
             $nominalinvoice = 0;
-            $statusbayar = 'Invoice tidak ada di kontrabon ini, '.$value->remarks;
+            $statusbayar = 'Batal';
         }else{
-            $nominalinvoice = $value->nominal_invoice;
-            $statusbayar = ($value->status_bayar == '1') ? 'Lunas':'Belum Lunas';
+            if ($value->flag_split > 0) {
+                $nominalinvoice = 0;
+                $statusbayar = 'Invoice tidak ada di kontrabon ini, '.$value->remarks;
+            }else{
+                $nominalinvoice = $value->nominal_invoice;
+                $statusbayar = ($value->status_bayar == '1') ? 'Lunas':'Belum Lunas';
+            }
         }
         $worksheet->setCellValue('F'.$i, $nominalinvoice)->getStyle('F'.$i)->getNumberFormat()->setFormatCode('#,###');
         $worksheet->setCellValue('G'.$i, $statusbayar);
