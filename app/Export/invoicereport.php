@@ -52,7 +52,7 @@ $spreadsheet->setActiveSheetIndex(0)
     ->setCellValue('A'.$no_colom, 'No')
     ->setCellValue('B'.$no_colom, 'Tgl Faktur')
     ->setCellValue('C'.$no_colom, 'No Faktur')
-    ->setCellValue('F'.$no_colom, 'Nilai');
+    ->setCellValue('E'.$no_colom, 'Nilai');
 
 #set border top bottom\
 $worksheet->getStyle("A".$no_colom.":G".$no_colom)->getBorders()->getTop()->setBorderStyle(Border::BORDER_THICK);
@@ -64,7 +64,7 @@ $worksheet->getRowDimension($no_colom)->setRowHeight(30);
 #align top
 $worksheet->getStyle("A".$no_colom.":G".$no_colom)->getAlignment()->setVertical('top');
 if (count($data) > 0) {
-    $worksheet->setCellValue('G2', $data[0]->kontrabon->no_kontrabon);
+    $worksheet->setCellValue('G2', $data[0]->kontrabon->no_kontrabon)->getStyle('G2')->getAlignment()->setHorizontal('right');
     $worksheet->setCellValue('G3', date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($data[0]->kontrabon->created_at)))->getStyle('G3')->getNumberFormat()->setFormatCode("dd/mm/YYYY");
     #supplier
     $worksheet->setCellValue('B7', $data[0]->kontrabon->supplier);
@@ -91,30 +91,33 @@ foreach ($data as $key => $value) {
     $worksheet->setCellValue('B'.$no_isicolom, date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($value->tgl_faktur)))->getStyle('B'.$no_isicolom)->getNumberFormat()->setFormatCode("dd/mm/YYYY");
     $worksheet->setCellValue('C'.$no_isicolom, $value->no_invoice);
     $worksheet->setCellValue('F'.$no_isicolom, $value->nominal_invoice)->getStyle('F'.$no_isicolom)->getNumberFormat()->setFormatCode('#,##0');
+    $worksheet->mergeCells('F'.$no_isicolom.':G'.$no_isicolom);
     $no_isicolom++;
 }
 }
 #Total Rp
 $no_total = $no_isicolom+1;
-$worksheet->setCellValue('F'.$no_total, 'Total Rp.');
-$worksheet->setCellValue('G'.$no_total, '=sum(F9:F'.$no_isicolom.')')->getStyle('G'.$no_total)->getNumberFormat()->setFormatCode('#,##0');
-
+$worksheet->setCellValue('E'.$no_total, 'Total Rp.');
+$worksheet->mergeCells('F'.$no_total.':G'.$no_total)->getStyle('F'.$no_total.':G'.$no_total)->getAlignment()->setHorizontal('right');
+$worksheet->setCellValue('F'.$no_total, '=sum(F9:F'.$no_isicolom.')')->getStyle('F'.$no_total)->getNumberFormat()->setFormatCode('#,##0');
 #lain-lain
 $no_lain = $no_total+2;
 $worksheet->setCellValue('A'.$no_lain, 'Lain-lain');
 $worksheet->setCellValue('A'.($no_lain+1), '1');
+$worksheet->mergeCells('F'.($no_lain+1).':G'.($no_lain+1))->getStyle('F'.($no_lain+1).':G'.($no_lain+1))->getAlignment()->setHorizontal('right');
 
 $worksheet->mergeCells('A'.$no_lain.':B'.$no_lain);
 
 #Total tambah
-$worksheet->setCellValue('F'.($no_lain+2), 'Total Rp.');
-$worksheet->setCellValue('G'.($no_lain+2), '=sum(F'.($no_lain+1).')');
+$worksheet->setCellValue('E'.($no_lain+2), 'Total Rp.');
+$worksheet->setCellValue('F'.($no_lain+2), '=sum(F'.($no_lain+1).')');
+$worksheet->mergeCells('F'.($no_lain+2).':G'.($no_lain+2))->getStyle('F'.($no_lain+2).':G'.($no_lain+2))->getAlignment()->setHorizontal('right');
 
 #total All
 $no_totalall = $no_lain+2;
-$worksheet->setCellValue('F'.($no_totalall+2), 'TOTAL');
-$worksheet->setCellValue('G'.($no_totalall+2), '=G'.$no_total.'+G'.($no_lain+2))->getStyle('G'.($no_totalall+2))->getNumberFormat()->setFormatCode('#,##0');
-
+$worksheet->setCellValue('E'.($no_totalall+2), 'TOTAL');
+$worksheet->setCellValue('F'.($no_totalall+2), '=F'.$no_total.'+G'.($no_lain+2))->getStyle('F'.($no_totalall+2))->getNumberFormat()->setFormatCode('#,##0');
+$worksheet->mergeCells('F'.($no_totalall+2).':G'.($no_totalall+2))->getStyle('F'.($no_totalall+2).':G'.($no_totalall+2))->getAlignment()->setHorizontal('right');
 #set hight cell
 $worksheet->getRowDimension($no_totalall+2)->setRowHeight(30);
 
@@ -132,6 +135,7 @@ $worksheet->setCellValue('A'.($no_acc+4), 'Acc :');
 $worksheet->setCellValue('A'.($no_acc+6), 'Acc :');
 
 #colum autosize
+$worksheet->getColumnDimension('A')->setAutoSize(true);
 $worksheet->getColumnDimension('B')->setAutoSize(true);
 // $worksheet->getColumnDimension('C')->setAutoSize(true);
 $worksheet->getColumnDimension('F')->setAutoSize(true);
