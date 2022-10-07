@@ -162,10 +162,10 @@ $spreadsheet->getActiveSheet()
         $nextKey = isset($data[$key+1]) ? $data[$key+1]->no_kontrabon : null;
 
         if($i >= $startRow && (($previousKey <> $nextKey) || ($nextKey == null))){
-            $cellToMergeA = 'A'.$startRow.':A'.$i;
-            $cellToMergeB = 'B'.$startRow.':B'.$i;
-            $cellToMergeC = 'C'.$startRow.':C'.$i;
-            $cellToMergeD = 'D'.$startRow.':D'.$i;
+            // $cellToMergeA = 'A'.$startRow.':A'.$i;
+            // $cellToMergeB = 'B'.$startRow.':B'.$i;
+            // $cellToMergeC = 'C'.$startRow.':C'.$i;
+            // $cellToMergeD = 'D'.$startRow.':D'.$i;
             $cellToMergeH = 'H'.$startRow.':H'.$i;
             $cellToMergeI = 'I'.$startRow.':I'.$i;
             $cellToMergeJ = 'J'.$startRow.':J'.$i;
@@ -177,10 +177,10 @@ $spreadsheet->getActiveSheet()
             // $cellToMergeU = 'U'.$startRow.':'.$columnawalaccounting.$i;
             // $cellToMergedinamic = $colomakhirfinance.$startRow.':'.$colomakhirfinance.$i;
 
-            $spreadsheet->getActiveSheet()->mergeCells($cellToMergeA)->getStyle($cellToMergeA)->getAlignment()->setVertical('center');
-            $spreadsheet->getActiveSheet()->mergeCells($cellToMergeB)->getStyle($cellToMergeB)->getAlignment()->setVertical('center');
-            $spreadsheet->getActiveSheet()->mergeCells($cellToMergeC)->getStyle($cellToMergeC)->getAlignment()->setVertical('center');
-            $spreadsheet->getActiveSheet()->mergeCells($cellToMergeD)->getStyle($cellToMergeD)->getAlignment()->setVertical('center');
+            // $spreadsheet->getActiveSheet()->mergeCells($cellToMergeA)->getStyle($cellToMergeA)->getAlignment()->setVertical('center');
+            // $spreadsheet->getActiveSheet()->mergeCells($cellToMergeB)->getStyle($cellToMergeB)->getAlignment()->setVertical('center');
+            // $spreadsheet->getActiveSheet()->mergeCells($cellToMergeC)->getStyle($cellToMergeC)->getAlignment()->setVertical('center');
+            // $spreadsheet->getActiveSheet()->mergeCells($cellToMergeD)->getStyle($cellToMergeD)->getAlignment()->setVertical('center');
             $spreadsheet->getActiveSheet()->mergeCells($cellToMergeH)->getStyle($cellToMergeH)->getAlignment()->setVertical('center');
             $spreadsheet->getActiveSheet()->mergeCells($cellToMergeI)->getStyle($cellToMergeI)->getAlignment()->setVertical('center');
             $spreadsheet->getActiveSheet()->mergeCells($cellToMergeJ)->getStyle($cellToMergeJ)->getAlignment()->setVertical('center');
