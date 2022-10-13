@@ -153,8 +153,10 @@
                                     @endphp
                                     @if ($row->flag_split > 0)
                                         Invoice ini sudah tidak ada di kontrabon ini
-                                    @else   
-                                        @if($cekinvoice->status > 0 and $row->status_bayar == null)
+                                    @else
+                                        @if($kontrabon->status == 2)
+                                        Sedang Menunggu Acc Manager
+                                        @elseif($cekinvoice->status > 0 and $row->status_bayar == null)
                                         Invoice telah di berikan ke divisi {{$divisi->divisi ?? ''}}
                                         @elseif($cekinvoice->status > 0 and $row->status_bayar != null)
                                         Invoice Sudah Lunas
@@ -177,9 +179,11 @@
                                             $divisi = App\Divisi::where('id',Auth::User()->id_divisi)->first();
                                             $kontrabon = App\Kontrabon::where('id',$row->id_kontrabon)->first();
                                             @endphp
-                                            @if($row->divisi_to == Auth::User()->id_divisi and $row->status_invoice != 1)
-                                                @if($row->status != 2 and $row->status_bayar == null)
-                                                    <button type="button" class="btn btn-primary teruskan" data-id="{{$row->id}}">Teruskan</button>
+                                            @if($kontrabon->status !=2)
+                                                @if($row->divisi_to == Auth::User()->id_divisi and $row->status_invoice != 1)
+                                                    @if($row->status != 2 and $row->status_bayar == null)
+                                                        <button type="button" class="btn btn-primary teruskan" data-id="{{$row->id}}">Teruskan</button>
+                                                    @endif
                                                 @endif
                                             @endif
                                             @can('bayar_invoice')
