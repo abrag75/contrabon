@@ -102,21 +102,35 @@ $worksheet->mergeCells('F'.$no_total.':G'.$no_total)->getStyle('F'.$no_total.':G
 $worksheet->setCellValue('F'.$no_total, '=sum(F9:F'.$no_isicolom.')')->getStyle('F'.$no_total)->getNumberFormat()->setFormatCode('#,##0');
 #lain-lain
 $no_lain = $no_total+2;
-$worksheet->setCellValue('A'.$no_lain, 'Lain-lain');
-$worksheet->setCellValue('A'.($no_lain+1), '1');
-$worksheet->mergeCells('F'.($no_lain+1).':G'.($no_lain+1))->getStyle('F'.($no_lain+1).':G'.($no_lain+1))->getAlignment()->setHorizontal('right');
-
+$baris = 1;
 $worksheet->mergeCells('A'.$no_lain.':B'.$no_lain);
-
+$worksheet->setCellValue('A'.$no_lain, 'Lain-lain');
+if (count($additional) > 0) {
+    foreach ($additional as $key => $value) {
+        $worksheet->setCellValue('A'.($no_lain+$baris), $baris.'. '.$value->keterangan);
+        $worksheet->mergeCells('A'.($no_lain+$baris).':D'.($no_lain+$baris))->getStyle('A'.($no_lain+$baris).':D'.($no_lain+$baris));
+        if ($value->param_regex != null) {
+            $regex = '-';
+        }else{
+            $regex = '';
+        }
+        $worksheet->setCellValue('F'.($no_lain+$baris), $regex.$value->nominal_addition)->getStyle('F'.($no_lain+$baris))->getNumberFormat()->setFormatCode('#,##0');
+        $worksheet->mergeCells('F'.($no_lain+$baris).':G'.($no_lain+$baris))->getStyle('F'.($no_lain+$baris).':G'.($no_lain+$baris))->getAlignment()->setHorizontal('right');
+        $baris++;
+    }
+}else{
+    $worksheet->setCellValue('A'.($no_lain+1), '1');
+    $worksheet->mergeCells('F'.($no_lain+1).':G'.($no_lain+1))->getStyle('F'.($no_lain+1).':G'.($no_lain+1))->getAlignment()->setHorizontal('right');
+}
 #Total tambah
-$worksheet->setCellValue('E'.($no_lain+2), 'Total Rp.');
-$worksheet->setCellValue('F'.($no_lain+2), '=sum(F'.($no_lain+1).')');
-$worksheet->mergeCells('F'.($no_lain+2).':G'.($no_lain+2))->getStyle('F'.($no_lain+2).':G'.($no_lain+2))->getAlignment()->setHorizontal('right');
+$worksheet->setCellValue('E'.($no_lain+$baris), 'Total Rp.');
+$worksheet->setCellValue('F'.($no_lain+$baris), '=sum(F'.($no_lain+1).':F'.($no_lain+$baris-1).')')->getStyle('F'.($no_lain+$baris))->getNumberFormat()->setFormatCode('#,##0');;
+$worksheet->mergeCells('F'.($no_lain+$baris).':G'.($no_lain+$baris))->getStyle('F'.($no_lain+$baris).':G'.($no_lain+$baris))->getAlignment()->setHorizontal('right');
 
 #total All
-$no_totalall = $no_lain+2;
+$no_totalall = $no_lain+$baris;
 $worksheet->setCellValue('E'.($no_totalall+2), 'TOTAL');
-$worksheet->setCellValue('F'.($no_totalall+2), '=F'.$no_total.'+G'.($no_lain+2))->getStyle('F'.($no_totalall+2))->getNumberFormat()->setFormatCode('#,##0');
+$worksheet->setCellValue('F'.($no_totalall+2), '=F'.$no_total.'+F'.($no_lain+$baris))->getStyle('F'.($no_totalall+2))->getNumberFormat()->setFormatCode('#,##0');
 $worksheet->mergeCells('F'.($no_totalall+2).':G'.($no_totalall+2))->getStyle('F'.($no_totalall+2).':G'.($no_totalall+2))->getAlignment()->setHorizontal('right');
 #set hight cell
 $worksheet->getRowDimension($no_totalall+2)->setRowHeight(30);

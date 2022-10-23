@@ -6,6 +6,7 @@
 @section('css')
 <link rel="stylesheet" type="text/css" href="{{asset('plugins/jquery-ui/jquery-ui.theme.min.css')}}">
 <link rel="stylesheet" type="text/css" href="{{asset('plugins/jquery-ui/jquery-ui.min.css')}}">
+<link rel="stylesheet" type="text/css" href="{{asset('public/plugins/toastr/toastr.min.css')}}">
 {{-- <link rel="stylesheet" type="text/css" href="{{asset('plugins/datatables/dataTables.checkboxes.css')}}"> --}}
 @endsection
 
@@ -63,12 +64,15 @@
                               <th>Jenis Suplier</th>
                               <th>Nama Suplier</th>
                               <th>Jumlah Tagihan</th>
+                              <th>Tambahan</th>
+                              <th>Total Tagihan</th>
                               <th>Note</th>
                               <th>Tanggal Bayar</th>
                               <th>Tanggal Lunas</th>
                               <th>ID smis</th>
                               <th>Reff</th>
                               <th>Invoice</th>
+                              <th>Status</th>
                               <th></th>
                             </tr>
                         </thead>
@@ -79,9 +83,10 @@
                             <tr>
                                 {{-- <td>{{$no++}}</td> --}}
                                 @php
-                                    $cek = App\Invoice::where('id_kontrabon', $row->id);
+                                    // $cek = App\Invoice::where('id_kontrabon', $row->id);
 
-                                    $cekallinvoice = $cek->where('divisi_from',Auth::User()->id_divisi)->where('status_invoice',"!=",'1')->where('flag_split',0)->get();
+                                    // $cekallinvoice = $cek->where('divisi_from',Auth::User()->id_divisi)->where('status_invoice',"!=",'1')->where('flag_split',0)->get();
+                                    $cekallinvoice = $row->invoice->where('divisi_from',Auth::User()->id_divisi)->where('status_invoice',"!=",'1')->where('flag_split',0);
                                 @endphp
                                 <td>
                                     @if($row->status < 5)
@@ -91,7 +96,7 @@
                                     @endif
                                 </td>
                                 <td><a href="{{route('tracking.kontrabon', $row->no_kontrabon)}}">{{$row->no_kontrabon}}</a></td>
-                                <td>{{date('d/m/Y', strtotime($row->created_at))}}</td>
+                                <td>{{date('d/m/Y', strtotime($row->tanggal))}}</td>
                                 <td>
                                     @if($row->jenis == 'RM')
                                     Expedisi
@@ -103,22 +108,51 @@
                                 </td>
                                 <td>{{$row->supplier}}</td>
                                 <td>
-                                    @php 
-                                        $jmltagihan = App\Invoice::where('id_kontrabon',$row->id)->where('flag_split',0)->sum('nominal_invoice');
-                                    @endphp
-                                    {{number_format($jmltagihan)}}
+                                    <input type="hidden" class="totalkontrabon{{$row->id}}" value="{{$row->invoice->where('flag_split',0)->sum('nominal_invoice')}}">
+                                    {{number_format($row->invoice->where('flag_split',0)->sum('nominal_invoice'))}}
                                 </td>
-                                @php 
+                                <td class="totaltambah{{$row->id}}">
+                                    @php
+                                        $total = 0;
+                                    @endphp
+                                    @if(!$row->additional->isEmpty())
+                                        @foreach ($row->additional as $item)
+                                            @if ($item->param_regex != null)
+                                                @php
+                                                    $total -= $item->nominal_addition;
+                                                @endphp
+                                            @else
+                                                @php
+                                                    $total += $item->nominal_addition;
+                                                @endphp
+                                            @endif
+                                        @endforeach
+                                    @else
+                                        @php
+                                            $total = 0;
+                                        @endphp
+                                    @endif
+                                    {{ number_format($total) }}
+                                </td>
+                                <td class="grandtotal{{$row->id}}">
+                                    @php
+                                        $nominal_kontrabon = $row->invoice->where('flag_split',0)->sum('nominal_invoice');
+                                        $total_tambahan = $total;
+                                        $total_kontrabon = $nominal_kontrabon + $total_tambahan;
+                                    @endphp
+                                    {{ number_format($total_kontrabon) }}
+                                </td>
+                                {{-- @php 
                                 $countinvoice = App\Invoice::where('id_kontrabon',$row->id)->count();
-                                @endphp
+                                @endphp --}}
                                 <td>
                                     @php
                                         $kata = substr($row->note,0,25) 
                                     @endphp
                                     @if(strlen($row->note) > 25)
-                                        <a href="javascript:void()" class="detailnote" data-id="{{$row->id}}" data-note = "{{$row->note}}">{{ $kata }} .....</a>
+                                        <a href="javascript:void(0)" class="detailnote" data-id="{{$row->id}}" data-note = "{{$row->note}}">{{ $kata }} .....</a>
                                     @else
-                                        <a href="javascript:void()" class="detailnote" data-id="{{$row->id}}" data-note ="{{$row->note}}" >{{ $row->note }}</a>
+                                        <a href="javascript:void(0)" class="detailnote" data-id="{{$row->id}}" data-note ="{{$row->note}}" >{{ $row->note }}</a>
                                     @endif
                                 </td>
                                 <td>
@@ -136,29 +170,66 @@
                                     {{($row->tanggal_lunas != null) ? date('d/m/Y', strtotime($row->tanggal_lunas)) : ''}}
                                 </td>
                                 <td>
-                                    @php
-                                        $idsmis = App\smis::where('id_kontrabon',$row->id)->get();
-                                    @endphp
-                                    @if (count($idsmis) > 0)
-                                        @if (count($idsmis) > 1)
-                                            @foreach ($idsmis as $item)
-                                                {{$item->idsmis}} <br>
-                                            @endforeach
-                                        @else
-                                            @foreach ($idsmis as $item)
+                                    @if(!$row->smis->isEmpty())
+                                        @if (count($row->smis) > 0)
+                                            @foreach ($row->smis as $item)
                                                 {{$item->idsmis}}
                                             @endforeach
-                                        @endif    
+                                        @else
+                                            @foreach ($row->smis as $item)
+                                                {{$item->idsmis}} <br>
+                                            @endforeach
+                                        @endif
                                     @endif
                                 </td>
                                 <td>{{$row->remarks}}</td>
                                 <td>
                                     @php
-                                        $invoicehidden = App\Invoice::select('no_invoice')->where('id_kontrabon', $row->id)->where('flag_split',0)->get();
+                                        // $invoicehidden = App\Invoice::select('no_invoice')->where('id_kontrabon', $row->id)->where('flag_split',0)->get();
+                                        $invoicehidden = $row->invoice->where('flag_split',0);
                                     @endphp
                                     @foreach ($invoicehidden as $item => $inv)
                                         {{$inv->no_invoice}}
                                     @endforeach
+                                </td>
+                                <td>
+                                    @php
+                                        $cekallinvoicereceipt = $row->invoice->where('status_invoice',2)->whereNotNull('tgl_from')->where('flag_split',0);
+                                        $cekallinvoicenoreceipt = $row->invoice->where('status_invoice',1)->where('flag_split',0);
+                                    @endphp
+                                        @switch($row->status)
+                                            @case(0)
+                                                Draff
+                                                @break
+                                            @case(1)
+                                            @case(3)
+                                                @if (count($cekallinvoicereceipt) > 0)   
+                                                    {{ count($cekallinvoicereceipt) }} Invoice sudah di terima oleh 
+                                                    {{ $namadivisi->where('id', $cekallinvoicereceipt->first()->divisi_to)->first()->divisi }}
+                                                @endif
+                                                    <br>
+                                                @if (count($cekallinvoicenoreceipt) > 0)
+                                                    {{ count($cekallinvoicenoreceipt) }} Invoice menunggu di terima oleh 
+                                                    {{ $namadivisi->where('id', $cekallinvoicenoreceipt->first()->divisi_to)->first()->divisi }}
+                                                @endif
+                                                @break
+                                            @case(2)
+                                                Menunggu Acc Manager
+                                                @break
+                                            @case(4)
+                                                Menunggu Acc Directur
+                                                @break
+                                            @case(5)
+                                                Acc Directur
+                                                @break
+                                            @case(6)
+                                                Selesai
+                                                @break
+                                            @case(10)
+                                                Batal
+                                                @break
+                                            @default
+                                        @endswitch  
                                 </td>
                                 <td>
                                     <div class="form-group">
@@ -175,8 +246,7 @@
 
                                             @can('tambah_contrabon')
 
-                                                {{-- <button type="button" class="btn btn-sm btn-success update" data-id="{{$row->id}}">Update</button> --}}
-                                                @if($countinvoice > 0)
+                                                @if(count($row->invoice) > 0)
                                                 <button type="button" class="btn btn-sm btn-primary teruskan" data-id="{{$row->id}}">Teruskan</button>
                                                 @endif
                                                 <button type="button" class="btn btn-sm btn-danger delete" data-id="{{$row->id}}">Hapus</button>
@@ -189,15 +259,21 @@
                                         
                                         $totalinvoice = count($cekallinvoice);
 
-                                        $cekreceipt = App\Invoice::where('id_kontrabon', $row->id);
+                                        $cekreceipt = $row->invoice;
+                                        // App\Invoice::where('id_kontrabon', $row->id);
 
-                                        $cekallinvoicereceipt = $cekreceipt->where('divisi_to',Auth::User()->id_divisi)->where('status_invoice',1)->whereNotNull('tgl_from')->get();
+                                        // $cekallinvoicereceipt = $cekreceipt->where('divisi_to',Auth::User()->id_divisi)->where('status_invoice',1)->whereNotNull('tgl_from')->get();
+                                        $cekallinvoicereceipt = $cekreceipt->where('divisi_to',Auth::User()->id_divisi)->where('status_invoice',1)->whereNotNull('tgl_from');
 
                                         $totalinvoicereceipt = count($cekallinvoicereceipt);
 
-                                        $cekstatusbayar = App\Invoice::where('id_kontrabon', $row->id)->where('status_bayar',1)->get();
+                                        // $cekstatusbayar = App\Invoice::where('id_kontrabon', $row->id)->where('status_bayar',1)->get();
+                                        $cekstatusbayar = $row->invoice->where('status_bayar',1);
 
-                                        $ceksemuainvoice = App\Invoice::where('id_kontrabon', $row->id)->get();
+                                        // $ceksemuainvoice = App\Invoice::where('id_kontrabon', $row->id)->get();
+                                        $ceksemuainvoice = $row->invoice;
+
+                                        $countinvoice = count($row->invoice);
 
                                         if (count($cekstatusbayar) == count($ceksemuainvoice)) {
                                             $statusbayar = 1;
@@ -237,9 +313,6 @@
 
                                                 @endcan
 
-                                                {{-- @if($totalinvoice == count($ceksemuainvoice))
-                                                @endif --}}
-
                                                 @can('acc_manager')
                                                     @if($row->status == 1)
                                                         <button type="button" class="btn btn-sm btn-primary acc_manager" data-id="{{$row->id}}">Acc</button>
@@ -275,7 +348,7 @@
 
                                         @endif
                                         @endif
-                                        @if($countinvoice > 0)
+                                        @if(count($row->invoice) > 0)
                                             @can('menu_download')
                                                 <button type="button" class="btn btn-sm btn-secondary download" data-id="{{$row->id}}">Download</button>
                                             @endcan
@@ -283,16 +356,20 @@
                                     </div>
                                     </div>
                                     &nbsp;
-                                    @if ($row->status < 2)
-                                        @if(count($cekallinvoice) > 1)
-                                        <div class="form-group">
-                                            <div class="btn-group">
-                                                <button type="button" class="btn btn-sm bg-gradient-teal split" data-id="{{$row->id}}">Split</button>
-                                            </div>
+                                    <div class="form-group">
+                                        <div class="btn-group">
+                                            @if ($row->status < 2)
+                                                @if(count($cekallinvoice) > 1)
+                                                    <button type="button" class="btn btn-sm bg-gradient-teal split" data-id="{{$row->id}}">Split</button>
+                                                @endif
+                                            @endif
+                                            @if ($row->status < 4)
+                                                @if(count($cekallinvoice) > 0)
+                                                    <button type="button" class="btn btn-sm bg-gradient-yellow additional" data-id="{{$row->id}}">Tambahan</button>
+                                                @endif
+                                            @endif
                                         </div>
-                                        @endif
-                                        
-                                    @endif
+                                    </div> 
                                 </td>
                             </tr>
                             @endforeach
@@ -890,6 +967,95 @@
 </div>
 <!-- end modal -->
 
+<!-- Modal Additional -->
+<div class="modal fade" id="modal-additional" style="display: none;" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Tambahan Lainnya</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <!-- form start -->
+                <div class="modal-body">
+                    <div class="card card-info">
+                        <div class="card-header">
+                            <h3 class="card-title">Tambahan</h3>
+                        </div>
+                        <!-- /.card-header -->
+                        <div class="card-body">
+                            <form id="form-additional">
+                            <input type="hidden" name="id_kontrabon" id="id_kontrabonadditional">
+                            <input type="hidden" name="id" id="id_additional">
+                            <div id="input-additional" style="display: none">
+                                <div class="form-group row">
+                                    <label for="keterangan" class="col-form-label">Tambahan</label>
+                                    <input type="text" name="keterangan" class="form-control" id="additionalkontrabon" placeholder="Masukan Keterangan" autocomplete="off">
+                                </div> 
+                                <div class="form-group row">
+                                    <label for="idsmis" class="col-form-label">Nominal</label>
+                                    <input type="text" name="nominal_addition" class="form-control input" id="nominal_additional" placeholder="Masukan Nominal angka" autocomplete="off">
+                                </div>
+                                <div class="form-group row">
+                                    <div class="alert alert-default-info alert-dismissable">
+                                        <small>
+                                            <p><b>Penting</b></p>
+                                            <p>
+                                                <ol>
+                                                    <li>
+                                                        Untuk Mengurangi nominal kontrabon, harap masukan tanda minus, di depan nominal angka
+                                                    </li>
+                                                    <li>
+                                                        jika akan menambah nominal kontrabon harap jangan masukan tanda plus, berikan nominal angka biasa saja
+                                                    </li>
+                                                </ol>
+                                            </p>
+                                        </small>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="btn btn-sm bg-gradient-blue simpan-additional"> Simpan</div>
+                                </div>
+                            </div>
+                            </form>
+                            <div class="form-group row">
+                                <div class="btn btn-sm bg-gradient-blue tambah"> Tambah</div>
+                                <div class="btn btn-sm bg-gradient-blue sembunyikan" style="display: none"> Sembunyikan</div>
+                            </div>
+                            <div class=" table-responsive">
+                                <table class="table table-bordered">
+                                    <thead>
+                                        <th>keterangan</th>
+                                        <th>Nominal</th>
+                                    </thead>
+                                    <tbody id="table-body">
+                                        <tr>
+                                            <td colspan="2" style="text-align: center">Tidak ada data</td>
+                                        </tr>
+                                    </tbody>
+                                    <tfoot>
+                                        <td>Total</td>
+                                        <td id="table-total"></td>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+                        <!-- /.card-body -->
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-between">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                    {{-- <button type="submit" class="btn btn-info idsmis_simpan">Simpan</button> --}}
+                </div>
+            {{-- </form> --}}
+        </div>
+        <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+</div>
+<!-- end modal -->
+
 <div style="display:none;">
     <div id="url">{{url('kontrabon/edit/')}}</div>
     <div id="urldelete">{{url('kontrabon/delete/')}}</div>
@@ -904,6 +1070,8 @@
     <div id="urlinvoicedownload">{{url('kontrabon/data/invoice')}}</div>
     <div id="urlsuggestion">{{url('kontrabon/name/suplier')}}</div>
     <div id="urlnote">{{url('kontrabon/note')}}</div>
+    <div id="urladditional">{{route('additional.store')}}</div>
+    <div id="urladditionalshow">{{route('additional.display')}}</div>
 </div>
 
 @endsection
@@ -913,5 +1081,6 @@
 {{-- <script type="text/javascript" src="{{asset('plugins/datatables/js/dataTables.checkboxes.js')}}"></script> --}}
 <script src="{{asset('plugins/datatables/dataTables.buttons.min.js')}}"></script>
 <script src="{{asset('plugins/datatables/dataTables.select.min.js')}}"></script>
+<script src="{{asset('public/plugins/toastr/toastr.min.js')}}"></script>
 <script type="text/javascript" src="{{asset('dist/js/kontrabon.js')}}"></script>
 @endsection

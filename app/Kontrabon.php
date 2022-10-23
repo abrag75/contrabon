@@ -40,11 +40,21 @@ class Kontrabon extends Model
 
     public function trace_kontrabon()
     {
-        return $this->belongsTo(TraceKontrabon::class);
+        return $this->hasMany(TraceKontrabon::class, 'id_kontrabon','id');
     }
 
     public function invoice()
     {
         return $this->hasMany(Invoice::class, 'id_kontrabon','id');
+    }
+
+    public function smis()
+    {
+        return $this->hasMany(smis::class, 'id_kontrabon','id');
+    }
+
+    public function additional()
+    {
+        return $this->hasMany(Addition::class, 'id_kontrabon','id');
     }
 }

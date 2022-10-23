@@ -124,22 +124,36 @@
                 </a>
               </li>
               @endcan
-              @can('menu_acc_CB')
+              {{-- @can('menu_acc_CB') --}}
               <li class="nav-item">
                 <a href="{{route('kontrabon.acc')}}" class="nav-link">
                   <i class="far fa-circle nav-icon"></i>
-                  <p>Acc</p>
+                  <p>Acc Manager</p>
                 </a>
               </li>
-              @endcan
-              @can('menu_CB_komplit')
+              {{-- @endcan --}}
+              <li class="nav-item">
+                <a href="{{route('Acckontrabon.acc.direct')}}" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>Acc Directur</p>
+                </a>
+              </li>
+              {{-- @can('menu_CB_komplit') --}}
               <li class="nav-item">
                 <a href="{{route('kontrabon.complete')}}" class="nav-link">
                   <i class="far fa-circle nav-icon"></i>
                   <p>Komplit</p>
                 </a>
               </li>
-              @endcan
+              {{-- @endcan --}}
+              {{-- @can('menu_CB_komplit') --}}
+              <li class="nav-item">
+                <a href="{{route('kontrabon.cancelled')}}" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>Batal</p>
+                </a>
+              </li>
+              {{-- @endcan --}}
             </ul>
           </li>
           @endcan

@@ -25,8 +25,27 @@ class AcckontrabonController extends Controller
      */
     public function index()
     {
-        abort_if(Gate::denies('menu_acc_CB'), Response::HTTP_FORBIDDEN, '403 Forbidden');
-        $data = Kontrabon::where('status',2)->get();
+        // abort_if(Gate::denies('menu_acc_CB'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+        // $data = Kontrabon::where('status',2)->get();
+        $data = Kontrabon::with(['trace_kontrabon' => function($query){
+            $query->select('id','id_divisi','id_kontrabon');
+        }])
+        ->whereHas('trace_kontrabon', function($q){
+            $q->where('id_divisi',Auth::User()->id_divisi);
+        })->where('status',2)->distinct()->get();
+        return view('kontrabon.acc', compact('data'));
+    }
+
+    public function direct()
+    {
+        // abort_if(Gate::denies('menu_acc_CB'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+
+        $data = Kontrabon::with(['trace_kontrabon' => function($query){
+            $query->select('id','id_divisi','id_kontrabon');
+        }])
+        ->whereHas('trace_kontrabon', function($q){
+            $q->where('id_divisi',Auth::User()->id_divisi);
+        })->where('status',4)->distinct()->get();
         return view('kontrabon.acc', compact('data'));
     }
 

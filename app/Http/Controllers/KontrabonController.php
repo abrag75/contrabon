@@ -32,17 +32,33 @@ class KontrabonController extends Controller
         $jenis = collect(['RM' => 'Ekpedisi','supplier' => 'Supplier', 'po' => 'Po Manual'])->prepend('Pilih Jenis');
         $jenisupdate = $jenis;
 
-        \DB::EnableQuerylog();
         if (Auth::User()->isadmin == 1) {
-            $data = Kontrabon::orderby('id','DESC')->get();
+            $data = Kontrabon::with(['invoice','trace_kontrabon'])
+            ->whereIn('status',['0','1','3','4','5'])
+            ->orderby('id','DESC')
+            ->get(
+                ['id','no_kontrabon','tanggal','jenis','supplier','status','note','tanggal_bayar','nominal',
+                'tanggal_lunas','remarks']);
+            // $data = Kontrabon::orderby('id','DESC')->get();
         }else{
-            $data = Kontrabon::select('kontrabon.*')->leftjoin("trace_kontrabon","trace_kontrabon.id_kontrabon","=","kontrabon.id")->where('trace_kontrabon.id_divisi',Auth::User()->id_divisi)
-            ->distinct()->orderby('id','DESC')->get();
+            // $data = Kontrabon::select('kontrabon.*')->leftjoin("trace_kontrabon","trace_kontrabon.id_kontrabon","=","kontrabon.id")->where('trace_kontrabon.id_divisi',Auth::User()->id_divisi)
+            // ->distinct()->orderby('id','DESC')->get();
+            $data = Kontrabon::with(['invoice','trace_kontrabon','additional'])
+            ->whereHas('trace_kontrabon', function($query){
+                $query->where('trace_kontrabon.id_divisi',Auth::User()->id_divisi);
+            })
+            ->whereIn('status',['0','1','3','4','5'])
+            ->orderby('id','DESC')
+            ->get(
+                ['id','no_kontrabon','tanggal','jenis','supplier','status','note','tanggal_bayar','nominal',
+                'tanggal_lunas','remarks']);
         }
+
         $divisi = Divisi::all()->except(Auth::User()->divisi->id);
         $divisiany = $divisi;
+        $namadivisi = Divisi::all('divisi','id');
         $cekdivisi = Divisi::where('id', Auth::User()->divisi->id)->first();
-        return view('kontrabon.index',compact('jenis','data','jenisupdate','divisi','cekdivisi','divisiany'));
+        return view('kontrabon.index',compact('jenis','data','jenisupdate','divisi','cekdivisi','divisiany','namadivisi'));
     }
 
     public function status($status)
@@ -76,11 +92,45 @@ class KontrabonController extends Controller
 
     public function complete()
     {
-        abort_if(Gate::denies('menu_CB_komplit'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+        // abort_if(Gate::denies('menu_CB_komplit'), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
-        $data = Kontrabon::select('kontrabon.*')->leftjoin("trace_kontrabon","trace_kontrabon.id_kontrabon","=","kontrabon.id")->where('trace_kontrabon.id_divisi',Auth::User()->id_divisi)->where('kontrabon.status','=','6')->distinct()->get();
+        // $data = Kontrabon::select('kontrabon.*')->leftjoin("trace_kontrabon","trace_kontrabon.id_kontrabon","=","kontrabon.id")->where('trace_kontrabon.id_divisi',Auth::User()->id_divisi)->where('kontrabon.status','=','6')->distinct()->get();
         
-        return view('kontrabon.complete',compact('data'));
+        $title = 'complete';
+
+        $data = Kontrabon::with(['trace_kontrabon' => function($query){
+            $query->select('id','id_divisi','id_kontrabon');
+        },'invoice'
+        // ,'additional' => function($query){
+        //     $query->selectRaw('nominal_addition, sum("nominal_addition") as total_nominal_addition');
+        // },
+        ])
+        ->whereHas('trace_kontrabon', function($q){
+            $q->where('id_divisi',Auth::User()->id_divisi);
+        })->where('status',6)->distinct()->get(['id','no_kontrabon','tanggal','jenis','supplier','jumlah_tagihan','tanggal_bayar','status']);
+        dd($data);
+        return view('kontrabon.complete',compact('data','title'));
+    }
+
+    public function cancelled()
+    {
+        // abort_if(Gate::denies('menu_CB_komplit'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+
+        $title = 'Batal';
+
+        $data = Kontrabon::with(['trace_kontrabon' => function($query){
+            $query->select('id','id_divisi','id_kontrabon');
+        }])
+        ->whereHas('trace_kontrabon', function($q){
+            $q->where('id_divisi',Auth::User()->id_divisi);
+        })->where('status',10)->distinct()->get(['id','no_kontrabon','tanggal','jenis','supplier','jumlah_tagihan','tanggal_bayar']);
+
+        // $data = Kontrabon::select('kontrabon.*')
+        // ->leftjoin("trace_kontrabon","trace_kontrabon.id_kontrabon","=","kontrabon.id")
+        // ->where('trace_kontrabon.id_divisi',Auth::User()->id_divisi)
+        // ->where('kontrabon.status','=','6')->distinct()->get();
+        
+        return view('kontrabon.complete',compact('data','title'));
     }
 
     /**

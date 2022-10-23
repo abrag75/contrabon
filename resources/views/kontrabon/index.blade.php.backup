@@ -1,0 +1,694 @@
+@extends('layouts.master')
+@section('title','Kontrabon')
+@section('title_wrapper','Kontrabon')
+@section('breadcrumb','Kontrabon')
+@section('breadcrumb_active','Kontrabon')
+@section('css')
+<link rel="stylesheet" type="text/css" href="{{asset('plugins/jquery-ui/jquery-ui.theme.min.css')}}">
+<link rel="stylesheet" type="text/css" href="{{asset('plugins/jquery-ui/jquery-ui.min.css')}}">
+{{-- <link rel="stylesheet" type="text/css" href="{{asset('plugins/datatables/dataTables.checkboxes.css')}}"> --}}
+@endsection
+
+@section('content')
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <div class="col-8 row">
+                    @can('tambah_contrabon')
+                    <div class="col-sm-4">
+                        <button type="button" class="btn btn-block bg-gradient-secondary btn-sm"  data-toggle="modal" data-target="#modal-default"><span class="fa fa-plus"></span> Tambah</button>
+                    </div>
+                    @endcan
+                    <div class="col-sm-4">
+                        <button type="button" disabled class="btn btn-block bg-gradient-success btn-sm btn-teruskan"> Teruskan</button>
+                    </div>
+                </div>
+            </div>
+            <!-- /.card-header -->
+            <div class="card-body">
+                <div class="loading" style="display:none">
+                    <div class="spinner-grow text-primary" role="status">
+                        <span class="sr-only">Loading...</span>
+                    </div>
+                    <div class="spinner-grow text-secondary" role="status">
+                        <span class="sr-only">Loading...</span>
+                    </div>
+                    <div class="spinner-grow text-success" role="status">
+                        <span class="sr-only">Loading...</span>
+                    </div>
+                    <div class="spinner-grow text-danger" role="status">
+                        <span class="sr-only">Loading...</span>
+                    </div>
+                    <div class="spinner-grow text-warning" role="status">
+                        <span class="sr-only">Loading...</span>
+                    </div>
+                    <div class="spinner-grow text-info" role="status">
+                        <span class="sr-only">Loading...</span>
+                    </div>
+                    <div class="spinner-grow text-light" role="status">
+                        <span class="sr-only">Loading...</span>
+                    </div>
+                    <div class="spinner-grow text-dark" role="status">
+                        <span class="sr-only">Loading...</span>
+                    </div>
+                </div>
+                <div class="table-responsive data">
+                    <table id="example1" class="table table-bordered table-striped">
+                        <thead>
+                            <tr>
+                              <th><input type="checkbox" id="checkAll"></th>
+                              <th>No Kontrabon</th>
+                              <th>Tanggal</th>
+                              <th>Jenis Suplier</th>
+                              <th>Nama Suplier</th>
+                              <th>Jumlah Tagihan</th>
+                              <th>Note</th>
+                              <th>Tanggal Bayar</th>
+                              <th>Tanggal Lunas</th>
+                              <th>ID smis</th>
+                              <th>Reff</th>
+                              <th>Invoice</th>
+                              <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <!-- /.card-body -->
+            <form class="form-horizontal" id="form-acc_direktur" method="POST" action="{{route('Acckontrabon.acc.direktur')}}" style="display:none;">
+                @csrf
+                <input type="hidden" name="id" id="id">
+            </form>
+
+            <form class="form-horizontal" id="form-terima_direktur" method="POST" action="{{route('Acckontrabon.terima.direktur')}}" style="display:none;">
+                @csrf
+                <input type="hidden" name="id_terima" id="id_terima">
+                <input type="hidden" name="alasan" id="ditolak">
+                <input type="hidden" name="flag" id="flag_acc">
+            </form>
+        </div>
+        <!-- /.card -->
+    </div>
+    <!-- /.col -->
+</div>
+<!-- /.row -->
+
+<!-- Modal add -->
+<div class="modal fade" id="modal-default" style="display: none;" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Kontrabon Baru</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <!-- form start -->
+            <form class="form-horizontal" id="form-add" method="POST" action="{{route('kontrabon.store')}}">
+                @csrf
+                <div class="modal-body">
+                    <div class="card card-info">
+                        <div class="card-header">
+                            <h3 class="card-title">Tambah Kontrabon</h3>
+                        </div>
+                        <!-- /.card-header -->
+                        <div class="card-body">
+                            <div class="form-group row">
+                                <label for="created_at" class="col-6 col-form-label">Tanggal Kontrabon</label>
+                                <div class="col-6">
+                                    <input type="text" name='created_at' id="tgl_kontrabon" class="form-control" placeholder="Input Tanggal Kontrabon">
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label for="jenis" class="col-6 col-form-label">Jenis</label>
+                                <div class="col-6">
+                                    <select class="form-control select2" style="width: 100%;" name="jenis" id="jenis">
+                                        @foreach($jenis as $id => $jenis)
+                                        <option value="{{$id}}">{{$jenis}}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label for="supplier" class="col-6 col-form-label">Nama Suplier</label>
+                                <div class="col-6">
+                                    <input type="text" name='supplier' id="name_suplier" class="form-control" placeholder="Input Supplier">
+                                    <div id="suggesstion-box"></div>
+                                </div>
+                            </div>
+                            <div class="form-group row" style="display: none">
+                                <label for="tagihan" class="col-6 col-form-label">Jumlah Tagihan</label>
+                                <div class="col-6">
+                                    <input type="text" name='jumlah_tagihan' class="form-control" placeholder="Input Jumlah tagihan">
+                                </div>
+                            </div>
+                        </div>
+                        <!-- /.card-body -->
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-between">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-info simpan">Simpan</button>
+                </div>
+            </form>
+        </div>
+        <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+</div>
+<!-- end modal -->
+
+<!-- Modal update -->
+<div class="modal fade" id="modal-update" style="display: none;" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Kontrabon</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <!-- form start -->
+            <form class="form-horizontal" id="form-edit" method="POST" action="{{route('kontrabon.update')}}">
+                @csrf
+                <div class="modal-body">
+                    <div class="card card-info">
+                        <div class="card-header">
+                            <h3 class="card-title">Update Kontrabon</h3>
+                        </div>
+                        <!-- /.card-header -->
+                        <div class="card-body">
+                            <div class="form-group row">
+                                <input type="hidden" name="id" id="id_update">
+                                <label for="supplier" class="col-6 col-form-label">Nama Suplier</label>
+                                <div class="col-6">
+                                    <input type="text" name='supplier' id="supplier" class="form-control" placeholder="Input Supplier">
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label for="tagihan" class="col-6 col-form-label">Jumlah Tagihan</label>
+                                <div class="col-6">
+                                    <input type="text" name='jumlah_tagihan' id="jumlah_tagihan" class="form-control" placeholder="Input Jumlah tagihan">
+                                </div>
+                            </div>                        
+                        </div>
+                        <!-- /.card-body -->
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-between">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-info update">Update</button>
+                </div>
+            </form>
+        </div>
+        <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+</div>
+<!-- end modal -->
+
+<!-- Modal Teruskan -->
+<div class="modal fade" id="modal-teruskan" style="display: none;" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">invoice</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <!-- form start -->
+            <form class="form-horizontal" id="form-teruskan" method="POST" action="{{route('invoice.teruskan')}}">
+                @csrf
+                <div class="modal-body">
+                    <div class="card card-info">
+                        <div class="card-header">
+                            <h3 class="card-title">Teruskan Kontrabon</h3>
+                        </div>
+                        <!-- /.card-header -->
+                        <div class="card-body">
+                            <div class="form-group row">
+                                <label for="datainvoice" class="col-6 col-form-label">Pilih Divisi Penerima</label>
+                                <div class="col-6">
+                                    <input type="hidden" name="id_kontrabon" id="id_kontrabon_teruskan">
+                                    <select class="select2 form-control" name="divisi" id="pilih_divisi">
+                                        @if(count($divisi) > 0)
+                                        @foreach($divisi as $divisi)
+                                        <option value="{{$divisi->id}}">{{$divisi->divisi}}</option>
+                                        @endforeach
+                                        @endif
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label for="datainvoice" class="col-6 col-form-label">Pilih Invoice</label>
+                                <div class="col-6">
+                                    <select class="select2 form-control" name="pilih_invoice" id="pilih_invoice">
+                                        <option value="">Pilih Invoice</option>
+                                        <option value="all">Semua</option>
+                                        <option value="sebagian">Sebagian</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div id="invoiceperkontrabon" style="display:none"></div>        
+                        </div>
+                        <!-- /.card-body -->
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-between">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-info simpan_teruskan">Simpan</button>
+                </div>
+            </form>
+        </div>
+        <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+</div>
+<!-- end modal -->
+
+<!-- Modal Teruskan Any-->
+<div class="modal fade" id="modal-teruskanany" style="display: none;" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">invoice</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <!-- form start -->
+            <form class="form-horizontal" id="form-teruskanany" method="POST" action="{{route('invoice.teruskan.kontrabon')}}">
+                @csrf
+                <div class="modal-body">
+                    <div class="card card-info">
+                        <div class="card-header">
+                            <h3 class="card-title">Teruskan Kontrabon</h3>
+                        </div>
+                        <!-- /.card-header -->
+                        <div class="card-body">
+                            <div class="form-group row">
+                                <label for="datainvoice" class="col-6 col-form-label">Pilih Divisi Penerima</label>
+                                <div class="col-6">
+                                    <input type="hidden" name="id_kontrabon" id="id_kontrabon_teruskanany">
+                                    <select class="select2 form-control" name="divisi" id="pilih_divisi">
+                                        @if(count($divisiany) > 0)
+                                        @foreach($divisiany as $divisi)
+                                        <option value="{{$divisi->id}}">{{$divisi->divisi}}</option>
+                                        @endforeach
+                                        @endif
+                                    </select>
+                                </div>
+                            </div>      
+                        </div>
+                        <!-- /.card-body -->
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-between">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-info simpan_teruskanany">Simpan</button>
+                </div>
+            </form>
+        </div>
+        <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+</div>
+<!-- end modal -->
+
+<!-- Modal Set Tanggal -->
+<div class="modal fade" id="modal-tanggal" style="display: none;" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Tanggal Bayar</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <!-- form start -->
+            <form class="form-horizontal" id="form-tanggal" method="POST" action="{{route('kontrabon.add.tanggal_bayar')}}">
+                @csrf
+                <div class="modal-body">
+                    <div class="card card-info">
+                        <div class="card-header">
+                            <h3 class="card-title">Set Tanggal Bayar</h3>
+                        </div>
+                        <!-- /.card-header -->
+                        <div class="card-body">
+                            <input type="hidden" name="id_kontrabon" id="id_kontrabon">
+                            <div class="form-group row">
+                                <label for="tanggal1" class="col-2 col-form-label" style="font-size:13px">Tanggal 1</label>
+                                <div class="col-4">
+                                    <input type="text" name="tanggal_bayar" class="form-control" id="tanggal1" autocomplete="off">
+                                </div>
+                                <label for="tanggal1" class="col-2 col-form-label" style="font-size:13px">Nominal 1</label>
+                                <div class="col-4">
+                                    <input type="text" name="nominal" class="form-control" id="nominal" autocomplete="off">
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label for="tanggal1" class="col-2 col-form-label" style="font-size:13px">Tanggal 2</label>
+                                <div class="col-4">
+                                    <input type="text" name="tanggal_bayar2" class="form-control" id="tanggal2" autocomplete="off">
+                                </div>
+                                <label for="tanggal1" class="col-2 col-form-label" style="font-size:13px">Nominal 2</label>
+                                <div class="col-4">
+                                    <input type="text" name="nominal2" class="form-control" id="nominal2" autocomplete="off">
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label for="tanggal1" class="col-2 col-form-label" style="font-size:13px">Tanggal 3</label>
+                                <div class="col-4">
+                                    <input type="text" name="tanggal_bayar3" class="form-control" id="tanggal3" autocomplete="off">
+                                </div>
+                                <label for="tanggal1" class="col-2 col-form-label" style="font-size:13px">Nominal 3</label>
+                                <div class="col-4">
+                                    <input type="text" name="nominal3" class="form-control" id="nominal3" autocomplete="off">
+                                </div>
+                            </div>        
+                        </div>
+                        <!-- /.card-body -->
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-between">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-info set_tanggal_simpan">Simpan</button>
+                </div>
+            </form>
+        </div>
+        <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+</div>
+<!-- end modal -->
+
+<!-- Modal Download -->
+<div class="modal fade" id="modal-download" style="display: none;" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Pilih Invoice</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <!-- form start -->
+            <form class="form-horizontal" id="form-download" method="POST" action="{{route('invoice.download')}}">
+                @csrf
+                <div class="modal-body">
+                    <div class="card card-info">
+                        <div class="card-header">
+                            <h3 class="card-title">Download</h3>
+                        </div>
+                        <!-- /.card-header -->
+                        <div class="card-body">
+                            <input type="hidden" name="id_kontrabon" id="id_kontrabon_download">
+                            <div id="invoiceperkontrabondownload"></div>        
+                        </div>
+                        <!-- /.card-body -->
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-between">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-info simpan_download">Download</button>
+                </div>
+            </form>
+        </div>
+        <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+</div>
+<!-- end modal -->
+
+<!-- Modal Tolak -->
+<div class="modal fade" id="modal-tolak" style="display: none;" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Tolak Kontrabon</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <!-- form start -->
+            <form class="form-horizontal" id="form-tolak" method="POST" action="{{route('invoice.reject')}}">
+                @csrf
+                <div class="modal-body">
+                    <div class="card card-info">
+                        <div class="card-header">
+                            <h3 class="card-title">Tolak Kontrabon</h3>
+                        </div>
+                        <!-- /.card-header -->
+                        <div class="card-body">
+                            <input type="hidden" name="id" id="id_tolak">
+                            <div class="form-group row">
+                                <label for="tolak kontrabon" class="col-form-label">Alasan Tolak</label>
+                                <textarea name="tolak" id="alasan" class="form-control" cols="30" rows="10"></textarea>
+                            </div>       
+                        </div>
+                        <!-- /.card-body -->
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-between">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-info simpantolak">Simpan</button>
+                </div>
+            </form>
+        </div>
+        <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+</div>
+<!-- end modal -->
+
+<!-- Modal Note -->
+<div class="modal fade" id="modal-note" style="display: none;" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Note Kontrabon</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <!-- form start -->
+            <form class="form-horizontal" id="form-note" method="POST" action="{{route('invoice.note')}}">
+                @csrf
+                <div class="modal-body">
+                    <div class="card card-info">
+                        <div class="card-header">
+                            <h3 class="card-title">Note Kontrabon</h3>
+                        </div>
+                        <!-- /.card-header -->
+                        <div class="card-body">
+                            <input type="hidden" name="id" id="id_note">
+                            <div class="form-group row">
+                                <label for="note kontrabon" class="col-form-label">Note</label>
+                                <textarea name="note" id="note" class="form-control" cols="30" rows="10"></textarea>
+                            </div>
+                            <small>
+                                Masukan Note untuk memberitahukan jika kontrabon ini akan lama di divisi anda, 
+                                note akan menghilang tertimpa dari note divisi lain yang menggunakan kontrabon ini,
+                                note yang sudah di berikan untuk kontrabon ini bisa di lihat di tracking kontrabon.
+                            </small>
+                        </div>
+                        <!-- /.card-body -->
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-between">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-info simpan-note">Simpan</button>
+                </div>
+            </form>
+        </div>
+        <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+</div>
+<!-- end modal -->
+
+<!-- Modal Show Note -->
+<div class="modal fade" id="modal-detailnote" style="display: none;" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Note Kontrabon</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">×</span>
+                </button>
+            </div>
+                <div class="modal-body">
+                    <div class="card card-info">
+                        <div class="card-header">
+                            <h3 class="card-title">Note Kontrabon</h3>
+                        </div>
+                        <!-- /.card-header -->
+                        <div class="card-body">
+                            <div id="areanoteshow"></div>
+                        </div>
+                        <!-- /.card-body -->
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-between">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                </div>
+        </div>
+        <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+</div>
+<!-- end modal -->
+
+<!-- Modal Split -->
+<div class="modal fade" id="modal-split" style="display: none;" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Pilih Invoice</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <!-- form start -->
+            <form class="form-horizontal" id="form-split" method="POST" action="{{route('kontrabon.split')}}">
+                @csrf
+                <div class="modal-body">
+                    <div class="card card-info">
+                        <div class="card-header">
+                            {{-- <h3 class="card-title">Download</h3> --}}
+                            <small style="text-align: justify">
+                                silahkan cek jika nomor. invoice akan di split menjadi nomor kontrabon yang berbeda.
+                            </small>
+                        </div>
+                        <!-- /.card-header -->
+                        <div class="card-body">
+                            <input type="hidden" name="id" id="id_kontrabon_split">
+                            <div id="invoiceperkontrabonsplit"></div>        
+                        </div>
+                        <!-- /.card-body -->
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-between">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-info split_invoice">Split</button>
+                </div>
+            </form>
+        </div>
+        <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+</div>
+<!-- end modal -->
+
+<!-- Modal Set Tanggal Lunas-->
+<div class="modal fade" id="modal-tanggal_lunas" style="display: none;" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Tanggal Lunas</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <!-- form start -->
+            <form class="form-horizontal" id="form-tanggal_lunas" method="POST" action="{{route('kontrabon.add.tanggal_lunas')}}">
+                @csrf
+                <div class="modal-body">
+                    <div class="card card-info">
+                        <div class="card-header">
+                            <h3 class="card-title">Set Tanggal Lunas</h3>
+                        </div>
+                        <!-- /.card-header -->
+                        <div class="card-body">
+                            <input type="hidden" name="id_kontrabon" id="id_kontrabonlunas">
+                            <div class="form-group row">
+                                <label for="tanggal_lunas" class="col-form-label">Tanggal</label>
+                                <input type="text" name="tanggal_lunas" class="form-control" id="tanggal_lunas" autocomplete="off">
+                            </div>      
+                        </div>
+                        <!-- /.card-body -->
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-between">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-info tanggal_lunas_simpan">Simpan</button>
+                </div>
+            </form>
+        </div>
+        <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+</div>
+<!-- end modal -->
+
+<!-- Modal Set ID SMIS -->
+<div class="modal fade" id="modal-idsmis" style="display: none;" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">ID SMIS</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <!-- form start -->
+            <form class="form-horizontal" id="form-smis" method="POST" action="{{route('kontrabon.add.smis')}}">
+                @csrf
+                <div class="modal-body">
+                    <div class="card card-info">
+                        <div class="card-header">
+                            <h3 class="card-title">Set ID SMIS</h3>
+                        </div>
+                        <!-- /.card-header -->
+                        <div class="card-body">
+                            <input type="hidden" name="id_kontrabon" id="id_kontrabonsmis">
+                            <div class="form-group row">
+                                <label for="idsmis" class="col-form-label">ID SMIS</label>
+                                <input type="text" name="idsmis" class="form-control" id="idsmis" autocomplete="off">
+                            </div>       
+                        </div>
+                        <!-- /.card-body -->
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-between">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-info idsmis_simpan">Simpan</button>
+                </div>
+            </form>
+        </div>
+        <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+</div>
+<!-- end modal -->
+
+<div style="display:none;">
+    <div id="urlhome">{{url('kontrabon')}}</div>
+    <div id="url">{{url('kontrabon/edit/')}}</div>
+    <div id="urldelete">{{url('kontrabon/delete/')}}</div>
+    <div id="urlbatal">{{url('kontrabon/batal/')}}</div>
+    <div id="urlrequestacc">{{url('kontrabon/request/acc')}}</div>
+    <div id="urlteruskan">{{url('kontrabon/data')}}</div>
+    <div id="urlterima">{{url('kontrabon/terima')}}</div>
+    <div id="urlselesai">{{url('kontrabon/selesai')}}</div>
+    <div id="urlsendemail">{{url('mail/send')}}</div>
+    <div id="urlredirect">{{url('kontrabon/redirect')}}</div>
+    <div id="urlgetcb">{{url('kontrabon/edit/tanggal')}}</div>
+    <div id="urlinvoicedownload">{{url('kontrabon/data/invoice')}}</div>
+    <div id="urlsuggestion">{{url('kontrabon/name/suplier')}}</div>
+    <div id="urlnote">{{url('kontrabon/note')}}</div>
+</div>
+
+@endsection
+@section('js')
+<script type="text/javascript" src="{{asset('plugins/autonumeric/autoNumeric.js')}}"></script>
+<script type="text/javascript" src="{{asset('plugins/jquery-ui/jquery-ui.js')}}"></script>
+{{-- <script type="text/javascript" src="{{asset('plugins/datatables/js/dataTables.checkboxes.js')}}"></script> --}}
+<script src="{{asset('plugins/datatables/dataTables.buttons.min.js')}}"></script>
+<script src="{{asset('plugins/datatables/dataTables.select.min.js')}}"></script>
+<script type="text/javascript" src="{{asset('dist/js/kontrabon.js')}}"></script>
+@endsection

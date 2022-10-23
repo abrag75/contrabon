@@ -6,10 +6,11 @@ $(document).ready(function(){
       targets: 0,
     },
     {
-      targets: 11,
+      targets: 13,
       searchable: true,
       visible: false
-    }],
+    }
+    ],
     order: [[1, 'desc']]
   });
   var allPages = oTable.fnGetNodes();
@@ -804,6 +805,61 @@ $(document).ready(function(){
     });
   });
 
+  $("#example1 tbody").on('click', ".additional", function () {
+    $("#id_kontrabonadditional").val($(this).data('id'));
+    $.ajax({
+      url: $("#urladditionalshow").html(),
+      type: 'POST',
+      data:{id_kontrabon:$(this).data('id')},
+      headers: {'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')},
+      dataType:'json',
+      beforeSend:function(){
+        $("#table-body").html("");
+        $("#table-total").html('0');
+      },
+      success:function(data){
+        if (data.response == true) {
+          var html = '';
+          total = 0;
+          var regex = '';
+          if (data.data != '') {
+            $.each(data.data, function (index, value) {
+              if (value.param_regex == null) {
+                regex = '';
+                total += value.nominal_addition;
+              }else{
+                regex = '-';
+                total -= value.nominal_addition;
+              }
+              html +='<tr>';
+              html +='<td>'+value.keterangan+'</td>';
+              html +='<td>'+regex+new Intl.NumberFormat('en-US').format(value.nominal_addition)+'</td>';
+              html +='</tr>';
+            });
+          }else{
+            html +='<tr>';
+            html +='<td colspan="2" style="text-align: center">Tidak ada data</td>';
+            html +='</tr>';
+          }
+          $("#table-body").html(html);
+          $("#table-total").html(new Intl.NumberFormat('en-US').format(total));
+        }else{
+          toastr.warning(data.msg);
+        }
+      },
+      error:function(xhr, status, error){
+        toastr.danger("Error Mohon reload ulang page")
+      },
+      complete:function(){
+        $(".tambah").fadeIn().css('display','block');
+        $(".sembunyikan").fadeIn().css('display','none');
+        $("#input-additional").fadeIn().css('display','none');
+      }
+    });
+
+    $("#modal-additional").modal("show");
+  });
+
   function resetformjenis(){
     $(".invoice").css('display','none');
     $(".pajak").css('display','none');
@@ -857,13 +913,22 @@ $(document).ready(function(){
     vMin: '-9999999999999'
   });
 
-  $('#nominal3').autoNumeric('init', {
+  $('#nominal3 .input').autoNumeric('init', {
     aSep: ',', 
     aDec: '.',
     aForm: true,
     vMax: '9999999999999',
     vMin: '-9999999999999'
   });
+
+  $('.input').autoNumeric('init', {
+    aSep: ',', 
+    aDec: '.',
+    aForm: true,
+    vMax: '9999999999999',
+    vMin: '-9999999999999'
+  });
+
 
   $('.set_tanggal_simpan').click(function(){
     var empty = [];
@@ -1031,5 +1096,66 @@ $(document).ready(function(){
     $("#id_kontrabonlunas").val(id);
     $("#tanggal_lunas").val(tanggal_lunas);
     $("#modal-tanggal_lunas").modal('show');
+  });
+
+  $('html').on('click','.tambah', function(){
+    $(this).fadeOut().css('display','none');
+    $(".sembunyikan").fadeIn().css('display','block');
+    $("#input-additional").fadeIn().css('display','block');
+  });
+
+  $('html').on('click','.sembunyikan', function(){
+    $(this).fadeOut().css('display','none');
+    $(".tambah").fadeIn().css('display','block');
+    $("#input-additional").fadeIn().css('display','none');
+  });
+  
+  $('html').on('click','.simpan-additional', function(){
+    var keterangan = $("#additionalkontrabon").val();
+        nominal = $("#nominal_additional").val();
+        id = $("#id_kontrabonadditional").val();
+        totalkontrabon = $(".totalkontrabon"+id).val();
+    $.ajax({
+      url: $("#urladditional").html(),
+      type: 'POST',
+      data:$("#form-additional").serialize(),
+      headers: {'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')},
+      dataType:'json',
+      beforeSend:function(){
+      },
+      success:function(data){
+        if (data.data == true) {
+          var html = '';
+          regex = '';
+          total = 0;
+          $.each(data.source, function (index, value) {
+            if (value.param_regex == null) {
+              regex = '';
+              total += value.nominal_addition;
+            }else{
+              regex = '-';
+              total -= value.nominal_addition;
+            }
+            html +='<tr>';
+            html +='<td>'+value.keterangan+'</td>';
+            html +='<td>'+regex+new Intl.NumberFormat('en-US').format(value.nominal_addition)+'</td>';
+            html +='<tr>';
+          });
+          $("#table-body").html(html);
+          $("#table-total").html(new Intl.NumberFormat('en-US').format(total));
+          $(".totaltambah"+id).html(new Intl.NumberFormat('en-US').format(total));
+          console.log(totalkontrabon);
+          var totalall = parseInt(totalkontrabon) + parseInt(total);
+          $(".grandtotal"+id).html(new Intl.NumberFormat('en-US').format(totalall));
+        } else {
+          toastr.warning(data.msg);
+        }
+      },
+      error:function(xhr, status, error){
+        toastr.error('Mohon reload ulang');
+      },
+      complete:function(){
+      }
+    });
   });
 });

@@ -15,6 +15,7 @@
 //     return redirect()->route('login');
 // });
 
+use App\Http\Controllers\AdditionController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\InvoiceController;
@@ -66,6 +67,7 @@ Route::post('kontrabon/tanggal/lunas', 'KontrabonController@addtanggallunas')->n
 Route::post('kontrabon/smis/id', 'KontrabonController@addsmis')->name('kontrabon.add.smis');
 
 Route::get('kontrabon/acc','AcckontrabonController@index')->name('kontrabon.acc');
+Route::get('kontrabon/acc/direct','AcckontrabonController@direct')->name('Acckontrabon.acc.direct');
 Route::post('kontrabon/acc/store','AcckontrabonController@store')->name('Acckontrabon.store');
 Route::post('kontrabon/acc/direktur','AcckontrabonController@accdirektur')->name('Acckontrabon.acc.direktur');
 Route::post('kontrabon/acc/terima/direktur','AcckontrabonController@terimadirektur')->name('Acckontrabon.terima.direktur');
@@ -106,7 +108,11 @@ Route::get('tracking/kontrabon/{id}', 'TrackingkontrabonController@index')->name
 
 Route::get('mail/send/{id}', 'EmailController@sendmail')->name('mail.send');
 
-Route::get('kontrabon/complete','KontrabonController@complete')->name('kontrabon.complete');
+Route::get('kontrabon/tab/complete','KontrabonController@complete')->name('kontrabon.complete');
+Route::get('kontrabon/tab/cancelled','KontrabonController@cancelled')->name('kontrabon.cancelled');
+
+Route::resource('additional', 'AdditionController');
+Route::post('additional/display', 'AdditionController@display')->name('additional.display');
 
 Route::get('laporan','LaporanController@index')->name('laporan.index');
 Route::post('search','KontrabonController@search')->name('data.kontrabon');

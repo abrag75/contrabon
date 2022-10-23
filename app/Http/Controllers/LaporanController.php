@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Addition;
 use Gate;
 use App\Divisi;
 use App\Invoice;
@@ -34,7 +35,7 @@ class LaporanController extends Controller
             $query->where('kontrabon.no_kontrabon',$request->no_kontrabon);
         }
         if ($request->tanggal1 != null and $request->tanggal2 != null) {
-            $query->whereRaw('date_format(kontrabon.created_at, "%Y-%m-%d") between "'.$tanggal1.'" and "'.$tanggal2.'"');
+            $query->whereRaw('date_format(kontrabon.tanggal, "%Y-%m-%d") between "'.$tanggal1.'" and "'.$tanggal2.'"');
         }
 
         $querynotefinance = Trackingkontrabon::join('kontrabon','trackingkontrabons.id_kontrabon',"=",'kontrabon.id')
@@ -67,7 +68,8 @@ class LaporanController extends Controller
     {
         // abort_if(Gate::denies('download_faktur'), Response::HTTP_FORBIDDEN, '403 Forbidden');
         // dd($request->all());
-        $data = Invoice::with('kontrabon')->whereIn('id',$request->no_invoice)->where('id_kontrabon',$request->id_kontrabon)->get();
+        $data = Invoice::with(['kontrabon','kontrabon.additional'])->whereIn('id',$request->no_invoice)->where('id_kontrabon',$request->id_kontrabon)->get();
+        $additional = Addition::where('id_kontrabon',$request->id_kontrabon)->get(['keterangan','nominal_addition','param_regex']);
         include(app_path().'\export\invoicereport.php');
 
 

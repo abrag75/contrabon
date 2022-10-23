@@ -57,7 +57,16 @@
                                 <td>
                                     <div class="btn-group">
                                         <a href="{{route('invoice', $row->id)}}" class="btn btn-sm btn-info"><span>Invoice</span></a>
-                                        <button type="button" class="btn btn-sm btn-primary acc" data-id="{{$row->id}}">Acc</button>
+                                        @if($row->status == 2)
+                                            @can('menu_acc_CB')
+                                                <button type="button" class="btn btn-sm btn-primary acc" data-id="{{$row->id}}">Acc</button>
+                                            @endcan
+                                        @endif
+                                        @if($row->status == 4)
+                                            @can('acc_direktur')
+                                                <button type="button" class="btn btn-sm btn-primary terima_direktur" data-id="{{$row->id}}">Acc</button>
+                                            @endcan
+                                        @endif
                                     </div>
                                 </td>
                             </tr>
@@ -70,6 +79,13 @@
                 <form class="form-horizontal" id="form-acc" method="POST" action="{{route('Acckontrabon.store')}}" style="display:none;">
                     @csrf
                     <input type="hidden" name="id" id="id">
+                </form>
+
+                <form class="form-horizontal" id="form-terima_direktur" method="POST" action="{{route('Acckontrabon.terima.direktur')}}" style="display:none;">
+                    @csrf
+                    <input type="hidden" name="id_terima" id="id_terima">
+                    <input type="hidden" name="alasan" id="ditolak">
+                    <input type="hidden" name="flag" id="flag_acc">
                 </form>
             </div>
             <!-- /.card-body -->
@@ -233,6 +249,49 @@
                 $("#form-acc").submit();
                 // $("#modal-default").modal('show');
               }
+            });
+        });
+        $("#example1 tbody").on('click', ".terima_direktur", function(){
+            Swal.fire({
+                title: 'Peringatan',
+                text: "Kontrabon Akan di Acc oleh Direktur",
+                icon: 'question',
+                showDenyButton: true,
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'OK',
+                denyButtonText: `Tolak`,
+            }).then((result) => {
+                if (result.isConfirmed) {
+                var id = $(this).data('id');
+                $("#id_terima").val(id);
+                $("#ditolak").val("");
+                $("#flag_acc").val("");
+                $("#flag_acc").val("1");
+                $("#form-terima_direktur").submit();
+                } else if (result.isDenied) {
+                Swal.fire({
+                    title: 'Tolak Kontrabon',
+                    text: "kontrabon ini akan di tolak ?",
+                    icon: 'warning',
+                    input : 'text',
+                    inputPlaceholder:'Masukan keterangan tolak',
+                    showCancelButton: true,
+                    confirmButtonText: 'Ok',
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                    var id = $(this).data('id');
+                    $("#id_terima").val(id);
+                    $("#ditolak").val("");
+                    $("#ditolak").val(result.value);
+                    $("#flag_acc").val("");
+                    $("#flag_acc").val("2");
+                    $("#form-terima_direktur").submit();
+                    }
+                })
+
+                }
             });
         });
 

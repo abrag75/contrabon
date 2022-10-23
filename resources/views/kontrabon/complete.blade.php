@@ -1,8 +1,8 @@
 @extends('layouts.master')
-@section('title','complete')
-@section('title_wrapper','complete')
+@section('title',$title)
+@section('title_wrapper',$title)
 @section('breadcrumb','Kontrabon')
-@section('breadcrumb_active','complete')
+@section('breadcrumb_active',$title)
 
 @section('content')
 <div class="row">
@@ -42,7 +42,10 @@
                                     @endif
                                 </td>
                                 <td>{{$row->supplier}}</td>
-                                <td>{{number_format($row->jumlah_tagihan)}}</td>
+                                <td>
+                                    {{number_format($row->invoice->where('flag_split',0)->sum('nominal_invoice'))}} 
+                                    {{-- {{number_format((int)($row->jumlah_tagihan))}} --}}
+                                </td>
                                 <td>{{$row->ket_tanggal_bayar}}</td>
                                 <td>
                                     <div class="btn-group ">
