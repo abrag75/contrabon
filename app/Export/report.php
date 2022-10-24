@@ -32,27 +32,30 @@ $spreadsheet->setActiveSheetIndex(0)
     ->setCellValue('E'.$no_colom, 'No Invoice')
     ->setCellValue('F'.$no_colom, 'Nominal Invoice')
     ->setCellValue('G'.$no_colom, 'Status')
-    ->setCellValue('H'.$no_colom, 'Jadwal Bayar 1')
-    ->setCellValue('I'.$no_colom, 'Tagihan 1')
-    ->setCellValue('J'.$no_colom, 'Jadwal Bayar 2')
-    ->setCellValue('K'.$no_colom, 'Tagihan 2')
-    ->setCellValue('L'.$no_colom, 'Jadwal Bayar 3')
-    ->setCellValue('M'.$no_colom, 'Tagihan 3')
+    ->setCellValue('H'.$no_colom, 'Nominal Kontrabon')
+    ->setCellValue('I'.$no_colom, 'Tambahan Lainnya')
+    ->setCellValue('J'.$no_colom, 'Total Kontrabon')
+    ->setCellValue('K'.$no_colom, 'Jadwal Bayar 1')
+    ->setCellValue('L'.$no_colom, 'Tagihan 1')
+    ->setCellValue('M'.$no_colom, 'Jadwal Bayar 2')
+    ->setCellValue('N'.$no_colom, 'Tagihan 2')
+    ->setCellValue('O'.$no_colom, 'Jadwal Bayar 3')
+    ->setCellValue('P'.$no_colom, 'Tagihan 3')
     // ->setCellValue('N'.$no_colom, 'Log Activity')
-    ->setCellValue('N'.$no_colom, 'Finance-Accounting')
-    ->setCellValue('O'.$no_colom, 'Accounting-Divisi Bersangkutan')
-    ->setCellValue('P'.$no_colom, 'Divisi Bersangkutan-Accounting')
-    ->setCellValue('Q'.$no_colom, 'Accounting-Finance')
-    ->setCellValue('R'.$no_colom, 'Finance-Direksi')
-    ->setCellValue('S'.$no_colom, 'Finance-Divisi Bersngkutan')
-    ->setCellValue('T'.$no_colom, 'Finance-Direksi')
-    ->setCellValue('U'.$no_colom, 'Finance Bayar')
-    ->setCellValue('V'.$no_colom, 'ID SMIS')
+    ->setCellValue('Q'.$no_colom, 'Finance-Accounting')
+    ->setCellValue('R'.$no_colom, 'Accounting-Divisi Bersangkutan')
+    ->setCellValue('S'.$no_colom, 'Divisi Bersangkutan-Accounting')
+    ->setCellValue('T'.$no_colom, 'Accounting-Finance')
+    ->setCellValue('U'.$no_colom, 'Finance-Direksi')
+    ->setCellValue('V'.$no_colom, 'Finance-Divisi Bersngkutan')
+    ->setCellValue('W'.$no_colom, 'Finance-Direksi')
+    ->setCellValue('X'.$no_colom, 'Finance Bayar')
+    ->setCellValue('Y'.$no_colom, 'ID SMIS')
     // ->setCellValue('W'.$no_colom, 'FINANCE')
     ;
 
     #column note finance
-    $columnawalfinance = 'W';
+    $columnawalfinance = 'Z';
     if ($notefinance != null) {
         for ($i=0; $i < $notefinance->totalnote; $i++) { 
             $spreadsheet->setActiveSheetIndex(0)
@@ -108,6 +111,10 @@ $spreadsheet->getActiveSheet()->getColumnDimension('R')->setAutoSize(true);
 $spreadsheet->getActiveSheet()->getColumnDimension('S')->setAutoSize(true);
 $spreadsheet->getActiveSheet()->getColumnDimension('T')->setAutoSize(true);
 $spreadsheet->getActiveSheet()->getColumnDimension('U')->setAutoSize(true);
+$spreadsheet->getActiveSheet()->getColumnDimension('V')->setAutoSize(true);
+$spreadsheet->getActiveSheet()->getColumnDimension('W')->setAutoSize(true);
+$spreadsheet->getActiveSheet()->getColumnDimension('X')->setAutoSize(true);
+
 // $spreadsheet->getActiveSheet()->getColumnDimension('J')->setAutoSize(true);
 
 #merge cell & colum
@@ -213,79 +220,98 @@ $spreadsheet->getActiveSheet()
             }
         }
         $worksheet->setCellValue('F'.$i, $nominalinvoice)->getStyle('F'.$i)->getNumberFormat()->setFormatCode('#,###');
+        
         $worksheet->setCellValue('G'.$i, $statusbayar);
 
-        $worksheet->setCellValue('H'.$i, date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($value->tanggal_bayar)))->getStyle('H'.$i)->getNumberFormat()->setFormatCode("dd/mm/YYYY");
+        $worksheet->setCellValue('H'.$i, $data->where('id_kontrabon',$value->id_kontrabon)->sum('nominal_invoice'))->getStyle('H'.$i)->getNumberFormat()->setFormatCode('#,###');
 
-        $worksheet->setCellValue('I'.$i, $value->nominal)->getStyle('I'.$i)->getNumberFormat()->setFormatCode('#,###');
+        $sourcenominal = $data->where('id_kontrabon',$value->id_kontrabon);
+        
+        $othernominal = 0;
+        if (count($sourcenominal) > 0) {
+            foreach ($sourcenominal as $key => $value) {
+                if ($value->param_regex != null) {
+                    $othernominal -= $value->nominal_addition;
+                }else{
+                    $othernominal += $value->nominal_addition;
+                }
+            }
+        }
+        $worksheet->setCellValue('I'.$i, $othernominal)->getStyle('I'.$i)->getNumberFormat()->setFormatCode('#,###');
 
-        $worksheet->setCellValue('J'.$i, date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($value->tanggal_bayar2)))->getStyle('J'.$i)->getNumberFormat()->setFormatCode("dd/mm/YYYY");
+        $worksheet->setCellValue('J'.$i, '=H'.$i.'+ I'.$i)->getStyle('J'.$i)->getNumberFormat()->setFormatCode('#,###');
 
-        $worksheet->setCellValue('K'.$i, $value->nominal2)->getStyle('K'.$i)->getNumberFormat()->setFormatCode('#,###');
+        $worksheet->setCellValue('K'.$i, date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($value->tanggal_bayar)))->getStyle('K'.$i)->getNumberFormat()->setFormatCode("dd/mm/YYYY");
 
-        $worksheet->setCellValue('L'.$i, date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($value->tanggal_bayar3)))->getStyle('L'.$i)->getNumberFormat()->setFormatCode("dd/mm/YYYY");
+        $worksheet->setCellValue('L'.$i, $value->nominal)->getStyle('L'.$i)->getNumberFormat()->setFormatCode('#,###');
 
-        $worksheet->setCellValue('M'.$i, $value->nominal3)->getStyle('M'.$i)->getNumberFormat()->setFormatCode('#,###');
+        $worksheet->setCellValue('M'.$i, date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($value->tanggal_bayar2)))->getStyle('M'.$i)->getNumberFormat()->setFormatCode("dd/mm/YYYY");
+
+        $worksheet->setCellValue('N'.$i, $value->nominal2)->getStyle('N'.$i)->getNumberFormat()->setFormatCode('#,###');
+
+        $worksheet->setCellValue('O'.$i, date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($value->tanggal_bayar3)))->getStyle('O'.$i)->getNumberFormat()->setFormatCode("dd/mm/YYYY");
+
+        $worksheet->setCellValue('P'.$i, $value->nominal3)->getStyle('P'.$i)->getNumberFormat()->setFormatCode('#,###');
         $financetoacc = Log_activityinvoice::where('from',$finance)->where('to',$accounting)->where('id_invoice',$value->id)->first();
 
         if ($financetoacc == null) {
-            $worksheet->setCellValue('N'.$i, "");
+            $worksheet->setCellValue('Q'.$i, "");
         }else{
-            $worksheet->setCellValue('N'.$i, date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($financetoacc->created_at)))->getStyle('N'.$i)->getNumberFormat()->setFormatCode("dd/mm/YYYY");
+            $worksheet->setCellValue('Q'.$i, date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($financetoacc->created_at)))->getStyle('Q'.$i)->getNumberFormat()->setFormatCode("dd/mm/YYYY");
         }
 
         $acctoother = Log_activityinvoice::where('from',$accounting)->where('to',"!=",$finance)->where('id_invoice',$value->id)->first();
 
         if ($acctoother == null) {
-            $worksheet->setCellValue('O'.$i, "");
+            $worksheet->setCellValue('R'.$i, "");
         }else{
-            $worksheet->setCellValue('O'.$i, date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($acctoother->created_at)))->getStyle('O'.$i)->getNumberFormat()->setFormatCode("dd/mm/YYYY");
+            $worksheet->setCellValue('R'.$i, date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($acctoother->created_at)))->getStyle('R'.$i)->getNumberFormat()->setFormatCode("dd/mm/YYYY");
         }
 
         $othertoacc = Log_activityinvoice::where('from',"!=", $finance)->where('to',"=",$accounting)->where('id_invoice',$value->id)->first();
 
         if ($othertoacc == null) {
-            $worksheet->setCellValue('P'.$i, "");
+            $worksheet->setCellValue('S'.$i, "");
         }else{
-            $worksheet->setCellValue('P'.$i, date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($othertoacc->created_at)))->getStyle('P'.$i)->getNumberFormat()->setFormatCode("dd/mm/YYYY");
+            $worksheet->setCellValue('S'.$i, date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($othertoacc->created_at)))->getStyle('S'.$i)->getNumberFormat()->setFormatCode("dd/mm/YYYY");
         }
 
         $acctofinance = Log_activityinvoice::where('from', $accounting)->where('to',"=",$finance)->where('id_invoice',$value->id)->first();
 
         if ($acctofinance == null) {
-            $worksheet->setCellValue('Q'.$i, "");
+            $worksheet->setCellValue('T'.$i, "");
         }else{
-            $worksheet->setCellValue('Q'.$i, date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($acctofinance->created_at)))->getStyle('Q'.$i)->getNumberFormat()->setFormatCode("dd/mm/YYYY");
+            $worksheet->setCellValue('T'.$i, date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($acctofinance->created_at)))->getStyle('T'.$i)->getNumberFormat()->setFormatCode("dd/mm/YYYY");
         }
 
         $accdireksi = Logskontrabon::where('no_kontrabon', $value->no_kontrabon)->where('deskripsi',"Meminta Acc Direktur")->first();
 
         if ($accdireksi == null) {
-            $worksheet->setCellValue('R'.$i, "");
+            $worksheet->setCellValue('U'.$i, "");
         }else{
-            $worksheet->setCellValue('R'.$i, date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($accdireksi->created_at)))->getStyle('R'.$i)->getNumberFormat()->setFormatCode("dd/mm/YYYY");
+            $worksheet->setCellValue('U'.$i, date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($accdireksi->created_at)))->getStyle('U'.$i)->getNumberFormat()->setFormatCode("dd/mm/YYYY");
         }
 
         $financetoother = Log_activityinvoice::where('from', $finance)->where('to',"!=",$accounting)->where('id_invoice',$value->id)->first();
 
         if ($financetoother == null) {
-            $worksheet->setCellValue('S'.$i, "");
+            $worksheet->setCellValue('V'.$i, "");
         }else{
-            $worksheet->setCellValue('S'.$i, date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($financetoother->created_at)))->getStyle('S'.$i)->getNumberFormat()->setFormatCode("dd/mm/YYYY");
+            $worksheet->setCellValue('V'.$i, date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($financetoother->created_at)))->getStyle('V'.$i)->getNumberFormat()->setFormatCode("dd/mm/YYYY");
         }
 
         $diaccdireksi = Logskontrabon::where('no_kontrabon', $value->no_kontrabon)->where('deskripsi',"Kontrabon di Acc Direktur")->first();
 
         if ($diaccdireksi == null) {
-            $worksheet->setCellValue('T'.$i, "");
+            $worksheet->setCellValue('W'.$i, "");
         }else{
-            $worksheet->setCellValue('T'.$i, date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($diaccdireksi->created_at)))->getStyle('T'.$i)->getNumberFormat()->setFormatCode("dd/mm/YYYY");
+            $worksheet->setCellValue('W'.$i, date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($diaccdireksi->created_at)))->getStyle('W'.$i)->getNumberFormat()->setFormatCode("dd/mm/YYYY");
         }
 
         if ($value->waktu_pembayaran == null) {
-            $worksheet->setCellValue('U'.$i, "");
+            $worksheet->setCellValue('X'.$i, "");
         }else{
-            $worksheet->setCellValue('U'.$i, date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($value->waktu_pembayaran)))->getStyle('U'.$i)->getNumberFormat()->setFormatCode("dd/mm/YYYY");
+            $worksheet->setCellValue('X'.$i, date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($value->waktu_pembayaran)))->getStyle('X'.$i)->getNumberFormat()->setFormatCode("dd/mm/YYYY");
         }
 
         $idsmis = App\smis::select('idsmis')->where('id_kontrabon',$value->idkontrabon)->get();
@@ -305,7 +331,7 @@ $spreadsheet->getActiveSheet()
             $smis = '';
         }
 
-        $worksheet->setCellValue('V'.$i, $smis);
+        $worksheet->setCellValue('Y'.$i, $smis);
 
         #cell note Finance
         $ceknotefinance = Trackingkontrabon::select('deskripsi')
@@ -313,9 +339,9 @@ $spreadsheet->getActiveSheet()
         ->where('divisi',$finance)
         ->where('id_kontrabon',$value->idkontrabon)->get();
 
-        $columnawalisifinance = 'W';
+        $columnawalisifinance = 'Z';
         if ($ceknotefinance->isEmpty()) {
-            $worksheet->setCellValue('W'.$i, "");
+            $worksheet->setCellValue('Z'.$i, "");
         }else{
             foreach ($ceknotefinance as $key => $v) {
                 $worksheet->setCellValue($columnawalisifinance.$i, substr($v->deskripsi,19));

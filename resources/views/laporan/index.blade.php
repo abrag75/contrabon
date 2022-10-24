@@ -34,6 +34,14 @@
                             </div>
                             <div class="row">
                                 <div class="col-sm-4">
+                                    <div class="form-group">
+                                        <label class="col-form-label" for="noinvoice">No Invoice</label>
+                                        <textarea name="invoice" id="noinvoice" cols="30" rows="5" placeholder="Enter No Invoice, susun ke bawah"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-sm-4">
                                     <!-- text input -->
                                     <div class="form-group">
                                         <label>Tanggal Dari</label>

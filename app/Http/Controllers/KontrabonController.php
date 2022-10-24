@@ -91,11 +91,7 @@ class KontrabonController extends Controller
     }
 
     public function complete()
-    {
-        // abort_if(Gate::denies('menu_CB_komplit'), Response::HTTP_FORBIDDEN, '403 Forbidden');
-
-        // $data = Kontrabon::select('kontrabon.*')->leftjoin("trace_kontrabon","trace_kontrabon.id_kontrabon","=","kontrabon.id")->where('trace_kontrabon.id_divisi',Auth::User()->id_divisi)->where('kontrabon.status','=','6')->distinct()->get();
-        
+    {   
         $title = 'complete';
 
         $data = Kontrabon::with(['trace_kontrabon' => function($query){
@@ -103,7 +99,7 @@ class KontrabonController extends Controller
         },'invoice','smis'])
         ->whereHas('trace_kontrabon', function($q){
             $q->where('id_divisi',Auth::User()->id_divisi);
-        })->where('status',6)->limit(10)->distinct()->get(['id','no_kontrabon','tanggal','jenis','supplier','jumlah_tagihan','tanggal_bayar','status','note']);
+        })->where('status',6)->distinct()->get(['id','no_kontrabon','tanggal','jenis','supplier','jumlah_tagihan','tanggal_bayar','status','note']);
 
         return view('kontrabon.complete',compact('data','title'));
     }
@@ -119,12 +115,7 @@ class KontrabonController extends Controller
         }])
         ->whereHas('trace_kontrabon', function($q){
             $q->where('id_divisi',Auth::User()->id_divisi);
-        })->where('status',10)->distinct()->get(['id','no_kontrabon','tanggal','jenis','supplier','jumlah_tagihan','tanggal_bayar']);
-
-        // $data = Kontrabon::select('kontrabon.*')
-        // ->leftjoin("trace_kontrabon","trace_kontrabon.id_kontrabon","=","kontrabon.id")
-        // ->where('trace_kontrabon.id_divisi',Auth::User()->id_divisi)
-        // ->where('kontrabon.status','=','6')->distinct()->get();
+        })->where('status',10)->distinct()->get(['id','no_kontrabon','tanggal','jenis','supplier','jumlah_tagihan','tanggal_bayar','status','note']);
         
         return view('kontrabon.complete',compact('data','title'));
     }

@@ -28,14 +28,23 @@ class LaporanController extends Controller
         $tanggal1 = date('Y-m-d', strtotime($request->tanggal1));
         $tanggal2 = date('Y-m-d', strtotime($request->tanggal2));
         
-        $query = \DB::Table('invoices')->select('invoices.*','kontrabon.id as idkontrabon','no_kontrabon','supplier','idsmis','tanggal_bayar','nominal','tanggal_bayar2','tanggal_bayar3','nominal2','nominal3','remarks','kontrabon.status')
-        ->selectRaw('case when jenis = "RM" then "Expedisi" else case when jenis = "supplier" then "Supplier" else case when jenis = "PO" then "PO Manual" end end end as jeniskontrabon')->leftjoin('kontrabon','invoices.id_kontrabon',"=",'kontrabon.id')->orderby('no_kontrabon','ASC');
+        $query = \DB::Table('invoices')
+        ->select('invoices.*','kontrabon.id as idkontrabon','no_kontrabon','supplier','idsmis','tanggal_bayar','nominal','tanggal_bayar2','tanggal_bayar3','nominal2','nominal3','remarks','kontrabon.status','addition.nominal_addition','param_regex')
+        ->selectRaw('case when jenis = "RM" then "Expedisi" else case when jenis = "supplier" then "Supplier" else case when jenis = "PO" then "PO Manual" end end end as jeniskontrabon')
+        ->leftjoin('kontrabon','invoices.id_kontrabon',"=",'kontrabon.id')
+        ->leftjoin('addition','kontrabon.id',"=",'addition.id_kontrabon')
+        ->orderby('no_kontrabon','ASC');
 
         if ($request->no_kontrabon != null) {
             $query->where('kontrabon.no_kontrabon',$request->no_kontrabon);
         }
         if ($request->tanggal1 != null and $request->tanggal2 != null) {
             $query->whereRaw('date_format(kontrabon.tanggal, "%Y-%m-%d") between "'.$tanggal1.'" and "'.$tanggal2.'"');
+        }
+
+        if ($request->invoice != null) {
+            $noinvoice = explode(PHP_EOL, trim($request->invoice));
+            $query->whereIn('no_invoice',$noinvoice);
         }
 
         $querynotefinance = Trackingkontrabon::join('kontrabon','trackingkontrabons.id_kontrabon',"=",'kontrabon.id')
@@ -61,6 +70,7 @@ class LaporanController extends Controller
         $data = $query->get();
         $notefinance = $querynotefinance->where('deskripsi','like',"Menambahkan Note%")->where('divisi',$finance)->groupBy('id_kontrabon')->orderby('totalnote','DESC')->first() ;
         $noteaccounting = $querynoteaccounting->where('deskripsi','like',"Menambahkan Note%")->where('divisi',$accounting)->groupBy('id_kontrabon')->orderby('totalnote','DESC')->first() ;
+
         include(app_path().'\export\report.php');
     }
 
