@@ -364,9 +364,11 @@
                                                 @endif
                                             @endif
                                             @if ($row->status < 4)
-                                                @if(count($cekallinvoice) > 0)
-                                                    <button type="button" class="btn btn-sm bg-gradient-yellow additional" data-id="{{$row->id}}">Tambahan</button>
-                                                @endif
+                                                @can('add_additional')
+                                                    @if(count($cekallinvoice) > 0)
+                                                        <button type="button" class="btn btn-sm bg-gradient-yellow additional" data-id="{{$row->id}}">Tambahan</button>
+                                                    @endif
+                                                @endcan
                                             @endif
                                         </div>
                                     </div> 

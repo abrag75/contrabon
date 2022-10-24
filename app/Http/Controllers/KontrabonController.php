@@ -100,14 +100,10 @@ class KontrabonController extends Controller
 
         $data = Kontrabon::with(['trace_kontrabon' => function($query){
             $query->select('id','id_divisi','id_kontrabon');
-        },'invoice'
-        // ,'additional' => function($query){
-        //     $query->selectRaw('nominal_addition, sum("nominal_addition") as total_nominal_addition');
-        // },
-        ])
+        },'invoice','smis'])
         ->whereHas('trace_kontrabon', function($q){
             $q->where('id_divisi',Auth::User()->id_divisi);
-        })->where('status',6)->distinct()->get(['id','no_kontrabon','tanggal','jenis','supplier','jumlah_tagihan','tanggal_bayar','status']);
+        })->where('status',6)->limit(10)->distinct()->get(['id','no_kontrabon','tanggal','jenis','supplier','jumlah_tagihan','tanggal_bayar','status','note']);
 
         return view('kontrabon.complete',compact('data','title'));
     }

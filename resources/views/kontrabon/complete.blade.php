@@ -21,6 +21,9 @@
                               <th>Nama Suplier</th>
                               <th>Jumlah Tagihan</th>
                               <th width="10px">Tanggal Bayar</th>
+                              <th>note</th>
+                              <th>idsmis</th>
+                              <th>invoice</th>
                               <th></th>
                             </tr>
                         </thead>
@@ -46,7 +49,31 @@
                                     {{number_format($row->invoice->where('flag_split',0)->sum('nominal_invoice'))}} 
                                     {{-- {{number_format((int)($row->jumlah_tagihan))}} --}}
                                 </td>
-                                <td>{{$row->ket_tanggal_bayar}}</td>
+                                <td>{{date('d/m/Y', strtotime($row->tanggal_bayar))}}</td>
+                                <td>
+                                    @php
+                                        $kata = substr($row->note,0,25) 
+                                    @endphp
+                                    @if(strlen($row->note) > 25)
+                                        <a href="javascript:void(0)" class="detailnote" data-id="{{$row->id}}" data-note = "{{$row->note}}">{{ $kata }} .....</a>
+                                    @else
+                                        <a href="javascript:void(0)" class="detailnote" data-id="{{$row->id}}" data-note ="{{$row->note}}" >{{ $row->note }}</a>
+                                    @endif
+                                </td>
+                                <td>
+                                    @if(count($row->smis) > 0)
+                                        @foreach ($row->smis as $item)
+                                            {{$item->idsmis}}
+                                        @endforeach
+                                    @endif
+                                </td>
+                                <td>
+                                    @if(count($row->invoice) > 0)
+                                        @foreach ($row->invoice as $item)
+                                            {{$item->no_invoice}}
+                                        @endforeach
+                                    @endif
+                                </td>
                                 <td>
                                     <div class="btn-group ">
                                         <a href="{{route('invoice', $row->id)}}" class="btn btn-sm btn-info"><span>Invoice</span></a>
@@ -67,13 +94,86 @@
 </div>
 <!-- /.row -->
 
+<!-- Modal Show Note -->
+<div class="modal fade" id="modal-detailnote" style="display: none;" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Note Kontrabon</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">×</span>
+                </button>
+            </div>
+                <div class="modal-body">
+                    <div class="card card-info">
+                        <div class="card-header">
+                            <h3 class="card-title">Note Kontrabon</h3>
+                        </div>
+                        <!-- /.card-header -->
+                        <div class="card-body">
+                            <div id="areanoteshow"></div>
+                        </div>
+                        <!-- /.card-body -->
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-between">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                </div>
+        </div>
+        <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+</div>
 <!-- end modal -->
+<div id="urlnote">{{url('kontrabon/note')}}</div>
 
 @endsection
 @section('javascript')
 <script type="text/javascript">
     $(document).ready(function(){
-        $('#example1').DataTable();
+        var oTable = $('#example1').dataTable({
+            stateSave: true,
+            columnDefs: [
+            {
+            targets: 9,
+            searchable: true,
+            visible: false
+            }
+            ],
+            order: [[1, 'desc']]
+        });
+
+        $("#example1 tbody").on('click', ".detailnote", function(){
+            var id = $(this).data('id');
+            var url = $("#urlnote").html();
+            var note = $(this).data('note');
+            $.ajax({
+            url: url,
+            type: 'POST',
+            data:{id:id},
+            headers: {'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')},
+            dataType:'json',
+            beforeSend:function(){
+            },
+            success:function(data){
+                var html = '';
+                $.each(data, function (index, value) {
+                html += '<div class="form-group row">';
+                html += '<label for="note kontrabon" class="col-form-label">'+value.divisi+'</label>';
+                html += '<textarea class="form-control" cols="30" rows="5" disabled style="text-align:justify">'+value.deskripsi.replace('Menambahkan Note : ','')+'</textarea>';
+                html += '</div>';
+                });
+                $("#areanoteshow").html(html);
+            },
+            error:function(xhr, status, error){
+                var html = 'error, Mohon reload ulang page anda jika terus berlanjut silahkan login ulang';
+                $("#areanoteshow").html(html);
+            },
+            complete:function(){
+                $("#modal-detailnote").modal('show');
+            }
+            });
+        });
     })
 </script>
 @endsection
