@@ -108,7 +108,7 @@ class KontrabonController extends Controller
         ->whereHas('trace_kontrabon', function($q){
             $q->where('id_divisi',Auth::User()->id_divisi);
         })->where('status',6)->distinct()->get(['id','no_kontrabon','tanggal','jenis','supplier','jumlah_tagihan','tanggal_bayar','status']);
-        dd($data);
+
         return view('kontrabon.complete',compact('data','title'));
     }
 
