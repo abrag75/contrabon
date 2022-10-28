@@ -49,7 +49,17 @@
                                     {{number_format($row->invoice->where('flag_split',0)->sum('nominal_invoice'))}} 
                                     {{-- {{number_format((int)($row->jumlah_tagihan))}} --}}
                                 </td>
-                                <td>{{date('d/m/Y', strtotime($row->tanggal_bayar))}}</td>
+                                <td>
+                                    @if($row->tanggal_bayar != null)
+                                    {{date('d/m/Y', strtotime($row->tanggal_bayar))}} ({{number_format($row->nominal)}})
+                                    @endif
+                                    @if($row->tanggal_bayar2 != null)
+                                    {{date('d/m/Y', strtotime($row->tanggal_bayar2))}} ({{number_format($row->nominal2)}})
+                                    @endif
+                                    @if($row->tanggal_bayar3 != null)
+                                    {{date('d/m/Y', strtotime($row->tanggal_bayar3))}} ({{number_format($row->nominal3)}})
+                                    @endif
+                                </td>
                                 <td>
                                     @php
                                         $kata = substr($row->note,0,25) 

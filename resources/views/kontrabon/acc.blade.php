@@ -53,7 +53,17 @@
                                     {{number_format($jmltagihan)}}
                                     {{-- {{number_format($row->jumlah_tagihan)}} --}}
                                 </td>
-                                <td>{{$row->ket_tanggal_bayar}}</td>
+                                <td>
+                                    @if($row->tanggal_bayar != null)
+                                    {{date('d/m/Y', strtotime($row->tanggal_bayar))}}
+                                    @endif
+                                    @if($row->tanggal_bayar2 != null)
+                                    {{date('d/m/Y', strtotime($row->tanggal_bayar2))}}
+                                    @endif
+                                    @if($row->tanggal_bayar3 != null)
+                                    {{date('d/m/Y', strtotime($row->tanggal_bayar3))}}
+                                    @endif
+                                </td>
                                 <td>
                                     <div class="btn-group">
                                         <a href="{{route('invoice', $row->id)}}" class="btn btn-sm btn-info"><span>Invoice</span></a>
