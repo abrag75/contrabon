@@ -913,7 +913,7 @@ $(document).ready(function(){
     vMin: '-9999999999999'
   });
 
-  $('#nominal3 .input').autoNumeric('init', {
+  $('#nominal3').autoNumeric('init', {
     aSep: ',', 
     aDec: '.',
     aForm: true,

@@ -37,7 +37,7 @@ class KontrabonController extends Controller
             ->whereIn('status',['0','1','3','4','5'])
             ->orderby('id','DESC')
             ->get(
-                ['id','no_kontrabon','tanggal','jenis','supplier','status','note','tanggal_bayar','nominal',
+                ['id','no_kontrabon','tanggal','jenis','supplier','status','note','tanggal_bayar','tanggal_bayar2','tanggal_bayar3','nominal','nominal2','nominal3',
                 'tanggal_lunas','remarks']);
             // $data = Kontrabon::orderby('id','DESC')->get();
         }else{
@@ -50,7 +50,7 @@ class KontrabonController extends Controller
             ->whereIn('status',['0','1','3','4','5'])
             ->orderby('id','DESC')
             ->get(
-                ['id','no_kontrabon','tanggal','jenis','supplier','status','note','tanggal_bayar','nominal',
+                ['id','no_kontrabon','tanggal','jenis','supplier','status','note','tanggal_bayar','tanggal_bayar2','tanggal_bayar3','nominal','nominal2','nominal3',
                 'tanggal_lunas','remarks']);
         }
 
