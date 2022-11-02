@@ -457,6 +457,10 @@ class KontrabonController extends Controller
         abort_if(Gate::denies('split'), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
         $cek = Kontrabon::find($request->id);
+
+        $copytracking = Trackingkontrabon::where('id_kontrabon',$request->id)
+        ->where('deskripsi','like',"Menambahkan Note%")->get();
+
         $cektahun = cektahun::where('tahun',date('Y'))->count();
         if ($cektahun < 1) {
             $newyear = 0;
@@ -578,10 +582,24 @@ class KontrabonController extends Controller
                     ];
                 }
 
-                $trackingkontrabon = array(
+                $trackingkontrabon = array();
+                if ($copytracking) {
+                    foreach ($copytracking as $key => $value) {
+                        $trackingkontrabon[] = array(
+                            'id_kontrabon' => $newcontrabon->id,
+                            'deskripsi' => $value->deskripsi,
+                            'divisi' => $value->divisi,
+                            'status' => $value->status,
+                            'created_at' => date('Y-m-d H:i:s')
+                        );
+                    }
+                }
+
+                $trackingkontrabon[] = array(
                     'id_kontrabon' => $newcontrabon->id,
                     'deskripsi' => 'Split dari nomor kontrabon '.$cek->no_kontrabon.' dengan no invoice '.implode(",",$noinvoiceselected),
                     'divisi' => Auth::User()->id_divisi,
+                    'created_at' => date('Y-m-d H:i:s'),
                     'status' => 9);
                 
                 $logskontrabon = array(
@@ -604,7 +622,7 @@ class KontrabonController extends Controller
                 };
                 Invoice::where('id_kontrabon',$request->id)->whereIn('id', $invoiceselected)->update(["flag_split" => 1]);
                 loginvoice::insert($logsinvoice);
-                Trackingkontrabon::create($trackingkontrabon);
+                Trackingkontrabon::insert($trackingkontrabon);
                 Logskontrabon::create($logskontrabon);
                 TraceKontrabon::create($tracekontrabon);
 
