@@ -96,7 +96,7 @@
                                     @endif
                                 </td>
                                 <td><a href="{{route('tracking.kontrabon', $row->no_kontrabon)}}">{{$row->no_kontrabon}}</a></td>
-                                <td>{{date('d/m/Y', strtotime($row->tanggal))}}</td>
+                                <td>{{date('d/m/Y', strtotime($row->created_at))}}</td>
                                 <td>
                                     @if($row->jenis == 'RM')
                                     Expedisi
