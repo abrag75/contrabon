@@ -38,7 +38,7 @@ class KontrabonController extends Controller
             ->orderby('id','DESC')
             ->get(
                 ['id','no_kontrabon','tanggal','jenis','supplier','status','note','tanggal_bayar','tanggal_bayar2','tanggal_bayar3','nominal','nominal2','nominal3',
-                'tanggal_lunas','remarks']);
+                'tanggal_lunas','remarks','created_at']);
             // $data = Kontrabon::orderby('id','DESC')->get();
         }else{
             // $data = Kontrabon::select('kontrabon.*')->leftjoin("trace_kontrabon","trace_kontrabon.id_kontrabon","=","kontrabon.id")->where('trace_kontrabon.id_divisi',Auth::User()->id_divisi)
@@ -51,7 +51,7 @@ class KontrabonController extends Controller
             ->orderby('id','DESC')
             ->get(
                 ['id','no_kontrabon','tanggal','jenis','supplier','status','note','tanggal_bayar','tanggal_bayar2','tanggal_bayar3','nominal','nominal2','nominal3',
-                'tanggal_lunas','remarks']);
+                'tanggal_lunas','remarks','created_at']);
         }
 
         $divisi = Divisi::all()->except(Auth::User()->divisi->id);
@@ -99,7 +99,7 @@ class KontrabonController extends Controller
         },'invoice','smis'])
         ->whereHas('trace_kontrabon', function($q){
             $q->where('id_divisi',Auth::User()->id_divisi);
-        })->where('status',6)->distinct()->get(['id','no_kontrabon','tanggal','jenis','supplier','jumlah_tagihan','tanggal_bayar','nominal','tanggal_bayar2','nominal2','tanggal_bayar3','nominal3','status','note']);
+        })->where('status',6)->distinct()->get(['id','no_kontrabon','tanggal','jenis','supplier','jumlah_tagihan','tanggal_bayar','nominal','tanggal_bayar2','nominal2','tanggal_bayar3','nominal3','status','note','created_at']);
 
         return view('kontrabon.complete',compact('data','title'));
     }
@@ -115,7 +115,7 @@ class KontrabonController extends Controller
         }])
         ->whereHas('trace_kontrabon', function($q){
             $q->where('id_divisi',Auth::User()->id_divisi);
-        })->where('status',10)->distinct()->get(['id','no_kontrabon','tanggal','jenis','supplier','jumlah_tagihan','tanggal_bayar','tanggal_bayar2','nominal2','tanggal_bayar3','nominal3','status','note']);
+        })->where('status',10)->distinct()->get(['id','no_kontrabon','tanggal','jenis','supplier','jumlah_tagihan','tanggal_bayar','tanggal_bayar2','nominal2','tanggal_bayar3','nominal3','status','note','created_at']);
         
         return view('kontrabon.complete',compact('data','title'));
     }
