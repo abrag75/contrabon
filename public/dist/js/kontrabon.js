@@ -644,7 +644,7 @@ $(document).ready(function(){
     });
   });
 
-  $("#list-suplier").on("click", ".pilihsuplier", function (){
+  $("body").on("click",".pilihsuplier", function (){
     var val = $(this).data('value');
     $("#name_suplier").val(val);
     $("#suggesstion-box").hide();
