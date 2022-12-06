@@ -8,6 +8,16 @@
 <link rel="stylesheet" type="text/css" href="{{asset('plugins/jquery-ui/jquery-ui.min.css')}}">
 <link rel="stylesheet" type="text/css" href="{{asset('public/plugins/toastr/toastr.min.css')}}">
 {{-- <link rel="stylesheet" type="text/css" href="{{asset('plugins/datatables/dataTables.checkboxes.css')}}"> --}}
+<style>
+    .scrollbar {
+        background-color: #F5F5F5;
+        float: left;
+        height: 100px;
+        margin-top: 5px;
+        width: 100%;
+        overflow-y: scroll;
+    }
+</style>
 @endsection
 
 @section('content')
@@ -710,7 +720,11 @@
                         <!-- /.card-header -->
                         <div class="card-body">
                             <input type="hidden" name="id_kontrabon" id="id_kontrabon_download">
-                            <div id="invoiceperkontrabondownload"></div>        
+                            <div id="invoiceperkontrabondownload"></div>
+                            <div class="btn btn-group">
+                                <button type="button" class="btn bg-gradient-success btn-sm btn-cekall"> Check all</button>
+                                <button type="button" class="btn bg-gradient-info btn-sm btn-uncek"> Uncheck</button>
+                            </div>      
                         </div>
                         <!-- /.card-body -->
                     </div>

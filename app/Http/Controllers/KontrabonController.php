@@ -442,9 +442,9 @@ class KontrabonController extends Controller
         $data = Kontrabon::select('supplier')->where('supplier',"like", $name.'%')->get();
         $html = '';
         if (count($data) > 0) {
-            $html .= '<ul class="list-group" id="list-suplier">';
+            $html .= '<ul class="list-group scrollbar" id="list-suplier">';
             foreach ($data as $key => $value) {
-                $html .= '<li class="pilihsuplier list-group-item" data-value = "'.$value->supplier.'">'.$value->supplier.'</li>';
+                $html .= '<li class="pilihsuplier list-group-item force-overflow" data-value = "'.$value->supplier.'">'.$value->supplier.'</li>';
             }
             $html .= '</ul>';
         }

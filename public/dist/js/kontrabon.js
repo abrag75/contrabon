@@ -634,8 +634,12 @@ $(document).ready(function(){
         beforeSend:function(){
         },
         success:function(data){
-          $("#suggesstion-box").show();
-          $("#suggesstion-box").html(data.html);
+          if (data.html != "") {
+            $("#suggesstion-box").show();
+            $("#suggesstion-box").html(data.html);
+          }else{
+            $("#suggesstion-box").hide();
+          }
         },
         error:function(xhr, status, error){
         },
@@ -1004,6 +1008,14 @@ $(document).ready(function(){
         $("#modal-download").modal('show');
       }
     });
+  });
+
+  $("body").on('click', '.btn-cekall', function () {
+    $('#form-download input:checkbox').prop('checked',true);
+  });
+
+  $("body").on('click', '.btn-uncek', function () {
+    $('#form-download input:checkbox').prop('checked',false);
   });
 
   $(".simpan_download").click(function(){
