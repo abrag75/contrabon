@@ -99,7 +99,7 @@ class KontrabonController extends Controller
         },'invoice','smis'])
         ->whereHas('trace_kontrabon', function($q){
             $q->where('id_divisi',Auth::User()->id_divisi);
-        })->where('status',6)->distinct()->get(['id','no_kontrabon','tanggal','jenis','supplier','jumlah_tagihan','tanggal_bayar','nominal','tanggal_bayar2','nominal2','tanggal_bayar3','nominal3','status','note','created_at']);
+        })->where('status',6)->distinct()->get(['id','no_kontrabon','tanggal','jenis','supplier','jumlah_tagihan','tanggal_bayar','nominal','tanggal_bayar2','nominal2','tanggal_bayar3','nominal3','status','note','created_at','tanggal_lunas']);
 
         return view('kontrabon.complete',compact('data','title'));
     }

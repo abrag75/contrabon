@@ -21,6 +21,7 @@
                               <th>Nama Suplier</th>
                               <th>Jumlah Tagihan</th>
                               <th width="10px">Tanggal Bayar</th>
+                              <th width="10px">Tanggal Lunas</th>
                               <th>note</th>
                               <th>idsmis</th>
                               <th>invoice</th>
@@ -60,6 +61,7 @@
                                     {{date('d/m/Y', strtotime($row->tanggal_bayar3))}} ({{number_format($row->nominal3)}})
                                     @endif
                                 </td>
+                                <td>{{date('d/m/Y', strtotime($row->tanggal_lunas))}}</td>
                                 <td>
                                     @php
                                         $kata = substr($row->note,0,25) 
@@ -145,7 +147,7 @@
             stateSave: true,
             columnDefs: [
             {
-            targets: 9,
+            targets: 10,
             searchable: true,
             visible: false
             }
