@@ -29,10 +29,10 @@ class LaporanController extends Controller
         $tanggal2 = date('Y-m-d', strtotime($request->tanggal2));
         
         $query = \DB::Table('invoices')
-        ->select('invoices.*','kontrabon.id as idkontrabon','no_kontrabon','supplier','idsmis','tanggal_bayar','nominal','tanggal_bayar2','tanggal_bayar3','nominal2','nominal3','remarks','kontrabon.status','addition.nominal_addition','param_regex')
+        ->select('invoices.*','kontrabon.id as idkontrabon','no_kontrabon','supplier','idsmis','tanggal_bayar','nominal','tanggal_bayar2','tanggal_bayar3','nominal2','nominal3','remarks','kontrabon.status')
         ->selectRaw('case when jenis = "RM" then "Expedisi" else case when jenis = "supplier" then "Supplier" else case when jenis = "PO" then "PO Manual" end end end as jeniskontrabon')
         ->leftjoin('kontrabon','invoices.id_kontrabon',"=",'kontrabon.id')
-        ->leftjoin('addition','kontrabon.id',"=",'addition.id_kontrabon')
+        // ->leftjoin('addition','kontrabon.id',"=",'addition.id_kontrabon')
         ->orderby('no_kontrabon','ASC');
 
         if ($request->no_kontrabon != null) {
@@ -68,6 +68,7 @@ class LaporanController extends Controller
         $finance = $divisi->where('divisi','FINANCE')->first()->id;
         $accounting = $divisi->where('divisi','ACCOUNTING')->first()->id;
         $data = $query->get();
+        $additionalcb = Addition::whereIn('id_kontrabon',$data->pluck('id_kontrabon'))->get(['id_kontrabon','nominal_addition','param_regex']);
         $notefinance = $querynotefinance->where('deskripsi','like',"Menambahkan Note%")->where('divisi',$finance)->groupBy('id_kontrabon')->orderby('totalnote','DESC')->first() ;
         $noteaccounting = $querynoteaccounting->where('deskripsi','like',"Menambahkan Note%")->where('divisi',$accounting)->groupBy('id_kontrabon')->orderby('totalnote','DESC')->first() ;
 

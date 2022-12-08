@@ -225,7 +225,8 @@ $spreadsheet->getActiveSheet()
 
         $worksheet->setCellValue('H'.$i, $data->where('id_kontrabon',$value->id_kontrabon)->sum('nominal_invoice'))->getStyle('H'.$i)->getNumberFormat()->setFormatCode('#,###');
 
-        $sourcenominal = $data->where('id_kontrabon',$value->id_kontrabon);
+        $sourcenominal = $additionalcb->where('id_kontrabon',$value->id_kontrabon);
+        // $data->where('id_kontrabon',$value->id_kontrabon);
         
         $othernominal = 0;
         if (count($sourcenominal) > 0) {
