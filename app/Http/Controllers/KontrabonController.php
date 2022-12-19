@@ -458,6 +458,8 @@ class KontrabonController extends Controller
 
         $cek = Kontrabon::find($request->id);
 
+        $copytrace = TraceKontrabon::where('id_kontrabon',$request->id)->get();
+
         $copytracking = Trackingkontrabon::where('id_kontrabon',$request->id)
         ->where('deskripsi','like',"Menambahkan Note%")->get();
 
@@ -608,10 +610,6 @@ class KontrabonController extends Controller
                     'id_divisi' => Auth::User()->id_divisi
                 );
 
-                $tracekontrabon = array(
-                    'id_kontrabon' => $newcontrabon->id,
-                    'id_divisi' => Auth::User()->id_divisi
-                );
                 Invoice::insert($duplicateinvoice);
                 $logsinvoice = array();
                 $idsinvoice = Invoice::where('id_kontrabon',$newcontrabon->id)->get();
@@ -620,11 +618,34 @@ class KontrabonController extends Controller
                         'id_invoice' => $value->id, 
                         'id_divisi' => Auth::User()->id_divisi];
                 };
+                
+                $tracekontrabon = array();
+                if (count($copytrace) > 0) {
+                    foreach ($copytrace as $key => $value) {
+                        $tracekontrabon[] = [
+                            'id_kontrabon' => $newcontrabon->id,
+                            'id_divisi' => $value->id_divisi,
+                            'created_at' => date('Y-m-d H:i:s')      
+                        ];
+                    }
+                    $tracekontrabon[] = [
+                        'id_kontrabon' => $newcontrabon->id,
+                        'id_divisi' => Auth::User()->id_divisi,
+                        'created_at' => date('Y-m-d H:i:s')
+                    ];
+                }else{
+                    $tracekontrabon[] = [
+                        'id_kontrabon' => $newcontrabon->id,
+                        'id_divisi' => Auth::User()->id_divisi,
+                        'created_at' => date('Y-m-d H:i:s')
+                    ];
+                }
+
                 Invoice::where('id_kontrabon',$request->id)->whereIn('id', $invoiceselected)->update(["flag_split" => 1]);
                 loginvoice::insert($logsinvoice);
                 Trackingkontrabon::insert($trackingkontrabon);
                 Logskontrabon::create($logskontrabon);
-                TraceKontrabon::create($tracekontrabon);
+                TraceKontrabon::insert($tracekontrabon);
 
                 $notif = 'success';
                 $isi = 'Invoice berhasil di split dan di buat ke dalam kontrabon baru, no kontrabon '.$no_kontrabon;
