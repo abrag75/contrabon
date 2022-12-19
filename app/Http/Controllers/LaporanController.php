@@ -29,7 +29,7 @@ class LaporanController extends Controller
         $tanggal2 = date('Y-m-d', strtotime($request->tanggal2));
         
         $query = \DB::Table('invoices')
-        ->select('invoices.*','kontrabon.id as idkontrabon','no_kontrabon','supplier','idsmis','tanggal_bayar','nominal','tanggal_bayar2','tanggal_bayar3','nominal2','nominal3','remarks','kontrabon.status')
+        ->select('invoices.*','kontrabon.id as idkontrabon','no_kontrabon','supplier','idsmis','tanggal_bayar','nominal','tanggal_bayar2','tanggal_bayar3','nominal2','nominal3','remarks','kontrabon.status','kontrabon.created_at as tanggal')
         ->selectRaw('case when jenis = "RM" then "Expedisi" else case when jenis = "supplier" then "Supplier" else case when jenis = "PO" then "PO Manual" end end end as jeniskontrabon')
         ->leftjoin('kontrabon','invoices.id_kontrabon',"=",'kontrabon.id')
         // ->leftjoin('addition','kontrabon.id',"=",'addition.id_kontrabon')

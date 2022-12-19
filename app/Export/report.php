@@ -202,7 +202,7 @@ $spreadsheet->getActiveSheet()
         }
 
         // $worksheet->setCellValue('A'.$i, $no++);
-        $worksheet->setCellValue('A'.$i, date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($value->created_at)))->getStyle('A'.$i)->getNumberFormat()->setFormatCode("dd/mm/YYYY");
+        $worksheet->setCellValue('A'.$i, date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($value->tanggal)))->getStyle('A'.$i)->getNumberFormat()->setFormatCode("dd/mm/YYYY");
         $worksheet->setCellValue('B'.$i, $value->no_kontrabon);
         $worksheet->setCellValue('C'.$i, $value->supplier);
         $worksheet->setCellValue('D'.$i, $value->jeniskontrabon);
@@ -230,14 +230,15 @@ $spreadsheet->getActiveSheet()
         
         $othernominal = 0;
         if (count($sourcenominal) > 0) {
-            foreach ($sourcenominal as $key => $value) {
-                if ($value->param_regex != null) {
-                    $othernominal -= $value->nominal_addition;
+            foreach ($sourcenominal as $key => $item) {
+                if ($item->param_regex != null) {
+                    $othernominal -= $item->nominal_addition;
                 }else{
-                    $othernominal += $value->nominal_addition;
+                    $othernominal += $item->nominal_addition;
                 }
             }
         }
+
         $worksheet->setCellValue('I'.$i, $othernominal)->getStyle('I'.$i)->getNumberFormat()->setFormatCode('#,###');
 
         $worksheet->setCellValue('J'.$i, '=H'.$i.'+ I'.$i)->getStyle('J'.$i)->getNumberFormat()->setFormatCode('#,###');
