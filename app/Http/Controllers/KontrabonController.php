@@ -150,7 +150,7 @@ class KontrabonController extends Controller
                 $row = 1;
             }else{
                 $newyear = 1;
-                $lastnumber = Kontrabon::whereRaw("date_format(created_at, '%Y%') = ".date('Y')."")->max('runningid');
+                $lastnumber = Kontrabon::whereRaw("date_format(tanggal, '%Y') = ".date('Y')."")->max('runningid');
                 $row = $lastnumber+1;
             }
         }
