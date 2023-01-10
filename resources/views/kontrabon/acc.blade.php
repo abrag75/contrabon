@@ -150,7 +150,7 @@
 <!-- end modal -->
 
 <div id="urldelete" style="display:none;">{{url('kontrabon/delete/')}}</div>
-<div id="urlinvoice">{{url('kontrabon/data/invoice')}}</div>
+<div id="urlinvoice" style="display: none;">{{url('kontrabon/data/invoice')}}</div>
 @endsection
 @section('js')
 <script type="text/javascript" src="{{asset('plugins/autonumeric/autoNumeric.js')}}"></script>
