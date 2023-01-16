@@ -380,7 +380,14 @@
                                                     @endif
                                                 @endcan
                                             @endif
-                                        </div>
+                                            @if ($row->status < 1)
+                                                @can('setstatus')
+                                                    @if(count($cekallinvoice) > 0)
+                                                        <button type="button" class="btn btn-sm bg-gradient-lightblue selfstatus" data-id="{{$row->id}}">Ubah Status</button>
+                                                    @endif
+                                                @endcan
+                                            @endif
+                                            </div>
                                     </div> 
                                 </td>
                             </tr>
@@ -401,6 +408,11 @@
                 <input type="hidden" name="id_terima" id="id_terima">
                 <input type="hidden" name="alasan" id="ditolak">
                 <input type="hidden" name="flag" id="flag_acc">
+            </form>
+
+            <form id="form-selfstatus" method="POST" action="{{route('kontrabon.selfstatus')}}" style="display:none;">
+                @csrf
+                <input type="hidden" name="id" id="id_selfstatus">
             </form>
         </div>
         <!-- /.card -->

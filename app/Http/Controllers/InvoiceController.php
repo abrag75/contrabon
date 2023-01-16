@@ -622,9 +622,9 @@ class InvoiceController extends Controller
     public function reject(Request $request)
     {
         $cek = Invoice::where('id_kontrabon',$request->id)->where('divisi_to',Auth::User()->id_divisi)->where('status_invoice',1);
-        $finance = Divisi::where('divisi','finance')->first('id','divisi');
+        $dari = $cek->first('divisi_from','divisi');
         $request->request->add([
-            'divisi_to' => $finance->id, 
+            'divisi_to' => $dari->divisi_from,
             'tgl_to' => date('Y-m-d H:i:s'),
             'status_invoice' => '2']);
         
@@ -647,7 +647,7 @@ class InvoiceController extends Controller
 
         $logskontrabon = array(
             'no_kontrabon' => $result[0]->kontrabon->no_kontrabon,
-            'deskripsi' => 'No kontrabon '.$result[0]->kontrabon->no_kontrabon.' dari divisi '.$finance->divisi.' telah di tolak oleh divisi '.$namedivisi_to->divisi.' dengan '.$some.' Invoice',
+            'deskripsi' => 'No kontrabon '.$result[0]->kontrabon->no_kontrabon.' dari divisi '.$namedivisi_from->divisi.' telah di tolak oleh divisi '.$namedivisi_to->divisi.' dengan '.$some.' Invoice',
             'id_divisi' => Auth::User()->id_divisi);
 
         $trackingkontrabon = array(

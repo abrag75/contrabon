@@ -121,6 +121,8 @@ Route::get('panduan','LaporanController@userguide')->name('download.userguide');
 
 Route::post('dasboard/filter','DasboardController@filter')->name('dasboard.filter');
 
+Route::post('kontrabon/status/selfstatus','KontrabonController@selfstatus')->name('kontrabon.selfstatus');
+
 });
 Auth::routes();
 

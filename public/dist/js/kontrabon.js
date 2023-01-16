@@ -1170,4 +1170,22 @@ $(document).ready(function(){
       }
     });
   });
+
+  $("#example1 tbody").on('click', ".selfstatus", function(){
+    Swal.fire({
+      title: 'Peringatan',
+      text: "Yakin akan merubah status ini langsung sudah acc direktur",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'OK, Ubah'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        var id = $(this).data('id');
+        $("#id_selfstatus").val(id);
+        $("#form-selfstatus").submit();
+      }
+    });
+  })
 });

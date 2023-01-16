@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use Auth;
 use Gate;
+use App\smis;
 use App\Divisi;
 use App\Invoice;
 use App\cektahun;
@@ -14,7 +14,7 @@ use App\TraceKontrabon;
 use App\Trackingkontrabon;
 use Illuminate\Http\Request;
 use App\Http\Global_function;
-use App\smis;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Database\Eloquent\Builder;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -765,5 +765,43 @@ class KontrabonController extends Controller
         $notif = $message['notif'];
         $pesan = $message['pesan'];
         return back()->with($notif,$pesan);
+    }
+
+    public function selfstatus(Request $request)
+    {
+        $cek = Kontrabon::find($request->id);
+
+        $inputlogs = array(
+            'no_kontrabon' => $cek->no_kontrabon,
+            'deskripsi' => 'Kontrabon di ubah menjadi sudah acc direktur',
+            'id_divisi' => Auth::User()->id_divisi);
+
+        $desctracking = 'No Kontrabon '.$cek->no_kontrabon.' telah di ubah menjadi sudah acc direktur';
+
+        $trackingkontrabon = array(
+            'id_kontrabon' => $request->id,
+            'deskripsi' => $desctracking,
+            'divisi' => Auth::User()->id_divisi,
+            'status' => 5
+        );
+
+        \DB::beginTransaction();
+        try {
+            $data = $cek->update(['status' => 5]);
+            Trackingkontrabon::create($trackingkontrabon);
+            Logskontrabon::create($inputlogs);
+            \DB::commit();
+        } catch (\Exception $e) {
+            \DB::rollback();
+            $data = false;
+        }
+
+        $status = 'Ubah';
+        $msg = 'Kontrabon';
+        $message = Global_function::notifikasi($data, $status, $msg);
+        $notif = $message['notif'];
+        $pesan = $message['pesan'];
+        return back()->with($notif,$pesan);
+
     }
 }
