@@ -29,7 +29,7 @@ class KontrabonController extends Controller
     {
         abort_if(Gate::denies('menu_kontrabon'), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
-        $jenis = collect(['RM' => 'Ekpedisi','supplier' => 'Supplier', 'po' => 'Po Manual'])->prepend('Pilih Jenis');
+        $jenis = collect(['RM' => 'Ekpedisi','supplier' => 'Supplier', 'po' => 'Po Manual', 'exim' => 'Exim'])->prepend('Pilih Jenis');
         $jenisupdate = $jenis;
 
         if (Auth::User()->isadmin == 1) {
@@ -155,7 +155,11 @@ class KontrabonController extends Controller
             }
         }
         $no_kontrabon = 'CB'.date('Y').'-'.sprintf("%04s", $row);
-        $status = 0;
+        if ($request->jenis == 'exim') {
+            $status = 5;
+        }else{
+            $status = 0;
+        }
         $tanggal = date('y-m-d H:i:s');
         $id_divisi = Auth::User()->id_divisi;
         if ($request->jenis == 'RM') {
@@ -164,6 +168,8 @@ class KontrabonController extends Controller
             $document = '5';
         }elseif($request->jenis == 'po'){
             $document = '4';
+        }elseif($request->jenis == 'exim'){
+            $document = '0';
         }
         $totaldocument = $document;
         #$totaldocument = isset($request->totaldocuments) ? count($request->totaldocuments) : 0;
