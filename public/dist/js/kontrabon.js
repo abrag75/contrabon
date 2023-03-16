@@ -770,7 +770,7 @@ $(document).ready(function(){
     aSep: ',', 
     aDec: '.',
     aForm: true,
-    vMax: '999999999',
+    vMax: '999999999999',
     vMin: '-999999999'
   });
 
