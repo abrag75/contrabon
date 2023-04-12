@@ -1,23 +1,11 @@
 @extends('layouts.master')
-@section('title','Kontrabon')
-@section('title_wrapper','Kontrabon')
+@section('title','Kontrabon Purch')
+@section('title_wrapper','Kontrabon Purchasing')
 @section('breadcrumb','Kontrabon')
-@section('breadcrumb_active','Kontrabon')
+@section('breadcrumb_active','Kontrabon (Purc)')
 @section('css')
 <link rel="stylesheet" type="text/css" href="{{asset('plugins/jquery-ui/jquery-ui.theme.min.css')}}">
 <link rel="stylesheet" type="text/css" href="{{asset('plugins/jquery-ui/jquery-ui.min.css')}}">
-{{-- <link rel="stylesheet" type="text/css" href="{{asset('public/plugins/toastr/toastr.min.css')}}"> --}}
-{{-- <link rel="stylesheet" type="text/css" href="{{asset('plugins/datatables/dataTables.checkboxes.css')}}"> --}}
-<style>
-    .scrollbar {
-        background-color: #F5F5F5;
-        float: left;
-        height: 100px;
-        margin-top: 5px;
-        width: 100%;
-        overflow-y: scroll;
-    }
-</style>
 @endsection
 
 @section('content')
@@ -25,16 +13,6 @@
     <div class="col-12">
         <div class="card">
             <div class="card-header">
-                <div class="col-8 row">
-                    @can('tambah_contrabon')
-                    <div class="col-sm-4">
-                        <button type="button" class="btn btn-block bg-gradient-secondary btn-sm"  data-toggle="modal" data-target="#modal-default"><span class="fa fa-plus"></span> Tambah</button>
-                    </div>
-                    @endcan
-                    <div class="col-sm-4">
-                        <button type="button" disabled class="btn btn-block bg-gradient-success btn-sm btn-teruskan"> Teruskan</button>
-                    </div>
-                </div>
             </div>
             <!-- /.card-header -->
             <div class="card-body">
