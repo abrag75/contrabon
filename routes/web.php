@@ -110,6 +110,7 @@ Route::get('mail/send/{id}', 'EmailController@sendmail')->name('mail.send');
 
 Route::get('kontrabon/tab/complete','KontrabonController@complete')->name('kontrabon.complete');
 Route::get('kontrabon/tab/cancelled','KontrabonController@cancelled')->name('kontrabon.cancelled');
+Route::get('kontrabon/tab/purchasing','KontrabonController@purchasing')->name('kontrabon.purchasing');
 
 Route::resource('additional', 'AdditionController');
 Route::post('additional/display', 'AdditionController@display')->name('additional.display');

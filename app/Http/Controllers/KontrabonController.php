@@ -810,4 +810,17 @@ class KontrabonController extends Controller
         return back()->with($notif,$pesan);
 
     }
+
+    public function purchasing()
+    {
+        abort_if(Gate::denies('menu_except_purchasing'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+
+        $divisi = Divisi::all()->except(Auth::User()->divisi->id);
+        $divisiany = $divisi;
+        $namadivisi = Divisi::all('divisi','id');
+        $cekdivisi = Divisi::where('id', Auth::User()->divisi->id)->first();
+        $data = Kontrabon::whereIn('status',['0','1','3','4','5'])->get();
+        return view('kontrabon.index-purchase', compact('data','divisi','divisiany','namadivisi','cekdivisi'));
+
+    }
 }

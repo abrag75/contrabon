@@ -154,6 +154,14 @@
                 </a>
               </li>
               {{-- @endcan --}}
+              @can('menu_except_purchasing')
+              <li class="nav-item">
+                <a href="{{route('kontrabon.purchasing')}}" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>kontrabon (Purc)</p>
+                </a>
+              </li>
+              @endcan
             </ul>
           </li>
           @endcan
