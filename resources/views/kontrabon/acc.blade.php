@@ -70,6 +70,7 @@
                                         @if($row->status == 2)
                                             @can('menu_acc_CB')
                                                 <button type="button" class="btn btn-sm btn-primary acc" data-id="{{$row->id}}">Acc</button>
+                                                <button type="button" class="btn btn-sm btn-danger tolak" data-id="{{$row->id}}">Tolak</button>
                                             @endcan
                                         @endif
                                         @if($row->status == 4)
@@ -148,6 +149,47 @@
     <!-- /.modal-dialog -->
 </div>
 <!-- end modal -->
+
+<!-- Modal alasan tolak -->
+<div class="modal fade" id="modal-tolak" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Tolak Kontrabon</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <!-- form start -->
+            <form class="form-horizontal" id="form-tolak" method="POST" action="{{route('Acckontrabon.tolak')}}">
+                @csrf
+                <div class="modal-body">
+                    <div class="card card-info">
+                        <div class="card-header">
+                            <h3 class="card-title">Tolak Kontrabon</h3>
+                        </div>
+                        <!-- /.card-header -->
+                        <div class="card-body">
+                            <div class="form-group row">
+                                <input type="hidden" name="id" id="id-tolak">
+                                <label for="alasan" class="col-6 col-form-label">Alasan</label>
+                                <textarea name="alasan" class="form-control"></textarea>
+                            </div>
+                        </div>
+                        <!-- /.card-body -->
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-between">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-info simpan-tolak">Tolak</button>
+                </div>
+            </form>
+        </div>
+        <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+</div>
+<!-- end alasan tolak -->
 
 <div id="urldelete" style="display:none;">{{url('kontrabon/delete/')}}</div>
 <div id="urlinvoice" style="display: none;">{{url('kontrabon/data/invoice')}}</div>
@@ -261,6 +303,27 @@
               }
             });
         });
+        $("#example1 tbody").on('click', ".tolak", function(){
+            $("#id-tolak").val($(this).data('id'));
+            $("#modal-tolak").modal('show');
+        });
+
+        $('body').on('click', '.simpan-tolak', function () {
+            Swal.fire({
+              title: 'Peringatan',
+              text: "Yakin akan menolak Kontrabon ini",
+              icon: 'warning',
+              showCancelButton: true,
+              confirmButtonColor: '#3085d6',
+              cancelButtonColor: '#d33',
+              confirmButtonText: 'Tolak'
+            }).then((result) => {
+              if (result.isConfirmed) {
+                $("#form-tolak").submit();
+                // $("#modal-default").modal('show');
+              }
+            });
+        })
         $("#example1 tbody").on('click', ".terima_direktur", function(){
             Swal.fire({
                 title: 'Peringatan',

@@ -168,6 +168,44 @@ class AcckontrabonController extends Controller
         //
     }
 
+    public function tolak(Request $request)
+    {
+        abort_if(Gate::denies('menu_acc_CB'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+
+        $cek = Kontrabon::find($request->id);
+        $status = '1';
+        $request->request->add(['status' => $status]);
+        $logskontrabon = array(
+            'no_kontrabon' => $cek->no_kontrabon,
+            'deskripsi' => $request->alasan,', by Manaager',
+            'id_divisi' => $cek->id_divisi
+        );
+
+        $trackingkontrabon = array(
+            'id_kontrabon' => $request->id,
+            'deskripsi' => 'No Kontrabon '.$cek->no_kontrabon.' Telah di Tolak dengan alasan '.$request->alasan,
+            'divisi' => Auth::User()->id_divisi,
+            'status' => 7);
+
+        \DB::beginTransaction();
+        try {
+            $data = $cek->update($request->all());
+            Trackingkontrabon::create($trackingkontrabon);
+            Logskontrabon::create($logskontrabon);
+            \DB::commit();
+        } catch (\Exception $e) {
+            \DB::rollback();
+            $data = false;
+        }
+
+        $status = 'Tolak';
+        $msg = 'Kontrabon';
+        $message = Global_function::notifikasi($data, $status, $msg);
+        $notif = $message['notif'];
+        $pesan = $message['pesan'];
+        return back()->with($notif,$pesan);
+    }
+
     public function accdirektur(Request $request)
     {
         abort_if(Gate::denies('acc_direktur'), Response::HTTP_FORBIDDEN, '403 Forbidden');
