@@ -69,6 +69,7 @@ Route::post('kontrabon/smis/id', 'KontrabonController@addsmis')->name('kontrabon
 Route::get('kontrabon/acc','AcckontrabonController@index')->name('kontrabon.acc');
 Route::get('kontrabon/acc/direct','AcckontrabonController@direct')->name('Acckontrabon.acc.direct');
 Route::post('kontrabon/acc/store','AcckontrabonController@store')->name('Acckontrabon.store');
+Route::post('kontrabon/acc/tolak','AcckontrabonController@tolak')->name('Acckontrabon.tolak');
 Route::post('kontrabon/acc/direktur','AcckontrabonController@accdirektur')->name('Acckontrabon.acc.direktur');
 Route::post('kontrabon/acc/terima/direktur','AcckontrabonController@terimadirektur')->name('Acckontrabon.terima.direktur');
 Route::get('kontrabon/{status}','KontrabonController@status')->name('index.kontrabon.status');
