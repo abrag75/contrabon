@@ -89,7 +89,7 @@ if (count($data) > 0) {
 foreach ($data as $key => $value) {
     $worksheet->setCellValue('A'.$no_isicolom, $no++);
     $worksheet->setCellValue('B'.$no_isicolom, date(\PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($value->tgl_faktur)))->getStyle('B'.$no_isicolom)->getNumberFormat()->setFormatCode("dd/mm/YYYY");
-    $worksheet->setCellValue('C'.$no_isicolom, $value->no_invoice);
+    $worksheet->setCellValue('C'.$no_isicolom, "'".$value->no_invoice);
     $worksheet->setCellValue('F'.$no_isicolom, $value->nominal_invoice)->getStyle('F'.$no_isicolom)->getNumberFormat()->setFormatCode('#,##0');
     $worksheet->mergeCells('F'.$no_isicolom.':G'.$no_isicolom);
     $no_isicolom++;

@@ -206,7 +206,7 @@ $spreadsheet->getActiveSheet()
         $worksheet->setCellValue('B'.$i, $value->no_kontrabon);
         $worksheet->setCellValue('C'.$i, $value->supplier);
         $worksheet->setCellValue('D'.$i, $value->jeniskontrabon);
-        $worksheet->setCellValue('E'.$i, $value->no_invoice);
+        $worksheet->setCellValue('E'.$i, "'".$value->no_invoice);
         if ($value->status == 10) {
             $nominalinvoice = 0;
             $statusbayar = 'Batal';
