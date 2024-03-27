@@ -359,7 +359,7 @@
             $(element).removeClass('is-invalid');
             }
         });
-        $(".update").click(function(){
+        $("#example1 tbody").on('click','.update', function(){
             var id = $(this).data('id');
             var url = $("#url").html();
             $.ajax({
@@ -387,8 +387,9 @@
                     $("#modal-update").modal('show');
                 }
             });
-        })
-        $(".delete").click(function(){
+        });
+
+        $("#example1 tbody").on('click','.delete', function(){
             Swal.fire({
               title: 'Data Akan Di Hapus',
               text: "Yakin akan menghapus data ini",
