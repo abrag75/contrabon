@@ -16,6 +16,7 @@
 // });
 
 use App\Http\Controllers\AdditionController;
+use App\Http\Controllers\EmailVendorController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\InvoiceController;
@@ -125,6 +126,7 @@ Route::post('dasboard/filter','DasboardController@filter')->name('dasboard.filte
 
 Route::post('kontrabon/status/selfstatus','KontrabonController@selfstatus')->name('kontrabon.selfstatus');
 
+Route::resource('emailvendor', 'EmailVendorController');
 });
 Auth::routes();
 

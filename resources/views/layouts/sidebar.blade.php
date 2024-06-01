@@ -116,6 +116,14 @@
               </p>
             </a>
             <ul class="nav nav-treeview">
+              @can('menu_vendoremail')
+              <li class="nav-item">
+                <a href="{{route('emailvendor.index')}}" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>Set Email Vendor</p>
+                </a>
+              </li>
+              @endcan
               @can('menu_kontrabon')
               <li class="nav-item">
                 <a href="{{route('kontrabon.index')}}" class="nav-link">
