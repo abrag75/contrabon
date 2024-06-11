@@ -31,6 +31,7 @@ class SendEmailVendors extends Mailable
     {
         return $this->view('emailvendor.sendemailvendors')
         ->subject('Pembayaran Kontrabon '.$this->data->no_kontrabon)
+        ->cc('finance1@unitamasarimas.co.id')
         ->with('data', $this->data);
     }
 }

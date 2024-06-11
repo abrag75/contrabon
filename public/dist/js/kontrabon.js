@@ -583,6 +583,8 @@ $(document).ready(function(){
     }).then((result) => {
       if (result.isConfirmed) {
         var id = $(this).data('id');
+        var btn = $(this);
+        var btnawal = btn.html();
         var url = $("#urlselesai").html();
         $.ajax({
           url :url+'/'+id,
@@ -592,6 +594,8 @@ $(document).ready(function(){
           },
           dataType : 'json',
           beforeSend:function(){
+            btn.attr('required',true);
+            btn.html('<span class="fa fa-spinner spinner"></span>Mohon Tunggu');
           },
           success:function(data){
             if (data == '1') {
@@ -616,6 +620,10 @@ $(document).ready(function(){
                 text: "Kontrabon Gagal Di Selesaikan",
                 icon: 'danger'})
             }
+          },
+          complete:function(){
+            btn.removeAttr('required');
+            btn.html(btnawal);
           }
         });
       }

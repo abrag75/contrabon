@@ -11,7 +11,7 @@
 <p>Berikut kami informasikan untuk detail invoice yang telah di bayarkan</p>
 
 <b>Invoice</b>
-<table>
+<table border="1">
     <th>No Invoice</th>
     <th>Nominal</th>
     @forelse ($data->invoice as $item)
@@ -27,7 +27,7 @@
 </table>
 
 <b>Pembayaran</b>
-<table>
+<table border="1">
     <th>Tanggal Bayar</th>
     <th>Nominal</th>
     @if (!empty($data->tanggal_bayar))

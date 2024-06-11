@@ -392,8 +392,12 @@ class KontrabonController extends Controller
 
         if ($data == true) {
             $status = 1;
-            $email = EmailVendor::select('email')->where('supplier',$cek->supplier)->first();
-            Mail::to($email->email)->send(new SendEmailVendors($cek->load('invoice')));
+            $email = EmailVendor::select('email')->where('supplier',$cek->supplier)->get();
+            if (!$email->isEmpty()) {
+                foreach ($email as $key => $value) {
+                    Mail::to($value->email)->send(new SendEmailVendors($cek->load('invoice')));
+                }
+            }
         }else{
             $status = 1;
         }
