@@ -7,6 +7,7 @@ use App\smis;
 use App\Divisi;
 use App\Invoice;
 use App\cektahun;
+use App\EmailVendor;
 use App\Kontrabon;
 use App\loginvoice;
 use App\Logskontrabon;
@@ -14,8 +15,10 @@ use App\TraceKontrabon;
 use App\Trackingkontrabon;
 use Illuminate\Http\Request;
 use App\Http\Global_function;
+use App\Mail\SendEmailVendors;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Mail;
 use Symfony\Component\HttpFoundation\Response;
 
 class KontrabonController extends Controller
@@ -389,6 +392,8 @@ class KontrabonController extends Controller
 
         if ($data == true) {
             $status = 1;
+            $email = EmailVendor::select('email')->where('supplier',$cek->supplier)->first();
+            Mail::to($email->email)->send(new SendEmailVendors($cek->load('invoice')));
         }else{
             $status = 1;
         }

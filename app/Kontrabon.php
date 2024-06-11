@@ -27,6 +27,7 @@ class Kontrabon extends Model
         'id_divisi',
         'totaldocument',
         'note',
+        'note_email',
         'remarks',
         'idsmis',
         'tanggal_lunas',

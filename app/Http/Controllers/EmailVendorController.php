@@ -43,7 +43,7 @@ class EmailVendorController extends Controller
      */
     public function store(Request $request)
     {
-        abort_if(Gate::denies('menu_emailvendor'), Response::HTTP_NOT_FOUND, '404 Not Found');
+        abort_if(Gate::denies('menu_vendoremail'), Response::HTTP_NOT_FOUND, '404 Not Found');
         
         $request->validate([
             'supplier' => 'required|unique:email_vendors,supplier',
@@ -95,7 +95,7 @@ class EmailVendorController extends Controller
      */
     public function update(Request $request, EmailVendor $emailvendor)
     {
-        abort_if(Gate::denies('menu_emailvendor'), Response::HTTP_NOT_FOUND, '404 Not Found');
+        abort_if(Gate::denies('menu_vendoremail'), Response::HTTP_NOT_FOUND, '404 Not Found');
         
         $request->validate([
             'supplier' => 'required',
@@ -124,7 +124,7 @@ class EmailVendorController extends Controller
      */
     public function destroy(EmailVendor $emailvendor)
     {
-        abort_if(Gate::denies('menu_emailvendor'), Response::HTTP_NOT_FOUND, '404 Not Found');
+        abort_if(Gate::denies('menu_vendoremail'), Response::HTTP_NOT_FOUND, '404 Not Found');
 
         try {
             $emailvendor->delete();
