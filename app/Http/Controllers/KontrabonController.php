@@ -832,4 +832,24 @@ class KontrabonController extends Controller
         return view('kontrabon.index-purchase', compact('data','divisi','divisiany','namadivisi','cekdivisi'));
 
     }
+
+    public function resendemail($id)
+    {
+        $response = false;
+        try {
+            $cek = Kontrabon::find($id);
+            $email = EmailVendor::select('email')->where('supplier',$cek->supplier)->get();
+            if (!$email->isEmpty()) {
+                foreach ($email as $key => $value) {
+                    Mail::to($value->email)->send(new SendEmailVendors($cek->load('invoice')));
+                }
+            }
+            $response = true;
+            $message = 'Email telah di kirim ulang';
+        } catch (\Throwable $th) {
+            $message = 'Email gagal di kirim ulang';
+        }
+
+        return response()->json(['response' => $response, 'message' => $message], 200);
+    }
 }

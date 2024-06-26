@@ -11,13 +11,13 @@
 <p>Berikut kami informasikan untuk detail invoice yang telah di bayarkan</p>
 
 <b>Invoice</b>
-<table border="1">
+<table border="1" style="width: 100%;border-collapse:collapse;">
     <th>No Invoice</th>
     <th>Nominal</th>
     @forelse ($data->invoice as $item)
         <tr>
             <td>{{ $item->no_invoice }}</td>
-            <td>{{ number_format($item->nominal_invoice) }}</td>
+            <td style="text-align: right">Rp. {{ number_format($item->nominal_invoice) }}</td>
         </tr>
     @empty
         <tr>
@@ -26,7 +26,7 @@
     @endforelse
 </table>
 
-<b>Pembayaran</b>
+{{-- <b>Pembayaran</b>
 <table border="1">
     <th>Tanggal Bayar</th>
     <th>Nominal</th>
@@ -48,14 +48,14 @@
         <td>{{ number_format($data->nominal3) }}</td>
     </tr>
     @endif
-</table>
+</table> --}}
 
 @if ($data->note_email)
 <p>Note</p>
     <p>{!! $data->note_email !!}</p>
 @endif
 
-<p>Jika ada kendala, silahkan hubungi finance di email : <a href="mailto:finance1@unitamasarimas.co.id">finance1@unitamasarimas.co.id</a> atau di nomor 081291618114</p>
+<p>Jika ada kendala, silahkan hubungi finance di email : <a href="mailto:finance1@unitamasarimas.co.id">finance1@unitamasarimas.co.id</a> atau di nomor <a href="tel:081291618114">081291618114</a></p>
 
 <p><b>Best Regards,</b></p>
 <b>Finance Unitama Sarimas</b>

@@ -88,7 +88,8 @@
                                 </td>
                                 <td>
                                     <div class="btn-group ">
-                                        <a href="{{route('invoice', $row->id)}}" class="btn btn-sm btn-info"><span>Invoice</span></a>
+                                        <a href="{{route('invoice', $row->id)}}" class="btn btn-sm btn-info mr-1"><span>Invoice</span></a>
+                                        <button data-href="{{route('kontrabon.resend', $row->id)}}" class="btn btn-sm btn-success resend"><span>Resend</span></button>
                                     </div>
                                 </td>
                             </tr>
@@ -184,6 +185,52 @@
             complete:function(){
                 $("#modal-detailnote").modal('show');
             }
+            });
+        });
+
+        $("#example1 tbody").on('click', ".resend", function(){
+            var btn = $(this);
+            var url = btn.data('href');
+            var btnawal = btn.html();
+            var message = '';
+            var icon = 'error';
+            Swal.fire({
+                title: 'Resend Email',
+                text: 'Kontrabon yang dipilih akan meresend ulang email',
+                icon:'question',
+                showCancelButton: true,
+                confirmButtonText: 'Resend',
+                cancelButtonText: 'Cancel',
+                focusConfirm: false,
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: url,
+                        type: 'Get',
+                        headers: {'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')},
+                        dataType:'json',
+                        beforeSend:function(){
+                            btn.html('<span class="fa fa-spin fa-spinner"></span> Tunggu...');
+                        },
+                        success:function(data){
+                            if (data.response) {
+                                icon = 'success';
+                            }
+                            message = data.message;
+                        },
+                        error:function(xhr, status, error){
+                            message = error;
+                        },
+                        complete:function(){
+                            btn.html(btnawal);
+                            Swal.fire({
+                                title: 'Notif',
+                                text: message,
+                                icon: icon,
+                            });
+                        }
+                    });
+                }
             });
         });
     })
