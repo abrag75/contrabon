@@ -573,13 +573,17 @@ $(document).ready(function(){
 
   $("#example1 tbody").on('click', ".selesai", function(){
     Swal.fire({
-      title: 'Warning',
-      text: "Yakin akan merubah status kontrabon ini menjadi selesai ? ",
+      title: 'Yakin akan merubah status kontrabon ini menjadi selesai ?',
+      html: '<label>Note Email (optional)</label><br><textarea class="swal2-input" id="input-field" placeholder="Note (Email)"></textarea>',
       icon: 'warning',
       showCancelButton: true,
       confirmButtonColor: '#3085d6',
       cancelButtonColor: '#d33',
-      confirmButtonText: 'OK'
+      confirmButtonText: 'OK',
+      preConfirm: () => {
+        const inputValue = $('#input-field').val();
+        return inputValue;
+      }
     }).then((result) => {
       if (result.isConfirmed) {
         var id = $(this).data('id');
@@ -588,14 +592,15 @@ $(document).ready(function(){
         var url = $("#urlselesai").html();
         $.ajax({
           url :url+'/'+id,
-          type :"get",
+          type :"PUT",
+          data :{emailnote: result.value},
           headers: {
             'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
           },
           dataType : 'json',
           beforeSend:function(){
             btn.attr('required',true);
-            btn.html('<span class="fa fa-spinner spinner"></span>Mohon Tunggu');
+            btn.html('<span class="fa fa-spinner fa-spin"></span>Mohon Tunggu');
           },
           success:function(data){
             if (data == '1') {

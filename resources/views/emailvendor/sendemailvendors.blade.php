@@ -50,9 +50,9 @@
     @endif
 </table> --}}
 
-@if ($data->note_email)
+@if (!empty($data->note_email))
 <p>Note</p>
-    <p>{!! $data->note_email !!}</p>
+    <p>{{ $data->note_email }}</p>
 @endif
 
 <p>Jika ada kendala, silahkan hubungi finance di email : <a href="mailto:finance1@unitamasarimas.co.id">finance1@unitamasarimas.co.id</a> atau di nomor <a href="tel:081291618114">081291618114</a></p>

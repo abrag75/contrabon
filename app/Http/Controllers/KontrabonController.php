@@ -359,10 +359,10 @@ class KontrabonController extends Controller
         return back()->with($notif,$pesan);
     }
 
-    public function selesai($id)
+    public function selesai(Request $request, $id)
     {
         abort_if(Gate::denies('tambah_contrabon'), Response::HTTP_FORBIDDEN, '403 Forbidden');
-        
+
         $cek = Kontrabon::find($id);
 
         $inputlogs = array(
@@ -381,7 +381,7 @@ class KontrabonController extends Controller
 
         \DB::beginTransaction();
         try {
-            $data = $cek->update(['status' => 6]);
+            $data = $cek->update(['status' => 6, 'note_email' => $request->emailnote]);
             Trackingkontrabon::create($trackingkontrabon);
             Logskontrabon::create($inputlogs);
             \DB::commit();
@@ -392,10 +392,15 @@ class KontrabonController extends Controller
 
         if ($data == true) {
             $status = 1;
+            $cek->note_email = $request->emailnote;
             $email = EmailVendor::select('email')->where('supplier',$cek->supplier)->get();
             if (!$email->isEmpty()) {
                 foreach ($email as $key => $value) {
-                    Mail::to($value->email)->send(new SendEmailVendors($cek->load('invoice')));
+                    Mail::to($value->email)->send(new SendEmailVendors(
+                        $cek->load(['invoice' => function($w){
+                            $w->where('flag_split',0);
+                        }])
+                    ));
                 }
             }
         }else{
@@ -841,7 +846,9 @@ class KontrabonController extends Controller
             $email = EmailVendor::select('email')->where('supplier',$cek->supplier)->get();
             if (!$email->isEmpty()) {
                 foreach ($email as $key => $value) {
-                    Mail::to($value->email)->send(new SendEmailVendors($cek->load('invoice')));
+                    Mail::to($value->email)->send(new SendEmailVendors($cek->load(['invoice' => function($w){
+                        $w->where('flag_split',0);
+                    }])));
                 }
             }
             $response = true;
