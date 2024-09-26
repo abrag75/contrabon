@@ -163,7 +163,7 @@
             {data: 'action', name: 'action', className:'text-nowrap'},
         ],
         columnDefs: [{
-            targets: 10,
+            targets: 9,
             searchable: true,
             visible: false
         }],
