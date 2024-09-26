@@ -11,10 +11,10 @@
             <!-- /.card-header -->
             <div class="card-body">
                 <div class="table-responsive">
-                    <table id="example1" class="table table-bordered table-striped">
+                    <table id="example1" class="table table-bordered table-striped" data-url="{{route('kontrabon.complete')}}">
                         <thead>
                             <tr>
-                              <th width="10px">No</th>
+                              {{-- <th width="10px">No</th> --}}
                               <th>No Kontrabon</th>
                               <th>Tanggal</th>
                               <th>Jenis Suplier</th>
@@ -25,11 +25,11 @@
                               <th>note</th>
                               <th>idsmis</th>
                               <th>invoice</th>
-                              <th></th>
+                              <th><span class="fa fa-cog"></span></th>
                             </tr>
                         </thead>
                         <tbody>
-                            @if(count($data) > 0)
+                            {{-- @if(count($data) > 0)
                             @php $no = 1; @endphp
                             @foreach($data as $row)
                             <tr>
@@ -48,7 +48,6 @@
                                 <td>{{$row->supplier}}</td>
                                 <td>
                                     {{number_format($row->invoice->where('flag_split',0)->sum('nominal_invoice'))}} 
-                                    {{-- {{number_format((int)($row->jumlah_tagihan))}} --}}
                                 </td>
                                 <td>
                                     @if($row->tanggal_bayar != null)
@@ -94,7 +93,7 @@
                                 </td>
                             </tr>
                             @endforeach
-                            @endif
+                            @endif --}}
                         </tbody>
                     </table>
                 </div>
@@ -138,23 +137,50 @@
     <!-- /.modal-dialog -->
 </div>
 <!-- end modal -->
-<div id="urlnote">{{url('kontrabon/note')}}</div>
+<div id="urlnote" class="d-none">{{url('kontrabon/note')}}</div>
 
 @endsection
 @section('javascript')
 <script type="text/javascript">
     $(document).ready(function(){
-        var oTable = $('#example1').dataTable({
-            stateSave: true,
-            columnDefs: [
-            {
+    $('#example1').DataTable({
+        processing: true,
+        serverSide: true,
+        stateSave: true,
+        headers: {'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')},
+        ajax: $('#example1').data('url'),
+        columns: [
+            {data: 'no_kontrabon', name: 'no_kontrabon', className:'text-nowrap'},
+            {data: 'tanggal', name: 'tanggal'},
+            {data: 'jenis_supplier', name: 'jenis_supplier', className:'text-nowrap'},
+            {data: 'nama_supplier', name: 'nama_supplier', className:'text-nowrap'},
+            {data: 'jumlah_tagihan', name: 'jumlah_tagihan', className:'text-nowrap'},
+            {data: 'tanggal_bayar', name: 'tanggal_bayar'},
+            {data: 'tanggal_lunas', name: 'tanggal_lunas'},
+            {data: 'note', name: 'note', className:'text-nowrap'},
+            {data: 'idsmis', name: 'idsmis'},
+            {data: 'invoice', name: 'invoice'},
+            {data: 'action', name: 'action', className:'text-nowrap'},
+        ],
+        columnDefs: [{
             targets: 10,
             searchable: true,
             visible: false
-            }
-            ],
-            order: [[1, 'desc']]
-        });
+        }],
+        orderCellsTop: true,
+        order: [[ 1, 'desc' ]],
+        orderable: false, 
+        searchable: true
+    })
+        // var oTable = $('#example1').dataTable({
+        //     stateSave: true,
+        //     columnDefs: [{
+        //         targets: 10,
+        //         searchable: true,
+        //         visible: false
+        //     }],
+        //     order: [[1, 'desc']]
+        // });
 
         $("#example1 tbody").on('click', ".detailnote", function(){
             var id = $(this).data('id');
