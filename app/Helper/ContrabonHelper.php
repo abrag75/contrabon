@@ -1,0 +1,23 @@
+<?php
+
+namespace App\Helper;
+
+class ContrabonHelper {
+    public static function TagihanStatus($status, $lastDivision, $division) {
+        if ($lastDivision == '2') {
+            $division = $division->firstWhere('id', $lastDivision)->divisi;
+        }else{
+            $division = '';
+        }
+        return [
+            '0' => 'Draft',
+            '1' => 'On Proses',
+            '2' => 'On Proses Accounting',
+            '3' => 'On Proses '.$division,
+            '4' => 'On Proses Finance',
+            '5' => 'On Proses Finance',
+            '6' => 'Selesai',
+            '10' => 'Batal'
+        ];
+    }
+}

@@ -3,6 +3,7 @@
 namespace App;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 class Invoice extends Model
 {
@@ -43,5 +44,15 @@ class Invoice extends Model
     public function loginvoice()
     {
         return $this->belongsTo(loginvoice::class, 'id','id_invoice');
+    }
+
+    public static function TagihanInvoice($id)
+    {
+        $invoice = Invoice::leftjoin('kontrabon','invoices.id_kontrabon','=','kontrabon.id')
+        ->select('invoices.no_invoice','nominal_invoice','kontrabon.status','kontrabon.supplier',
+        DB::raw('DATE_FORMAT(invoices.tgl_faktur, "%d/%m/%Y") as tgl_faktur'))
+        ->where('kontrabon.supplier',$id)
+        ->orderby('invoices.created_at','desc');
+        return $invoice;
     }
 }

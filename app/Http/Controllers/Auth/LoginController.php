@@ -5,9 +5,9 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Providers\RouteServiceProvider;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
-use Auth;
 use Illuminate\Http\Request;
 use App\User;
+use Illuminate\Support\Facades\Auth;
 
 class LoginController extends Controller
 {
@@ -33,14 +33,18 @@ class LoginController extends Controller
     protected function redirectTo()
     {
         // return redirect()->route('user.index');
-        if(\Auth::User()->isadmin < 1){
-            if(\Auth::User()->flag_pimpinan == 1){
-                return route('kontrabon.acc');
+        if (Auth::User()->can('menu_kontrabon_access')) {
+            if(Auth::User()->isadmin < 1){
+                if(Auth::User()->flag_pimpinan == 1){
+                    return route('kontrabon.acc');
+                }else{
+                    return route('kontrabon.index');
+                }
             }else{
-                return route('kontrabon.index');
+                return route('kontrabon.dasboard');
             }
         }else{
-            return route('kontrabon.dasboard');
+            return redirect()->route('tagihan.index');
         }
     }
 

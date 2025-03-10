@@ -106,6 +106,44 @@
             </ul>
           </li>
           @endcan
+          <li class="nav-item {{request()->is('kontrabon*') ? 'menu-open' : '' }}">
+            <a href="#" class="nav-link {{request()->is('kontrabon*') ? 'active' : '' }}">
+              <i class="nav-icon fas fa-shipping-fast"></i>
+              <p>
+                Ekspedisi
+                <i class="right fas fa-angle-left"></i>
+              </p>
+            </a>
+            <ul class="nav nav-treeview">
+              <li class="nav-item">
+                <a href="{{route('emailvendor.index')}}" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>Unit</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="{{route('emailvendor.index')}}" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>Ekspedisi</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="{{route('emailvendor.index')}}" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>MOQ (Minimum Order Quantity)</p>
+                </a>
+              </li>
+            </ul>
+          </li>
+
+          <li class="nav-item {{request()->is('tagihan*') ? 'menu-open' : '' }}">
+            <a href="{{ route('tagihan.index') }}" class="nav-link {{request()->is('tagihan*') ? 'active' : '' }}">
+              <i class="nav-icon fas fa-money-bill"></i>
+              <p>
+                Tagihan
+              </p>
+            </a>
+          </li>
           @can('menu_kontrabon_access')
           <li class="nav-item {{request()->is('kontrabon*') ? 'menu-open' : '' }}">
             <a href="#" class="nav-link {{request()->is('kontrabon*') ? 'active' : '' }}">
