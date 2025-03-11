@@ -3,10 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Divisi;
-use App\Http\Global_function;
+use App\Helper\ContrabonHelper;
 use Illuminate\Http\Request;
-use Gate;
+use App\Http\Global_function;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Validator;
 use Symfony\Component\HttpFoundation\Response;
+use Yajra\DataTables\Facades\DataTables;
 
 class DivisiController extends Controller
 {
@@ -15,11 +18,27 @@ class DivisiController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
         abort_if(Gate::denies('menu_divisi'), Response::HTTP_FORBIDDEN, '403 Forbidden');
-        $data = Divisi::all();
-        return view('divisi.index', compact('data'));
+
+        if ($request->ajax()) {
+
+            $divisi = Divisi::select('id','divisi')->orderby('id', 'desc');
+
+            $table = DataTables::of($divisi);
+
+            $table->addColumn('action', function($row){
+                $button = '<button type="button" class="btn btn-primary btn-sm mr-1 btn-edit" data-url="'.route('divisi.update',$row->id).'">Edit</button>';
+                $button .= '<button type="button" class="btn btn-danger btn-sm mr-1 btn-delete" data-url="'.route('divisi.destroy',$row->id).'">Delete</button>';
+                return $button;
+            });
+
+            $table->rawColumns(['action']);
+
+            return $table->make(true);
+        }
+        return view('divisi.index');
     }
 
     /**
@@ -42,16 +61,27 @@ class DivisiController extends Controller
     {
         abort_if(Gate::denies('menu_divisi'), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
-        $this->validate( $request, [
+        $validate = Validator::make($request->all(), [
             'divisi' => 'required',
         ]);
-        $data = Divisi::create($request->all());
-        $msg = 'Divisi';
-        $status = 'simpan';
-        $message = Global_function::notifikasi($data, $status, $msg);
-        $notif = $message['notif'];
-        $pesan = $message['pesan'];
-        return back()->with($notif,$pesan);
+
+        if ($validate->fails()) {
+            return response()->json(['errors' => $validate->errors()], 422);
+        }
+
+        try {
+            Divisi::firstOrCreate($request->all());
+            $message = 'Data berhasil disimpan';
+            $response = true;
+            $status = 200;
+        } catch (\Throwable $th) {
+            ContrabonHelper::LogSave($th);
+            $message = 'Data gagal disimpan';
+            $response = false;
+            $status = 500;
+        }
+
+        return response()->json(['message' => $message, 'response' => $response], $status);
     }
 
     /**
@@ -73,8 +103,7 @@ class DivisiController extends Controller
      */
     public function edit(Divisi $divisi, $id)
     {
-        $data = Divisi::find($id);
-        return response()->json($data);
+        //
     }
 
     /**
@@ -88,13 +117,19 @@ class DivisiController extends Controller
     {
         abort_if(Gate::denies('menu_divisi'), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
-        $data = Divisi::find($request->id)->update(['divisi' => $request->divisi]);
-        $status = 'update';
-        $msg = 'Divisi';
-        $message = Global_function::notifikasi($data, $status, $msg);
-        $notif = $message['notif'];
-        $pesan = $message['pesan'];
-        return back()->with($notif,$pesan);
+        try {
+            $divisi->update(['divisi' => $request->divisi]);
+            $message = 'Data berhasil diupdate';
+            $response = true;
+            $status = 200;
+        } catch (\Throwable $th) {
+            ContrabonHelper::LogSave($th);
+            $message = 'Data gagal diupdate';
+            $response = false;
+            $status = 500;
+        }
+
+        return response()->json(['message' => $message, 'response' => $response], $status);
     }
 
     /**
@@ -107,12 +142,18 @@ class DivisiController extends Controller
     {
         abort_if(Gate::denies('menu_divisi'), Response::HTTP_FORBIDDEN, '403 Forbidden');
         
-        $data = Divisi::find($id)->delete();
-        $status = 'hapus';
-        $msg = 'Divisi';
-        $message = Global_function::notifikasi($data, $status, $msg);
-        $notif = $message['notif'];
-        $pesan = $message['pesan'];
-        return back()->with($notif,$pesan);
+        try {
+            Divisi::find($id)->delete();
+            $message = 'Data berhasil dihapus';
+            $response = true;
+            $status = 200;
+        } catch (\Throwable $th) {
+            ContrabonHelper::LogSave($th);
+            $message = 'Data gagal dihapus';
+            $response = false;
+            $status = 500;
+        }
+
+        return response()->json(['message' => $message, 'response' => $response], $status);
     }
 }
