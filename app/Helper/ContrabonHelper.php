@@ -2,6 +2,8 @@
 
 namespace App\Helper;
 
+use Illuminate\Support\Facades\Log;
+
 class ContrabonHelper {
     public static function TagihanStatus($status, $lastDivision, $division) {
         if ($lastDivision == '2') {
@@ -19,5 +21,9 @@ class ContrabonHelper {
             '6' => 'Selesai',
             '10' => 'Batal'
         ];
+    }
+
+    public static function LogSave($th) {
+        Log::error('Error: '.$th->getMessage().' in '.$th->getFile().' on line '.$th->getLine());
     }
 }
