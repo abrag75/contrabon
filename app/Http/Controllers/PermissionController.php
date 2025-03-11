@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Global_function;
+use App\Helper\ContrabonHelper;
 use Illuminate\Http\Request;
+use App\Http\Global_function;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Validator;
 use Spatie\Permission\Models\Permission;
-use Gate;
 use Symfony\Component\HttpFoundation\Response;
+use Yajra\DataTables\Facades\DataTables;
 
 class PermissionController extends Controller
 {
@@ -15,12 +18,36 @@ class PermissionController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
         abort_if(Gate::denies('menu_permission'), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
         $data = Permission::get();
-        return view('permission.index', compact('data'));
+        
+        if ($request->ajax()) {
+
+            $permission = Permission::orderby('id', 'Desc');
+
+            $table = DataTables::of($permission);
+
+            $table->addColumn('permission', function($row){
+                return $row->name;
+            });
+
+            $table->addColumn('action', function($row){
+                $btn = '<div class="btn-group">';
+                $btn .='<button type="button" class="btn btn-sm btn-success btn-edit mr-1" data-url="'.route('permissions.update', $row->id).'">Update</button>';
+                $btn .='<button type="button" class="btn btn-sm btn-danger btn-delete mr-1" data-url="'.route('permissions.destroy', $row->id).'">Hapus</button>';
+                $btn .= '</div>';
+                return $btn;
+            });
+
+            $table->rawColumns(['action']);
+
+            return $table->make(true);
+        }
+
+        return view('permission.index');
     }
 
     /**
@@ -43,17 +70,32 @@ class PermissionController extends Controller
     {
         abort_if(Gate::denies('menu_permission'), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
-        $this->validate($request, [
+        $validate = Validator::make($request->all(), [
             'name' => 'required',
         ]);
 
-        $data = Permission::create(['name' => $request->name]);
-        $msg = 'Permission';
-        $status = 'simpan';
-        $message = Global_function::notifikasi($data, $status, $msg);
-        $notif = $message['notif'];
-        $pesan = $message['pesan'];
-        return back()->with($notif,$pesan);
+        if ($validate->fails()) {
+            return response()->json(['errors' => $validate->errors()], 422);
+        }
+
+        $data = Permission::where('name',$request->name)->first();
+        
+        if ($data) {
+            return response()->json(['errors' => ['name' => ['Permission sudah ada']]], 422);
+        }
+
+        try {
+            Permission::create(['name' => $request->name]);
+            $message = 'Permission berhasil disimpan';
+            $response = true;
+            $status = 200;
+        } catch (\Throwable $th) {
+            ContrabonHelper::LogSave($th);
+            $message = 'Permission gagal disimpan';
+            $response = false;
+            $status = 500;
+        }
+        return response()->json(['message' => $message, 'response' => $response], $status);
     }
 
     /**
@@ -75,10 +117,7 @@ class PermissionController extends Controller
      */
     public function edit($id)
     {
-        abort_if(Gate::denies('menu_permission'), Response::HTTP_FORBIDDEN, '403 Forbidden');
-
-        $data = Permission::find($id);
-        return response()->json($data);
+        //
     }
 
     /**
@@ -88,17 +127,37 @@ class PermissionController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request)
+    public function update(Request $request, $id)
     {
         abort_if(Gate::denies('menu_permission'), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
-        $data = Permission::where('id',$request->id)->update(['name'=>$request->name]);
-        $status = 'update';
-        $msg = 'Permission';
-        $message = Global_function::notifikasi($data,$status,$msg);
-        $notif = $message['notif'];
-        $pesan = $message['pesan'];
-        return back()->with($notif,$pesan);
+        $validate = Validator::make($request->all(), [
+            'name' => 'required',
+        ]);
+
+        if ($validate->fails()) {
+            return response()->json(['errors' => $validate->errors()], 422);
+        }
+
+        $data = Permission::find($id);
+        
+        if (is_null($data)) {
+            return response()->json(['errors' => ['name' => ['Permission tidak ditemukan']]], 422);
+        }
+
+        try {
+            Permission::where('id',$id)->update(['name'=>$request->name]);
+            $message = 'Permission berhasil diupdate';
+            $response = true;
+            $status = 200;
+        } catch (\Throwable $th) {
+            ContrabonHelper::LogSave($th);
+            $message = 'Permission gagal diupdate';
+            $response = false;
+            $status = 500;
+        }
+
+        return response()->json(['message' => $message, 'response' => $response], $status);
     }
 
     /**
@@ -111,12 +170,25 @@ class PermissionController extends Controller
     {
         abort_if(Gate::denies('menu_permission'), Response::HTTP_FORBIDDEN, '403 Forbidden');
         
-        $data = Permission::find($id)->delete();
-        $status = 'hapus';
-        $msg = 'Permission';
-        $message = Global_function::notifikasi($data,$status,$msg);
-        $notif = $message['notif'];
-        $pesan = $message['pesan'];
-        return back()->with($notif,$pesan);
+        $validate = Validator::make(['id' => $id], [
+            'id' => 'required',
+        ]);
+
+        if ($validate->fails()) {
+            return response()->json(['errors' => $validate->errors()], 422);
+        }
+
+        try {
+            Permission::find($id)->delete();
+            $message = 'Permission berhasil dihapus';
+            $response = true;
+            $status = 200;
+        } catch (\Throwable $th) {
+            ContrabonHelper::LogSave($th);
+            $message = 'Permission gagal dihapus';
+            $response = false;
+            $status = 500;
+        }
+        return response()->json(['message' => $message, 'response' => $response], $status);
     }
 }
