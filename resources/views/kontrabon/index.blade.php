@@ -4,10 +4,10 @@
 @section('breadcrumb','Kontrabon')
 @section('breadcrumb_active','Kontrabon')
 @section('css')
-<link rel="stylesheet" type="text/css" href="{{asset('plugins/jquery-ui/jquery-ui.theme.min.css')}}">
 <link rel="stylesheet" type="text/css" href="{{asset('plugins/jquery-ui/jquery-ui.min.css')}}">
+<link rel="stylesheet" type="text/css" href="{{asset('plugins/jquery-ui/jquery-ui.theme.min.css')}}">
 <link rel="stylesheet" type="text/css" href="{{asset('public/plugins/toastr/toastr.min.css')}}">
-{{-- <link rel="stylesheet" type="text/css" href="{{asset('plugins/datatables/dataTables.checkboxes.css')}}"> --}}
+<link rel="stylesheet" type="text/css" href="{{asset('plugins/datatables/dataTables.checkboxes.css')}}">
 <style>
     .scrollbar {
         background-color: #F5F5F5;
@@ -93,10 +93,10 @@
                             <tr>
                                 {{-- <td>{{$no++}}</td> --}}
                                 @php
-                                    // $cek = App\Invoice::where('id_kontrabon', $row->id);
+                                    $cek = App\Invoice::where('id_kontrabon', $row->id);
 
-                                    // $cekallinvoice = $cek->where('divisi_from',Auth::User()->id_divisi)->where('status_invoice',"!=",'1')->where('flag_split',0)->get();
-                                    $cekallinvoice = $row->invoice->where('divisi_from',Auth::User()->id_divisi)->where('status_invoice',"!=",'1')->where('flag_split',0);
+                                    $cekallinvoice = $cek->where('divisi_from',Auth::User()->id_divisi)->where('status_invoice',"!=",'1')->where('flag_split',0)->get();
+                                    #$cekallinvoice = $row->invoice->where('divisi_from',Auth::User()->id_divisi)->where('status_invoice',"!=",'1')->where('flag_split',0);
                                 @endphp
                                 <td>
                                     @if($row->status < 5)
@@ -274,8 +274,8 @@
 
                                         // $cekallinvoicereceipt = $cekreceipt->where('divisi_to',Auth::User()->id_divisi)->where('status_invoice',1)->whereNotNull('tgl_from')->get();
                                         $cekallinvoicereceipt = $cekreceipt->where('divisi_to',Auth::User()->id_divisi)->where('status_invoice',1)->whereNotNull('tgl_from');
-
                                         $totalinvoicereceipt = count($cekallinvoicereceipt);
+                                        
 
                                         // $cekstatusbayar = App\Invoice::where('id_kontrabon', $row->id)->where('status_bayar',1)->get();
                                         $cekstatusbayar = $row->invoice->where('status_bayar',1);
@@ -1104,8 +1104,8 @@
 
 @endsection
 @section('js')
-<script type="text/javascript" src="{{asset('plugins/autonumeric/autoNumeric.js')}}"></script>
 <script type="text/javascript" src="{{asset('plugins/jquery-ui/jquery-ui.js')}}"></script>
+<script type="text/javascript" src="{{asset('plugins/autonumeric/autoNumeric.js')}}"></script>
 {{-- <script type="text/javascript" src="{{asset('plugins/datatables/js/dataTables.checkboxes.js')}}"></script> --}}
 <script src="{{asset('plugins/datatables/dataTables.buttons.min.js')}}"></script>
 <script src="{{asset('plugins/datatables/dataTables.select.min.js')}}"></script>

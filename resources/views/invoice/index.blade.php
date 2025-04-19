@@ -189,7 +189,10 @@
                                             @if($kontrabon->status !=2)
                                                 @if($row->divisi_to == Auth::User()->id_divisi and $row->status_invoice != 1)
                                                     @if($row->status != 2 and $row->status_bayar == null)
-                                                        <button type="button" class="btn btn-primary teruskan" data-id="{{$row->id}}">Teruskan</button>
+                                                        <button type="button" class="btn btn-primary teruskan mr-1 mt-1" data-id="{{$row->id}}">Teruskan</button>
+                                                        {{-- @can('create_rasio') --}}
+                                                        <a href="{{ route('rasio.show', $row->id )}}" type="button" class="btn btn-danger mr-1 mt-1">Rasio</a>
+                                                        {{-- @endcan --}}
                                                     @endif
                                                 @endif
                                             @endif

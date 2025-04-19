@@ -106,8 +106,8 @@
             </ul>
           </li>
           @endcan
-          <li class="nav-item {{request()->is('kontrabon*') ? 'menu-open' : '' }}">
-            <a href="#" class="nav-link {{request()->is('kontrabon*') ? 'active' : '' }}">
+          <li class="nav-item {{request()->is(['unit*','distributor*','ekspedition*','deliverydistributor*']) ? 'menu-open' : '' }}">
+            <a href="#" class="nav-link">
               <i class="nav-icon fas fa-shipping-fast"></i>
               <p>
                 Ekspedisi
@@ -116,23 +116,35 @@
             </a>
             <ul class="nav nav-treeview">
               <li class="nav-item">
-                <a href="{{route('emailvendor.index')}}" class="nav-link">
+                <a href="{{ route('unit.index') }}" class="nav-link {{request()->is('unit') ? 'active' : '' }}">
                   <i class="far fa-circle nav-icon"></i>
                   <p>Unit</p>
                 </a>
               </li>
               <li class="nav-item">
-                <a href="{{route('emailvendor.index')}}" class="nav-link">
+                <a href="{{ route('distributor.index') }}" class="nav-link {{request()->is('distributor') ? 'active' : '' }}">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>Distributor</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="{{route('ekspedition.index')}}" class="nav-link {{request()->is('ekspedition') ? 'active' : '' }}">
                   <i class="far fa-circle nav-icon"></i>
                   <p>Ekspedisi</p>
                 </a>
               </li>
               <li class="nav-item">
+                <a href="{{route('deliverydistributor.index')}}" class="nav-link {{request()->is('deliverydistributor') ? 'active' : '' }}">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>Delivery</p>
+                </a>
+              </li>
+              {{-- <li class="nav-item">
                 <a href="{{route('emailvendor.index')}}" class="nav-link">
                   <i class="far fa-circle nav-icon"></i>
                   <p>MOQ (Minimum Order Quantity)</p>
                 </a>
-              </li>
+              </li> --}}
             </ul>
           </li>
 

@@ -39,11 +39,15 @@ class TagihanController extends Controller
             });
 
             $table->addColumn('nominal_invoice', function ($row) {
-                return $row->nominal_invoice;
+                return number_format($row->nominal_invoice);
             });
 
             $table->addColumn('status', function ($row) use($division) {
                 return ContrabonHelper::TagihanStatus($row->status, $row->divisi_to, $division);
+            });
+
+            $table->addColumn('note', function ($row) use($division) {
+                return $row->note;
             });
 
             $table->rawColumns(['action']);

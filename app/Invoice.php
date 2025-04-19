@@ -49,7 +49,7 @@ class Invoice extends Model
     public static function TagihanInvoice($id)
     {
         $invoice = Invoice::leftjoin('kontrabon','invoices.id_kontrabon','=','kontrabon.id')
-        ->select('invoices.no_invoice','nominal_invoice','kontrabon.status','kontrabon.supplier',
+        ->select('invoices.no_invoice','invoices.nominal_invoice','kontrabon.status','kontrabon.supplier','kontrabon.note',
         DB::raw('DATE_FORMAT(invoices.tgl_faktur, "%d/%m/%Y") as tgl_faktur'))
         ->where('kontrabon.supplier',$id)
         ->orderby('invoices.created_at','desc');

@@ -24,10 +24,10 @@ use App\Http\Controllers\InvoiceController;
 Route::get('/', 'DasboardController@login');
 Route::group(['middleware' => 'auth'], function(){
 Route::get('/dasboard', 'DasboardController@index')->name('kontrabon.dasboard');
-Route::resource('permissions', 'PermissionController', ['except' => ['update','edit','delete']]);
-Route::post('permissions/update', 'PermissionController@update')->name('permissions.update');
-Route::get('permissions/edit/{id}', 'PermissionController@edit');
-Route::get('permissions/delete/{id}', 'PermissionController@destroy');
+Route::resource('permissions', 'PermissionController');
+#Route::post('permissions/update', 'PermissionController@update')->name('permissions.update');
+#Route::get('permissions/edit/{id}', 'PermissionController@edit');
+#Route::get('permissions/delete/{id}', 'PermissionController@destroy');
 
 Route::resource('roles', RoleController::class);
 Route::get('roles/edit/{id}', 'RoleController@edit')->name('roles.edit');
@@ -37,21 +37,21 @@ Route::get('roles/show/{id}', 'RoleController@show')->name('roles.show');
 Route::post('roles/updaterole', 'RoleController@updaterole')->name('roles.updaterole');
 
 #Route::resource('user_managements', User_managementController::class);
-
-Route::get('divisi', 'DivisiController@index')->name('divisi.index');
-Route::post('divisi/store', 'DivisiController@store')->name('divisi.store');
-Route::get('divisi/edit/{id}', 'DivisiController@edit')->name('divisi.edit');
-Route::post('divisi/update', 'DivisiController@update')->name('divisi.update');
-Route::get('divisi/delete/{id}', 'DivisiController@destroy')->name('divisi.delete');
+Route::resource('divisi', 'DivisiController');
+// Route::get('divisi', 'DivisiController@index')->name('divisi.index');
+// Route::post('divisi/store', 'DivisiController@store')->name('divisi.store');
+// Route::get('divisi/edit/{id}', 'DivisiController@edit')->name('divisi.edit');
+// Route::post('divisi/update', 'DivisiController@update')->name('divisi.update');
+// Route::get('divisi/delete/{id}', 'DivisiController@destroy')->name('divisi.delete');
 
 Route::get('user/profile', 'UserController@profile')->name('user.profile');
 Route::get('user/edit/profile', 'UserController@editprofile')->name('user.edit.profile');
 Route::post('user/profile/update', 'UserController@updateprofile')->name('user.updateprofile');
-Route::get('user', 'UserController@index')->name('user.index');
-Route::post('user/store', 'UserController@store')->name('user.store');
-Route::get('user/edit/{id}', 'UserController@edit')->name('user.edit');
-Route::post('user/update', 'UserController@update')->name('user.update');
-Route::get('user/delete/{id}', 'UserController@destroy')->name('user.delete');
+Route::resource('user', 'UserController');
+// Route::post('user/store', 'UserController@store')->name('user.store');
+// Route::get('user/edit/{id}', 'UserController@edit')->name('user.edit');
+// Route::post('user/update', 'UserController@update')->name('user.update');
+// Route::get('user/delete/{id}', 'UserController@destroy')->name('user.delete');
 
 Route::get('kontrabon','KontrabonController@index')->name('kontrabon.index');
 Route::post('kontrabon/name/suplier','KontrabonController@supliername')->name('kontrabon.suplier.name');
@@ -129,6 +129,13 @@ Route::post('dasboard/filter','DasboardController@filter')->name('dasboard.filte
 Route::post('kontrabon/status/selfstatus','KontrabonController@selfstatus')->name('kontrabon.selfstatus');
 
 Route::resource('emailvendor', 'EmailVendorController');
+
+Route::resource('unit', 'UnitController');
+Route::resource('distributor', 'DistributorController');
+Route::resource('ekspedition', 'EkspeditionController');
+Route::resource('deliverydistributor', 'DeliveryDistributorController');
+Route::resource('rasio', 'RasioController');
+
 });
 Auth::routes();
 

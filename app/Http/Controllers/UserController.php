@@ -2,14 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use Hash;
+use App\User;
 use App\Divisi;
+use Illuminate\Http\Request;
 use App\Http\Global_function;
 use Spatie\Permission\Models\Role;
-use App\User;
-use Hash;
-use Illuminate\Http\Request;
-use Gate;
+use Illuminate\Support\Facades\Gate;
 use Symfony\Component\HttpFoundation\Response;
+use Yajra\DataTables\Facades\DataTables;
 
 class UserController extends Controller
 {
@@ -18,16 +19,53 @@ class UserController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
         abort_if(Gate::denies('menu_user'), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
-        $data = User::with('divisi')->get();
-        $divisi = Divisi::all();
-        $divisiupdate = $divisi;
-        $role = Role::all();
-        $updaterole = $role;
-        return view('user.index', compact('data','divisi','divisiupdate','role','updaterole'));
+        if ($request->ajax()) {
+            
+            $user = User::UserDivisi();
+            
+            $table = DataTables::of($user);
+
+            $table->editColumn('divisi', function($row){
+                return $row->divisi;
+            })->filterColumn('divisi', function($query, $keyword){
+                $query->whereRaw('LOWER(divisi) like ?', ["%$keyword%"]);
+            });
+
+            $table->editColumn('flag_pimpinan', function($row){
+                $flag = '';
+                if ($row->flag_pimpinan == 1) {
+                    $flag = '<span class="badge badge-success">Pimpinan</span>';
+                }
+                return $flag;
+            })->filterColumn('flag_pimpinan', function($query, $keyword){
+                $query->whereRaw('LOWER(flag_pimpinan) like ?', ["%$keyword%"]);
+            });
+
+            $table->addColumn('action', function($row){
+                $btn = '<div class="btn-group">';
+                $btn .='<button type="button" class="btn btn-sm btn-success btn-edit mr-1" data-update="'.route('user.update', $row->id).'" data-edit="'.route('user.edit', $row->id).'">Update</button>';
+                $btn .='<button type="button" class="btn btn-sm btn-danger btn-delete mr-1" data-url="'.route('user.destroy', $row->id).'">Hapus</button>';
+                $btn .= '</div>';
+                return $btn;
+            });
+
+            $table->rawColumns(['flag_pimpinan','action']);
+
+            return $table->make(true);
+            
+        }
+
+        #$data = User::with('divisi')->get();
+        $data['divisi'] = Divisi::all();
+        #$divisiupdate = $divisi;
+        $data['role'] = Role::all();
+        #$updaterole = $role;
+
+        return view('user.index', compact('data'));
     }
 
     /**

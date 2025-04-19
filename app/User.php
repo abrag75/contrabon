@@ -45,4 +45,11 @@ class User extends Authenticatable
     {
         return $this->hasOne(Divisi::class, 'id','id_divisi');
     }
+
+    public static function UserDivisi() {
+        $user = User::select('users.id','nik','flag_pimpinan','name','email','divisi.divisi')
+        ->leftjoin('divisi','divisi.id','=','users.id_divisi')
+        ->orderby('users.id','desc');
+        return $user;
+    }
 }

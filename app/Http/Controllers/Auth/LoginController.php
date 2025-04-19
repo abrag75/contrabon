@@ -44,7 +44,7 @@ class LoginController extends Controller
                 return route('kontrabon.dasboard');
             }
         }else{
-            return redirect()->route('tagihan.index');
+            return route('tagihan.index');
         }
     }
 

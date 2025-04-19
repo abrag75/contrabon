@@ -14,6 +14,7 @@ class Kontrabon extends Model
         'tanggal',
         'runningid',
         'jenis',
+        'supplier_code',
         'supplier',
         'jumlah_tagihan',
         'tanggal_bayar',
@@ -32,6 +33,13 @@ class Kontrabon extends Model
         'idsmis',
         'tanggal_lunas',
         'created_at'];
+    
+    public const JENIS = [
+        'RM'        => 'Ekpedisi',
+        'supplier'  => 'Supplier', 
+        'po'        => 'Po Manual', 
+        'exim'      => 'Exim'
+    ];
 
     #relasi ke divisi
     public function divisi()

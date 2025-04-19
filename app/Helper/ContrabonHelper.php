@@ -11,7 +11,7 @@ class ContrabonHelper {
         }else{
             $division = '';
         }
-        return [
+        $allstatus = [
             '0' => 'Draft',
             '1' => 'On Proses',
             '2' => 'On Proses Accounting',
@@ -21,6 +21,8 @@ class ContrabonHelper {
             '6' => 'Selesai',
             '10' => 'Batal'
         ];
+
+        return $allstatus[$status];
     }
 
     public static function LogSave($th) {
