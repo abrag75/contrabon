@@ -174,6 +174,12 @@
                 </a>
               </li>
               @endcan
+              <li class="nav-item">
+                <a href="{{ route('top.index') }}" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>TOP</p>
+                </a>
+              </li>
               @can('menu_kontrabon')
               <li class="nav-item">
                 <a href="{{route('kontrabon.index')}}" class="nav-link">

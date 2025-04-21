@@ -1,1 +1,256 @@
-!function(e){var t={};function n(a){if(t[a])return t[a].exports;var i=t[a]={i:a,l:!1,exports:{}};return e[a].call(i.exports,i,i.exports,n),i.l=!0,i.exports}n.m=e,n.c=t,n.d=function(e,t,a){n.o(e,t)||Object.defineProperty(e,t,{enumerable:!0,get:a})},n.r=function(e){"undefined"!=typeof Symbol&&Symbol.toStringTag&&Object.defineProperty(e,Symbol.toStringTag,{value:"Module"}),Object.defineProperty(e,"__esModule",{value:!0})},n.t=function(e,t){if(1&t&&(e=n(e)),8&t)return e;if(4&t&&"object"==typeof e&&e&&e.__esModule)return e;var a=Object.create(null);if(n.r(a),Object.defineProperty(a,"default",{enumerable:!0,value:e}),2&t&&"string"!=typeof e)for(var i in e)n.d(a,i,function(t){return e[t]}.bind(null,i));return a},n.n=function(e){var t=e&&e.__esModule?function(){return e.default}:function(){return e};return n.d(t,"a",t),t},n.o=function(e,t){return Object.prototype.hasOwnProperty.call(e,t)},n.p="/",n(n.s=2)}({"+3xq":function(e,t){function n(e){e.validate({rules:{name:{required:!0}},messages:{name:{required:"Nama Divisi tidak boleh kosong"}},errorElement:"span",errorPlacement:function(e,t){e.addClass("invalid-feedback"),t.closest(".form-group").append(e)},highlight:function(e,t,n){$(e).addClass("is-invalid")},unhighlight:function(e,t,n){$(e).removeClass("is-invalid")}})}function a(e,t,n,a,i,r){var o=e.html(),s=!1,l="";$.ajax({url:t,type:n,data:a,headers:{"X-CSRF-TOKEN":$('meta[name="csrf-token"]').attr("content")},dataType:"json",beforeSend:function(){e.html('<span class="fa fa-spin fa-spinner"></span> Tunggu...')},success:function(e){e.response&&(s=!0),l=e.message},error:function(e,t,n){if(422===e.status){var a="",i=e.responseJSON.errors;$.each(i,(function(e,t){a+=t.join("<br>")+"<br>"})),l=a}else l=n},complete:function(){e.html(o),s?(i.DataTable().draw(),r.modal("hide"),toastr.success(l)):toastr.error(l)}})}$(document).ready((function(){$("#example1").DataTable({processing:!0,serverSide:!0,stateSave:!0,headers:{"X-CSRF-TOKEN":$('meta[name="csrf-token"]').attr("content")},ajax:$("#example1").data("url"),columns:[{data:"divisi",name:"divisi",className:"text-nowrap",searchable:!0},{data:"action",name:"action",className:"text-nowrap"}],orderCellsTop:!0}),n($("#form-input")),n($("#form-edit")),$("body").on("submit","#form-input",(function(e){if(e.preventDefault(),$("#form-input").valid()){var t=$("#form-input").serialize(),n=$("#form-input").attr("action"),i=$("#form-input").attr("method"),r=$("#example1"),o=$("#modal-input");a($("#btn-save"),n,i,t,r,o)}})),$("#example1 tbody").on("click",".btn-edit",(function(){var e=$(this).closest("tr").find("td").eq(0).text();$("#divisi_edit").val(e),$("#form-edit").attr("action",$(this).data("url")),$("#modal-edit").modal("show")})),$("body").on("submit","#form-edit",(function(e){if(e.preventDefault(),$("#form-edit").valid()){var t=$("#form-edit").serialize(),n=$("#form-edit").attr("action"),i=$("#example1"),r=$("#modal-edit");a($("#btn-update"),n,"PUT",t,i,r)}})),$("#example1 tbody").on("click",".btn-delete",(function(){var e=this;Swal.fire({title:"Hapus Divisi",text:"Divisi yang dipilih akan dihapus, Anda yakin?",icon:"warning",showCancelButton:!0,confirmButtonColor:"#3085d6",cancelButtonColor:"#d33",confirmButtonText:"Hapus"}).then((function(t){if(t.isConfirmed){var n=$(e).data("url"),i=$("#example1");a($("#btn-delete"),n,"DELETE","",i,$("#modal-edit"))}}))}))}))},2:function(e,t,n){e.exports=n("+3xq")}});
+/******/ (function(modules) { // webpackBootstrap
+/******/ 	// The module cache
+/******/ 	var installedModules = {};
+/******/
+/******/ 	// The require function
+/******/ 	function __webpack_require__(moduleId) {
+/******/
+/******/ 		// Check if module is in cache
+/******/ 		if(installedModules[moduleId]) {
+/******/ 			return installedModules[moduleId].exports;
+/******/ 		}
+/******/ 		// Create a new module (and put it into the cache)
+/******/ 		var module = installedModules[moduleId] = {
+/******/ 			i: moduleId,
+/******/ 			l: false,
+/******/ 			exports: {}
+/******/ 		};
+/******/
+/******/ 		// Execute the module function
+/******/ 		modules[moduleId].call(module.exports, module, module.exports, __webpack_require__);
+/******/
+/******/ 		// Flag the module as loaded
+/******/ 		module.l = true;
+/******/
+/******/ 		// Return the exports of the module
+/******/ 		return module.exports;
+/******/ 	}
+/******/
+/******/
+/******/ 	// expose the modules object (__webpack_modules__)
+/******/ 	__webpack_require__.m = modules;
+/******/
+/******/ 	// expose the module cache
+/******/ 	__webpack_require__.c = installedModules;
+/******/
+/******/ 	// define getter function for harmony exports
+/******/ 	__webpack_require__.d = function(exports, name, getter) {
+/******/ 		if(!__webpack_require__.o(exports, name)) {
+/******/ 			Object.defineProperty(exports, name, { enumerable: true, get: getter });
+/******/ 		}
+/******/ 	};
+/******/
+/******/ 	// define __esModule on exports
+/******/ 	__webpack_require__.r = function(exports) {
+/******/ 		if(typeof Symbol !== 'undefined' && Symbol.toStringTag) {
+/******/ 			Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
+/******/ 		}
+/******/ 		Object.defineProperty(exports, '__esModule', { value: true });
+/******/ 	};
+/******/
+/******/ 	// create a fake namespace object
+/******/ 	// mode & 1: value is a module id, require it
+/******/ 	// mode & 2: merge all properties of value into the ns
+/******/ 	// mode & 4: return value when already ns object
+/******/ 	// mode & 8|1: behave like require
+/******/ 	__webpack_require__.t = function(value, mode) {
+/******/ 		if(mode & 1) value = __webpack_require__(value);
+/******/ 		if(mode & 8) return value;
+/******/ 		if((mode & 4) && typeof value === 'object' && value && value.__esModule) return value;
+/******/ 		var ns = Object.create(null);
+/******/ 		__webpack_require__.r(ns);
+/******/ 		Object.defineProperty(ns, 'default', { enumerable: true, value: value });
+/******/ 		if(mode & 2 && typeof value != 'string') for(var key in value) __webpack_require__.d(ns, key, function(key) { return value[key]; }.bind(null, key));
+/******/ 		return ns;
+/******/ 	};
+/******/
+/******/ 	// getDefaultExport function for compatibility with non-harmony modules
+/******/ 	__webpack_require__.n = function(module) {
+/******/ 		var getter = module && module.__esModule ?
+/******/ 			function getDefault() { return module['default']; } :
+/******/ 			function getModuleExports() { return module; };
+/******/ 		__webpack_require__.d(getter, 'a', getter);
+/******/ 		return getter;
+/******/ 	};
+/******/
+/******/ 	// Object.prototype.hasOwnProperty.call
+/******/ 	__webpack_require__.o = function(object, property) { return Object.prototype.hasOwnProperty.call(object, property); };
+/******/
+/******/ 	// __webpack_public_path__
+/******/ 	__webpack_require__.p = "/";
+/******/
+/******/
+/******/ 	// Load entry module and return exports
+/******/ 	return __webpack_require__(__webpack_require__.s = 2);
+/******/ })
+/************************************************************************/
+/******/ ({
+
+/***/ "./resources/js/Divisi/divisi.js":
+/*!***************************************!*\
+  !*** ./resources/js/Divisi/divisi.js ***!
+  \***************************************/
+/*! no static exports found */
+/***/ (function(module, exports) {
+
+$(document).ready(function () {
+  // Divisi DataTable
+  $('#example1').DataTable({
+    processing: true,
+    serverSide: true,
+    stateSave: true,
+    headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+    },
+    ajax: $('#example1').data('url'),
+    columns: [{
+      data: 'divisi',
+      name: 'divisi',
+      className: 'text-nowrap',
+      searchable: true
+    }, {
+      data: 'action',
+      name: 'action',
+      className: 'text-nowrap'
+    }],
+    orderCellsTop: true
+  });
+  formValidate($('#form-input'));
+  formValidate($('#form-edit'));
+  $('body').on('submit', '#form-input', function (e) {
+    e.preventDefault();
+    if ($('#form-input').valid()) {
+      var form = $('#form-input').serialize();
+      var url = $('#form-input').attr('action');
+      var method = $('#form-input').attr('method');
+      var table = $('#example1');
+      var modal = $('#modal-input');
+      var btn = $('#btn-save');
+      save(btn, url, method, form, table, modal);
+    }
+  });
+  $('#example1 tbody').on('click', '.btn-edit', function () {
+    var row = $(this).closest('tr').find('td').eq(0).text();
+    $('#divisi_edit').val(row);
+    $('#form-edit').attr('action', $(this).data('url'));
+    $('#modal-edit').modal('show');
+  });
+  $('body').on('submit', '#form-edit', function (e) {
+    e.preventDefault();
+    if ($('#form-edit').valid()) {
+      var form = $('#form-edit').serialize();
+      var url = $('#form-edit').attr('action');
+      var method = 'PUT';
+      var table = $('#example1');
+      var modal = $('#modal-edit');
+      var btn = $('#btn-update');
+      save(btn, url, method, form, table, modal);
+    }
+  });
+  $('#example1 tbody').on('click', '.btn-delete', function () {
+    var _this = this;
+    Swal.fire({
+      title: 'Hapus Divisi',
+      text: "Divisi yang dipilih akan dihapus, Anda yakin?",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'Hapus'
+    }).then(function (result) {
+      if (result.isConfirmed) {
+        var url = $(_this).data('url');
+        var table = $('#example1');
+        var btn = $('#btn-delete');
+        var modal = $('#modal-edit');
+        save(btn, url, 'DELETE', '', table, modal);
+      }
+    });
+  });
+});
+function formValidate(form) {
+  form.validate({
+    rules: {
+      name: {
+        required: true
+      }
+    },
+    messages: {
+      name: {
+        required: "Nama Divisi tidak boleh kosong"
+      }
+    },
+    errorElement: 'span',
+    errorPlacement: function errorPlacement(error, element) {
+      error.addClass('invalid-feedback');
+      element.closest('.form-group').append(error);
+    },
+    highlight: function highlight(element, errorClass, validClass) {
+      $(element).addClass('is-invalid');
+    },
+    unhighlight: function unhighlight(element, errorClass, validClass) {
+      $(element).removeClass('is-invalid');
+    }
+  });
+}
+function save(btn, url, method, form, table, modal) {
+  var btnawal = btn.html();
+  var response = false;
+  var message = '';
+  $.ajax({
+    url: url,
+    type: method,
+    data: form,
+    headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+    },
+    dataType: 'json',
+    beforeSend: function beforeSend() {
+      btn.html('<span class="fa fa-spin fa-spinner"></span> Tunggu...');
+    },
+    success: function success(data) {
+      if (data.response) {
+        response = true;
+      }
+      message = data.message;
+    },
+    error: function error(xhr, status, _error) {
+      if (xhr.status === 422) {
+        var errormessage = '';
+        var errors = xhr.responseJSON.errors;
+        $.each(errors, function (key, value) {
+          errormessage += value.join('<br>') + '<br>';
+        });
+        message = errormessage;
+      } else {
+        message = _error;
+      }
+    },
+    complete: function complete() {
+      btn.html(btnawal);
+      if (response) {
+        table.DataTable().draw();
+        modal.modal('hide');
+        toastr.success(message);
+      } else {
+        toastr.error(message);
+      }
+    }
+  });
+}
+
+/***/ }),
+
+/***/ 2:
+/*!*********************************************!*\
+  !*** multi ./resources/js/Divisi/divisi.js ***!
+  \*********************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\contrabon\resources\js\Divisi\divisi.js */"./resources/js/Divisi/divisi.js");
+
+
+/***/ })
+
+/******/ });

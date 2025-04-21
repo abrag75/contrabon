@@ -638,10 +638,11 @@ $(document).ready(function(){
   $("#name_suplier").keyup(function () {
     var url = $("#urlsuggestion").html();
     var suplier = $(this).val();
+    var jenis = $("#jenis option:selected").val();
     $.ajax({
         url: url,
         type: 'POST',
-        data:{supplier:suplier},
+        data:{supplier:suplier, jenis:jenis},
         headers: {'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')},
         dataType:'json',
         beforeSend:function(){

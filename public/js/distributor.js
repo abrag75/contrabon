@@ -1,1 +1,314 @@
-!function(e){var t={};function a(n){if(t[n])return t[n].exports;var r=t[n]={i:n,l:!1,exports:{}};return e[n].call(r.exports,r,r.exports,a),r.l=!0,r.exports}a.m=e,a.c=t,a.d=function(e,t,n){a.o(e,t)||Object.defineProperty(e,t,{enumerable:!0,get:n})},a.r=function(e){"undefined"!=typeof Symbol&&Symbol.toStringTag&&Object.defineProperty(e,Symbol.toStringTag,{value:"Module"}),Object.defineProperty(e,"__esModule",{value:!0})},a.t=function(e,t){if(1&t&&(e=a(e)),8&t)return e;if(4&t&&"object"==typeof e&&e&&e.__esModule)return e;var n=Object.create(null);if(a.r(n),Object.defineProperty(n,"default",{enumerable:!0,value:e}),2&t&&"string"!=typeof e)for(var r in e)a.d(n,r,function(t){return e[t]}.bind(null,r));return n},a.n=function(e){var t=e&&e.__esModule?function(){return e.default}:function(){return e};return a.d(t,"a",t),t},a.o=function(e,t){return Object.prototype.hasOwnProperty.call(e,t)},a.p="/",a(a.s=5)}({5:function(e,t,a){e.exports=a("dSFx")},dSFx:function(e,t){function a(e){e.validate({rules:{code:{required:function(e){if($("#modal-input").hasClass("show"))return!0}},name:{required:!0},area:{required:!0}},messages:{code:{required:"Code tidak boleh kosong"},name:{required:"Nama tidak boleh kosong"},area:{required:"Area tidak boleh kosong"}},errorElement:"span",errorPlacement:function(e,t){e.addClass("invalid-feedback"),t.closest(".form-group").append(e)},highlight:function(e,t,a){$(e).addClass("is-invalid")},unhighlight:function(e,t,a){$(e).removeClass("is-invalid")}})}function n(e,t,a,n,r,o){var i=e.html(),s=!1,l="";s=!1;$.ajax({url:t,type:a,data:n,headers:{"X-CSRF-TOKEN":$('meta[name="csrf-token"]').attr("content")},dataType:"json",beforeSend:function(){e.html('<span class="fa fa-spin fa-spinner"></span> Tunggu...')},success:function(e){s=!0,l=e.message},error:function(e,t,a){if(422===e.status){var n="",r=e.responseJSON.errors;$.each(r,(function(e,t){n+=t.join("<br>")+"<br>"})),l=n}else l=a},complete:function(){e.html(i),s?(r.DataTable().draw(),o.modal("hide"),toastr.success(l)):toastr.error(l)}})}$(document).ready((function(){$("#example1").DataTable({processing:!0,serverSide:!0,stateSave:!0,headers:{"X-CSRF-TOKEN":$('meta[name="csrf-token"]').attr("content")},ajax:$("#example1").data("url"),columns:[{data:"code",name:"code",className:"text-nowrap"},{data:"name",name:"name",className:"text-nowrap"},{data:"area",name:"area",className:"text-nowrap"},{data:"action",name:"action",className:"text-nowrap"}],orderCellsTop:!0,searchable:!0}),a($("#form-input")),a($("#form-edit")),$("#modal-input").on("show.bs.modal",(function(e){$("#form-input")[0].reset()})),$("body").on("submit","#form-input",(function(e){if(e.preventDefault(),$("#form-input").valid()){var t=$("#form-input").serialize(),a=$("#form-input").attr("action"),r=$("#form-input").attr("method"),o=$("#example1"),i=$("#modal-input");n($("#btn-save"),a,r,t,o,i)}})),$("#example1 tbody").on("click",".btn-edit",(function(){var e=$(this),t=e.html(),a=!1,n="";$.ajax({url:$(this).data("edit"),type:"get",headers:{"X-CSRF-TOKEN":$('meta[name="csrf-token"]').attr("content")},dataType:"json",beforeSend:function(){e.html('<span class="fa fa-spin fa-spinner"></span> Tunggu...'),e.attr("disabled",!0)},success:function(t){$("#form-edit").attr("action",e.data("url")),$("#name").val(t.name),$("#area").val(t.area)},error:function(e,t,r){a=!0,500==t&&(n="Internal Server Error")},complete:function(){e.html(t),e.attr("disabled",!1),a?toastr.error(n):$("#modal-edit").modal("show")}})})),$("body").on("submit","#form-edit",(function(e){if(e.preventDefault(),$("#form-edit").valid()){var t=$("#form-edit").serialize(),a=$("#form-edit").attr("action"),r=$("#example1"),o=$("#modal-edit");n($("#btn-update"),a,"PUT",t,r,o)}})),$("#example1 tbody").on("click",".btn-delete",(function(){var e=this;Swal.fire({title:"Hapus Unit",text:"Unit yang dipilih akan dihapus, Anda yakin?",icon:"warning",showCancelButton:!0,confirmButtonColor:"#3085d6",cancelButtonColor:"#d33",confirmButtonText:"Hapus"}).then((function(t){if(t.isConfirmed){var a=$(e).data("url"),r=$("#example1");n($("#btn-delete"),a,"DELETE","",r,$("#modal-edit"))}}))}))}))}});
+/******/ (function(modules) { // webpackBootstrap
+/******/ 	// The module cache
+/******/ 	var installedModules = {};
+/******/
+/******/ 	// The require function
+/******/ 	function __webpack_require__(moduleId) {
+/******/
+/******/ 		// Check if module is in cache
+/******/ 		if(installedModules[moduleId]) {
+/******/ 			return installedModules[moduleId].exports;
+/******/ 		}
+/******/ 		// Create a new module (and put it into the cache)
+/******/ 		var module = installedModules[moduleId] = {
+/******/ 			i: moduleId,
+/******/ 			l: false,
+/******/ 			exports: {}
+/******/ 		};
+/******/
+/******/ 		// Execute the module function
+/******/ 		modules[moduleId].call(module.exports, module, module.exports, __webpack_require__);
+/******/
+/******/ 		// Flag the module as loaded
+/******/ 		module.l = true;
+/******/
+/******/ 		// Return the exports of the module
+/******/ 		return module.exports;
+/******/ 	}
+/******/
+/******/
+/******/ 	// expose the modules object (__webpack_modules__)
+/******/ 	__webpack_require__.m = modules;
+/******/
+/******/ 	// expose the module cache
+/******/ 	__webpack_require__.c = installedModules;
+/******/
+/******/ 	// define getter function for harmony exports
+/******/ 	__webpack_require__.d = function(exports, name, getter) {
+/******/ 		if(!__webpack_require__.o(exports, name)) {
+/******/ 			Object.defineProperty(exports, name, { enumerable: true, get: getter });
+/******/ 		}
+/******/ 	};
+/******/
+/******/ 	// define __esModule on exports
+/******/ 	__webpack_require__.r = function(exports) {
+/******/ 		if(typeof Symbol !== 'undefined' && Symbol.toStringTag) {
+/******/ 			Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
+/******/ 		}
+/******/ 		Object.defineProperty(exports, '__esModule', { value: true });
+/******/ 	};
+/******/
+/******/ 	// create a fake namespace object
+/******/ 	// mode & 1: value is a module id, require it
+/******/ 	// mode & 2: merge all properties of value into the ns
+/******/ 	// mode & 4: return value when already ns object
+/******/ 	// mode & 8|1: behave like require
+/******/ 	__webpack_require__.t = function(value, mode) {
+/******/ 		if(mode & 1) value = __webpack_require__(value);
+/******/ 		if(mode & 8) return value;
+/******/ 		if((mode & 4) && typeof value === 'object' && value && value.__esModule) return value;
+/******/ 		var ns = Object.create(null);
+/******/ 		__webpack_require__.r(ns);
+/******/ 		Object.defineProperty(ns, 'default', { enumerable: true, value: value });
+/******/ 		if(mode & 2 && typeof value != 'string') for(var key in value) __webpack_require__.d(ns, key, function(key) { return value[key]; }.bind(null, key));
+/******/ 		return ns;
+/******/ 	};
+/******/
+/******/ 	// getDefaultExport function for compatibility with non-harmony modules
+/******/ 	__webpack_require__.n = function(module) {
+/******/ 		var getter = module && module.__esModule ?
+/******/ 			function getDefault() { return module['default']; } :
+/******/ 			function getModuleExports() { return module; };
+/******/ 		__webpack_require__.d(getter, 'a', getter);
+/******/ 		return getter;
+/******/ 	};
+/******/
+/******/ 	// Object.prototype.hasOwnProperty.call
+/******/ 	__webpack_require__.o = function(object, property) { return Object.prototype.hasOwnProperty.call(object, property); };
+/******/
+/******/ 	// __webpack_public_path__
+/******/ 	__webpack_require__.p = "/";
+/******/
+/******/
+/******/ 	// Load entry module and return exports
+/******/ 	return __webpack_require__(__webpack_require__.s = 5);
+/******/ })
+/************************************************************************/
+/******/ ({
+
+/***/ "./resources/js/distributor/distributor.js":
+/*!*************************************************!*\
+  !*** ./resources/js/distributor/distributor.js ***!
+  \*************************************************/
+/*! no static exports found */
+/***/ (function(module, exports) {
+
+$(document).ready(function () {
+  // Unit DataTable
+  $('#example1').DataTable({
+    processing: true,
+    serverSide: true,
+    stateSave: true,
+    headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+    },
+    ajax: $('#example1').data('url'),
+    columns: [{
+      data: 'code',
+      name: 'code',
+      className: 'text-nowrap'
+    }, {
+      data: 'name',
+      name: 'name',
+      className: 'text-nowrap'
+    }, {
+      data: 'area',
+      name: 'area',
+      className: 'text-nowrap'
+    }, {
+      data: 'action',
+      name: 'action',
+      className: 'text-nowrap'
+    }],
+    orderCellsTop: true,
+    searchable: true
+  });
+  formValidate($('#form-input'));
+  formValidate($('#form-edit'));
+  $('#modal-input').on('show.bs.modal', function (e) {
+    $('#form-input')[0].reset();
+  });
+  $('body').on('submit', '#form-input', function (e) {
+    e.preventDefault();
+    if ($('#form-input').valid()) {
+      var form = $('#form-input').serialize();
+      var url = $('#form-input').attr('action');
+      var method = $('#form-input').attr('method');
+      var table = $('#example1');
+      var modal = $('#modal-input');
+      var btn = $('#btn-save');
+      save(btn, url, method, form, table, modal);
+    }
+  });
+  $('#example1 tbody').on('click', '.btn-edit', function () {
+    var btn = $(this);
+    var btnBegin = btn.html();
+    var isError = false;
+    var message = '';
+    $.ajax({
+      url: $(this).data('edit'),
+      type: 'get',
+      headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      dataType: 'json',
+      beforeSend: function beforeSend() {
+        btn.html('<span class="fa fa-spin fa-spinner"></span> Tunggu...');
+        btn.attr('disabled', true);
+      },
+      success: function success(data) {
+        $('#form-edit').attr('action', btn.data('url'));
+        $("#name").val(data.name);
+        $("#area").val(data.area);
+      },
+      error: function error(xhr, status, _error) {
+        isError = true;
+        if (status == 500) {
+          message = 'Internal Server Error';
+        }
+      },
+      complete: function complete() {
+        btn.html(btnBegin);
+        btn.attr('disabled', false);
+        if (isError) {
+          toastr.error(message);
+        } else {
+          $('#modal-edit').modal('show');
+        }
+      }
+    });
+  });
+  $('body').on('submit', '#form-edit', function (e) {
+    e.preventDefault();
+    if ($('#form-edit').valid()) {
+      var form = $('#form-edit').serialize();
+      var url = $('#form-edit').attr('action');
+      var method = 'PUT';
+      var table = $('#example1');
+      var modal = $('#modal-edit');
+      var btn = $('#btn-update');
+      save(btn, url, method, form, table, modal);
+    }
+  });
+  $('#example1 tbody').on('click', '.btn-delete', function () {
+    var _this = this;
+    Swal.fire({
+      title: 'Hapus Unit',
+      text: "Unit yang dipilih akan dihapus, Anda yakin?",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'Hapus'
+    }).then(function (result) {
+      if (result.isConfirmed) {
+        var url = $(_this).data('url');
+        var table = $('#example1');
+        var btn = $('#btn-delete');
+        var modal = $('#modal-edit');
+        save(btn, url, 'DELETE', '', table, modal);
+      }
+    });
+  });
+});
+function formValidate(form) {
+  form.validate({
+    rules: {
+      code: {
+        required: function required(element) {
+          if ($('#modal-input').hasClass('show')) {
+            return true;
+          }
+        }
+      },
+      name: {
+        required: true
+      },
+      area: {
+        required: true
+      }
+    },
+    messages: {
+      code: {
+        required: "Code tidak boleh kosong"
+      },
+      name: {
+        required: "Nama tidak boleh kosong"
+      },
+      area: {
+        required: "Area tidak boleh kosong"
+      }
+    },
+    errorElement: 'span',
+    errorPlacement: function errorPlacement(error, element) {
+      error.addClass('invalid-feedback');
+      element.closest('.form-group').append(error);
+    },
+    highlight: function highlight(element, errorClass, validClass) {
+      $(element).addClass('is-invalid');
+    },
+    unhighlight: function unhighlight(element, errorClass, validClass) {
+      $(element).removeClass('is-invalid');
+    }
+  });
+}
+function save(btn, url, method, form, table, modal) {
+  var btnawal = btn.html();
+  var response = false;
+  var message = '';
+  var response = false;
+  $.ajax({
+    url: url,
+    type: method,
+    data: form,
+    headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+    },
+    dataType: 'json',
+    beforeSend: function beforeSend() {
+      btn.html('<span class="fa fa-spin fa-spinner"></span> Tunggu...');
+    },
+    success: function success(data) {
+      response = true;
+      message = data.message;
+    },
+    error: function error(xhr, status, _error2) {
+      if (xhr.status === 422) {
+        var errormessage = '';
+        var errors = xhr.responseJSON.errors;
+        $.each(errors, function (key, value) {
+          errormessage += value.join('<br>') + '<br>';
+        });
+        message = errormessage;
+      } else {
+        message = _error2;
+      }
+    },
+    complete: function complete() {
+      btn.html(btnawal);
+      if (response) {
+        table.DataTable().draw();
+        modal.modal('hide');
+        toastr.success(message);
+      } else {
+        toastr.error(message);
+      }
+    }
+  });
+}
+
+/***/ }),
+
+/***/ 5:
+/*!*******************************************************!*\
+  !*** multi ./resources/js/distributor/distributor.js ***!
+  \*******************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\contrabon\resources\js\distributor\distributor.js */"./resources/js/distributor/distributor.js");
+
+
+/***/ })
+
+/******/ });

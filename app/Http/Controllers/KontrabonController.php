@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use Gate;
 use App\smis;
 use App\Divisi;
 use App\Invoice;
 use App\cektahun;
+use App\Companies;
+use App\Distributor;
+use App\Ekspedition;
 use App\EmailVendor;
 use App\Kontrabon;
 use App\loginvoice;
@@ -16,8 +18,10 @@ use App\Trackingkontrabon;
 use Illuminate\Http\Request;
 use App\Http\Global_function;
 use App\Mail\SendEmailVendors;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
 use Symfony\Component\HttpFoundation\Response;
 use Yajra\DataTables\Facades\DataTables;
@@ -29,11 +33,12 @@ class KontrabonController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
         abort_if(Gate::denies('menu_kontrabon'), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
-        $jenis = collect(['RM' => 'Ekpedisi','supplier' => 'Supplier', 'po' => 'Po Manual', 'exim' => 'Exim'])->prepend('Pilih Jenis');
+        $jenis = collect(Kontrabon::JENIS)->prepend('Pilih Jenis');
+        
         $jenisupdate = $jenis;
 
         if (Auth::User()->isadmin == 1) {
@@ -45,23 +50,27 @@ class KontrabonController extends Controller
                 'tanggal_lunas','remarks','created_at']);
             // $data = Kontrabon::orderby('id','DESC')->get();
         }else{
-            // $data = Kontrabon::select('kontrabon.*')->leftjoin("trace_kontrabon","trace_kontrabon.id_kontrabon","=","kontrabon.id")->where('trace_kontrabon.id_divisi',Auth::User()->id_divisi)
-            // ->distinct()->orderby('id','DESC')->get();
-            $data = Kontrabon::with(['invoice','trace_kontrabon','additional'])
-            ->whereHas('trace_kontrabon', function($query){
-                $query->where('trace_kontrabon.id_divisi',Auth::User()->id_divisi);
-            })
-            ->whereIn('status',['0','1','3','4','5'])
-            ->orderby('id','DESC')
-            ->get(
+            $data = Kontrabon::select('kontrabon.*')->leftjoin("trace_kontrabon","trace_kontrabon.id_kontrabon","=","kontrabon.id")->where('trace_kontrabon.id_divisi',Auth::User()->id_divisi)
+            ->distinct()->orderby('id','DESC')->get(
                 ['id','no_kontrabon','tanggal','jenis','supplier','status','note','tanggal_bayar','tanggal_bayar2','tanggal_bayar3','nominal','nominal2','nominal3',
-                'tanggal_lunas','remarks','created_at']);
+                'tanggal_lunas','remarks','created_at']
+            );
+            // $data = Kontrabon::with(['invoice:id,divisi_from,status_invoice,flag_split,nominal_invoice','trace_kontrabon','additional'])
+            // ->whereHas('trace_kontrabon', function($query){
+            //     $query->where('trace_kontrabon.id_divisi',Auth::User()->id_divisi);
+            // })
+            // ->whereIn('status',['0','1','3','4','5'])
+            // ->orderby('id','DESC')
+            // ->get(
+            //     ['id','no_kontrabon','tanggal','jenis','supplier','status','note','tanggal_bayar','tanggal_bayar2','tanggal_bayar3','nominal','nominal2','nominal3',
+            //     'tanggal_lunas','remarks','created_at']);
         }
 
         $divisi = Divisi::all()->except(Auth::User()->divisi->id);
         $divisiany = $divisi;
         $namadivisi = Divisi::all('divisi','id');
         $cekdivisi = Divisi::where('id', Auth::User()->divisi->id)->first();
+        
         return view('kontrabon.index',compact('jenis','data','jenisupdate','divisi','cekdivisi','divisiany','namadivisi'));
     }
 
@@ -275,18 +284,33 @@ class KontrabonController extends Controller
         $totaldocument = $document;
         #$totaldocument = isset($request->totaldocuments) ? count($request->totaldocuments) : 0;
 
-        $request->request->add([
-            'no_kontrabon' => $no_kontrabon,
-            'runningid' => $row, 
-            'status' => $status, 
-            'tanggal' => $tanggal,
-            'id_divisi' => $id_divisi,
-            'totaldocument' => $totaldocument]);
-        
-        $jumlah_tagihan = str_replace(',', '', $request->jumlah_tagihan);
+        $supplier_code = $request->supplier;
+        $suppliers = Companies::where('code', $supplier_code)->first();
+        if (!empty($suppliers)) {
+            $supplier_code = $suppliers->code;
+            $supplier = $suppliers->name;
+            $top = $suppliers->top;
+        }else{
+            $supplier_code = null;
+            $supplier = null;
+            $top = 0;
+        }
         $create_tgl = str_replace('/','-',$request->created_at);
-        $created_at = ($request->created_at) ? date('Y-m-d H:i:s', strtotime($create_tgl)) : date('Y-m-d H:i:s');
-        $request->request->add(['jumlah_tagihan' => $jumlah_tagihan,'created_at' => $created_at]);
+        $created_at = Carbon::parse($create_tgl)->format('Y-m-d H:i:s');
+        $tanggalBayar = Carbon::parse($created_at)->addDays($top)->format('Y-m-d');
+        $jumlah_tagihan = str_replace(',', '', $request->jumlah_tagihan);
+        $request->request->add([
+            'no_kontrabon'      => $no_kontrabon,
+            'runningid'         => $row, 
+            'status'            => $status, 
+            'tanggal'           => $tanggal,
+            'id_divisi'         => $id_divisi,
+            'supplier_code'     => $supplier_code,
+            'supplier'          => $supplier,
+            'tanggal_bayar'     => $tanggalBayar,
+            'jumlah_tagihan'    => $jumlah_tagihan,
+            'created_at'        => $created_at,
+            'totaldocument'     => $totaldocument]);
 
         \DB::beginTransaction();
         try {
@@ -557,12 +581,17 @@ class KontrabonController extends Controller
     public function supliername(Request $request)
     {
         $name = $request->supplier;
-        $data = Kontrabon::select('supplier')->where('supplier',"like", $name.'%')->get();
+        if ($request->jenis == 'RM') {
+            $data = Companies::select('code','name')->where('isekspedition',1)->where('name',"like", $name.'%')->get();
+        }else{
+            $data = Companies::select('code','name')->where('isekspedition',0)->where('name',"like", $name.'%')->get();
+        }
         $html = '';
         if (count($data) > 0) {
             $html .= '<ul class="list-group scrollbar" id="list-suplier">';
             foreach ($data as $key => $value) {
-                $html .= '<li class="pilihsuplier list-group-item force-overflow" data-value = "'.$value->supplier.'">'.$value->supplier.'</li>';
+                #$html .= '<li class="pilihsuplier list-group-item force-overflow" data-value = "'.$value->supplier.'">'.$value->supplier.'</li>';
+                $html .= '<li class="pilihsuplier list-group-item force-overflow" data-value = "'.$value->code.'">'.$value->name.'</li>';
             }
             $html .= '</ul>';
         }
