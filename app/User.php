@@ -18,7 +18,7 @@ class User extends Authenticatable
      * @var array
      */
     protected $fillable = [
-        'nik','id_divisi','flag_pimpinan','name', 'email', 'password',
+        'nik','id_divisi','flag_pimpinan','name', 'email', 'password','ischangepwd'
     ];
 
     /**

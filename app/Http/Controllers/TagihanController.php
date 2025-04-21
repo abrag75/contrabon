@@ -18,6 +18,8 @@ class TagihanController extends Controller
      */
     public function index(Request $request)
     {
+        $ischange = Auth::User()->ischangepwd;
+
         if ($request->ajax()) {
 
             $division = Divisi::select('id','divisi')->get();
@@ -55,7 +57,7 @@ class TagihanController extends Controller
             return $table->make(true);
         }
 
-        return view('tagihan.index');
+        return view('tagihan.index', compact('ischange'));
     }
 
     /**

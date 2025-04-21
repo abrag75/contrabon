@@ -11,6 +11,7 @@
             <!-- /.card-header -->
             <div class="card-body">
                 <div class="alert alert-info">
+                    <input type="hidden" id="ischange" value="{{ $ischange }}">
                     <p>Jika ada pertanyaan mohon hubungi Finance di email : </p>
                     <ul>
                         <li><a href="mailto:finance1@unitamasarimas.co.id">finance1@unitamasarimas.co.id</a>/ Whatsapp Only : 081291618114</li>
@@ -19,20 +20,62 @@
                     </ul>
                 </div>
                 <div class="table-responsive">
-                    <table id="example1" class="table table-bordered table-striped">
+                    <table id="example1" class="table table-bordered table-striped" data-url="{{ route('tagihan.index') }}">
                         <thead>
-                            <tr>
-                              <th>PIC</th>
-                              <th>Tanggal Faktur</th>
-                              <th>No Invoice</th>
-                              <th>Nominal</th>
-                              <th>Status</th>
-                              <th>Note</th>
-                            </tr>
+                            <th>PIC</th>
+                            <th>Tanggal Faktur</th>
+                            <th>No Invoice</th>
+                            <th>Nominal</th>
+                            <th>Status</th>
+                            <th>Note</th>
                         </thead>
                         <tbody></tbody>
                     </table>
                 </div>
+
+                <!-- Modal update -->
+                <div class="modal fade" id="modal-update" aria-hidden="true" data-backdrop="static" role="dialog">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h4 class="modal-title">Password</h4>
+                            </div>
+                            <!-- form start -->
+                            <form class="form-horizontal" id="form-edit" method="post" action="{{route('user.updateprofile')}}">
+                                @csrf
+                                <div class="modal-body">
+                                    <div class="card card-info">
+                                        <div class="card-header">
+                                            <p>Mohon lakukan penggantian password untuk pertama kali login</p>
+                                        </div>
+                                        <!-- /.card-header -->
+                                        <div class="card-body">
+                                            <div class="form-group row">
+                                                <label for="password" class="col-4 col-form-label">Password Baru</label>
+                                                <div class="col-8">
+                                                    <input type="password" name='password' class="form-control" placeholder="Input password">
+                                                </div>
+                                            </div>
+                                            <div class="form-group row">
+                                                <label for="password" class="col-4 col-form-label">Re-Type Password</label>
+                                                <div class="col-8">
+                                                    <input type="password" name='retype' class="form-control" placeholder="Input password">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <!-- /.card-body -->
+                                    </div>
+                                </div>
+                            <div class="modal-footer justify-content-between">
+                                <button type="submit" class="btn btn-info">simpan</button>
+                            </div>
+                            </form>
+                        </div>
+                        <!-- /.modal-content -->
+                    </div>
+                    <!-- /.modal-dialog -->
+                </div>
+                <!-- end modal -->
             </div>
             <!-- /.card-body -->
         </div>
@@ -64,7 +107,46 @@
                searchable: true,
             //    dom: 'Blfrtip',
             //    buttons:["copy", "csv", "excel", "pdf", "print", "colvis"],
-        })
-    })
+        });
+
+        $('#form-edit').validate({
+            rules: {
+                password: {
+                    required: true,
+                    minlength: 8
+                },
+                retype: {
+                    required: true,
+                    minlength: 8,
+                    equalTo: "#password"
+                },
+            },
+            messages: {
+                password: {
+                    required: "Tidak boleh kosong",
+                    minlength: "Minimal 8 karakter"
+                },
+                retype: {
+                    required: "Tidak boleh kosong",
+                    equalTo: "Password tidak sama"
+                },
+            },
+            errorElement: 'span',
+            errorPlacement: function (error, element) {
+                error.addClass('invalid-feedback');
+                element.closest('.form-group').append(error);
+            },
+            highlight: function (element, errorClass, validClass) {
+                $(element).addClass('is-invalid');
+            },
+            unhighlight: function (element, errorClass, validClass) {
+                $(element).removeClass('is-invalid');
+            }
+        });
+
+        if ($('#ischange').val() == 1) {
+            $("#modal-update").modal('show');
+        }
+    });
 </script>
 @endsection
