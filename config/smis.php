@@ -1,5 +1,5 @@
 <?php
 
 return [
-    'api_url' => 'http://localhost:5246/api/invoice/'
+    'api_url' => 'https://smisapi.unitamasarimas.com/api/invoice'
 ];
