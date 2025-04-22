@@ -51,6 +51,7 @@ class KontrabonController extends Controller
             // $data = Kontrabon::orderby('id','DESC')->get();
         }else{
             $data = Kontrabon::select('kontrabon.*')->leftjoin("trace_kontrabon","trace_kontrabon.id_kontrabon","=","kontrabon.id")->where('trace_kontrabon.id_divisi',Auth::User()->id_divisi)
+            ->whereIn('status',['0','1','3','4','5'])
             ->distinct()->orderby('id','DESC')->get(
                 ['id','no_kontrabon','tanggal','jenis','supplier','status','note','tanggal_bayar','tanggal_bayar2','tanggal_bayar3','nominal','nominal2','nominal3',
                 'tanggal_lunas','remarks','created_at']
