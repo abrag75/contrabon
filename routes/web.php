@@ -136,6 +136,7 @@ Route::resource('ekspedition', 'EkspeditionController');
 Route::resource('deliverydistributor', 'DeliveryDistributorController');
 Route::resource('rasio', 'RasioController');
 Route::resource('top', 'TopCompanyController');
+Route::resource('company', 'CompanyController');
 
 });
 Auth::routes();
