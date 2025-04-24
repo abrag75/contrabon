@@ -18,7 +18,7 @@
             <!-- /.card-header -->
             <div class="card-body">
                 <div class="table-responsive">
-                    <table id="example1" data-url="{{ route('distributor.index') }}" class="table table-bordered table-striped">
+                    <table id="example1" data-url="{{ $url }}" class="table table-bordered table-striped">
                         <thead>
                             <tr>
                               <th>Name</th>
@@ -51,6 +51,7 @@
             </div>
             <!-- form start -->
             <form class="form-horizontal" id="form-input" method="POST" action="{{ route('distributor.store') }}">
+                <input type="hidden" name="isdistributor" value="{{ $isdistributor }}">
                 <div class="modal-body">
                     <div class="card card-info">
                         <div class="card-header">

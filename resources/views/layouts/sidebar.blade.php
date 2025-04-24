@@ -174,7 +174,15 @@
                 </a>
               </li>
               @endcan
-              @can('menu_topcompany')
+              @can('menu_company')
+              <li class="nav-item">
+                <a href="{{ route('company.index') }}" class="nav-link {{request()->is('company') ? 'active' : '' }}">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>Company</p>
+                </a>
+              </li>
+              @endcan
+              @can('menu_top')
               <li class="nav-item">
                 <a href="{{ route('top.index') }}" class="nav-link">
                   <i class="far fa-circle nav-icon"></i>

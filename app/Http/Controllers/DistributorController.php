@@ -6,6 +6,7 @@ use App\Companies;
 use App\Distributor;
 use App\Helper\ContrabonHelper;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
 use Symfony\Component\HttpFoundation\Response;
@@ -21,7 +22,8 @@ class DistributorController extends Controller
     public function index(Request $request)
     {
         abort_if(Gate::denies('read_distributor'), Response::HTTP_FORBIDDEN, '403 Forbidden');
-        
+        $isdistributor = Crypt::encrypt(1);
+        $url = route('distributor.index');
         if ($request->ajax()) {
             $distributors = Companies::select('id','code','name','area')
             ->where('isdistributor', 1)
@@ -37,7 +39,7 @@ class DistributorController extends Controller
                 ->make(true);
         }
         
-        return view('distributor.index');
+        return view('distributor.index',compact('isdistributor','url'));
     }
 
     /**
@@ -71,7 +73,8 @@ class DistributorController extends Controller
         }
 
         try {
-            $request->merge(['isdistributor' => 1]);
+            $isdistributor = Crypt::decrypt($request->isdistributor);
+            $request->merge(['isdistributor' => $isdistributor]);
             Companies::create($request->all());
             $message = 'Distributor berhasil disimpan';
             $status = 200;
