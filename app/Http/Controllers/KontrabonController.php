@@ -583,9 +583,9 @@ class KontrabonController extends Controller
     {
         $name = $request->supplier;
         if ($request->jenis == 'RM') {
-            $data = Companies::select('code','name')->where('isekspedition',1)->where('name',"like", $name.'%')->get();
+            $data = Companies::select('code','name')->where('isekspedition',1)->where('name',"like", '%'.$name.'%')->get();
         }else{
-            $data = Companies::select('code','name')->where('isekspedition',0)->where('name',"like", $name.'%')->get();
+            $data = Companies::select('code','name')->where('isekspedition',0)->where('name',"like", '%'.$name.'%')->get();
         }
         $html = '';
         if (count($data) > 0) {
