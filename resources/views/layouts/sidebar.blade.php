@@ -106,6 +106,7 @@
             </ul>
           </li>
           @endcan
+          @can('menu_ekspedisi')
           <li class="nav-item {{request()->is(['unit*','distributor*','ekspedition*','deliverydistributor*']) ? 'menu-open' : '' }}">
             <a href="#" class="nav-link">
               <i class="nav-icon fas fa-shipping-fast"></i>
@@ -147,7 +148,7 @@
               </li> --}}
             </ul>
           </li>
-
+          @endcan
           <li class="nav-item {{request()->is('tagihan*') ? 'menu-open' : '' }}">
             <a href="{{ route('tagihan.index') }}" class="nav-link {{request()->is('tagihan*') ? 'active' : '' }}">
               <i class="nav-icon fas fa-money-bill"></i>
