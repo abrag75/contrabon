@@ -121,7 +121,7 @@ $(document).ready(function(){
           confirmButtonText: 'Hapus',
       }).then((result) => {
         if (result.isConfirmed) {
-          var url = $(this).data('url');
+          var url = $(this).data('delete');
           var table = $('#example1');
           var btn = $('#btn-delete');
           var modal = $('#modal-edit');

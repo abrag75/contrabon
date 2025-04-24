@@ -9,6 +9,7 @@ use App\DeliveryDistributor;
 use Illuminate\Http\Request;
 use App\Helper\ContrabonHelper;
 use Yajra\DataTables\Facades\DataTables;
+use Log;
 
 class RasioController extends Controller
 {
@@ -159,7 +160,7 @@ class RasioController extends Controller
                 }
             }
     
-            $delivery = DeliveryDistributor::where('id',$request->delivery_id)->first();
+            $delivery = DeliveryDistributor::where('id',$rasio->delivery_id)->first();
             $rate = $delivery->rate;
             $billtotal = $totalInvoice * $rate;
             $costratio = $billtotal / $totalInvoice;
