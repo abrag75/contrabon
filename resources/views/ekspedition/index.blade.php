@@ -59,12 +59,12 @@
                         </div>
                         <!-- /.card-header -->
                         <div class="card-body">
-                            <div class="form-group row">
+                            {{-- <div class="form-group row">
                                 <label for="code" class="col-3 col-form-label">Kode</label>
                                 <div class="col-9">
                                     <input type="text" name='code' class="form-control" placeholder="Enter kode Ekspedisi">
                                 </div>
-                            </div>
+                            </div> --}}
                             <div class="form-group row">
                                 <label for="name" class="col-3 col-form-label">Name</label>
                                 <div class="col-9">

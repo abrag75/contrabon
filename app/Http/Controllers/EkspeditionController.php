@@ -59,7 +59,6 @@ class EkspeditionController extends Controller
         abort_if(Gate::denies('create_ekspedisi'), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
         $validate = Validator::make($request->all(), [
-            'code'  => 'required|unique:companies,code',
             'name'  => 'required',
         ]);
 
@@ -68,7 +67,10 @@ class EkspeditionController extends Controller
         }
 
         try {
-            $request->merge(['isekspedition' => 1]);
+            $lastcode = Companies::where('isekspedition', 1)->max('id');
+            $newcode = $lastcode ? $lastcode + 1 : 1;
+            $code = 'EKS'.sprintf('%04d', $newcode);
+            $request->merge(['isekspedition' => 1, 'code' => $code]);
             Companies::create($request->all());
             $message = 'Ekspedisi berhasil disimpan';
             $status = 200;

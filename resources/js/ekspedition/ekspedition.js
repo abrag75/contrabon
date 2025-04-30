@@ -113,9 +113,9 @@ $(document).ready(function() {
 function formValidate(form) {
     form.validate({
         rules: {
-            code: {
-                required: true,
-            },
+            // code: {
+            //     required: true,
+            // },
             name: {
                 required: true,
             },
@@ -127,9 +127,9 @@ function formValidate(form) {
             },
         },
         messages: {
-            code: {
-                required: "Code tidak boleh kosong",
-            },
+            // code: {
+            //     required: "Code tidak boleh kosong",
+            // },
             name: {
                 required: "Code tidak boleh kosong",
             },
