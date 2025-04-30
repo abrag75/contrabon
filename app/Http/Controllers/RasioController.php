@@ -54,9 +54,9 @@ class RasioController extends Controller
         $totalCostRatio = $data->sum('cost_ratio');
 
         $json = $dataTable->getData(true);
-        $json['totalInvoice']   = $totalInvoice;
+        $json['totalInvoice']   = number_format($totalInvoice);
         $json['totalWeight']    = $totalWeight;
-        $json['totalBill'] = $totalBillTotal;
+        $json['totalBill'] = number_format($totalBillTotal);
         $json['totalRatio'] = $totalCostRatio;
 
         return response()->json($json);

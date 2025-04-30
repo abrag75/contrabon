@@ -12,9 +12,9 @@ $(document).ready(function(){
           d.invoice_id = $("#invoice_id").val();
         },
         dataSrc: function (json) {
-          $('#totalInvoice').html(parseFloat(json.totalInvoice));
+          $('#totalInvoice').html(json.totalInvoice);
           $('#totalWight').html(parseFloat(json.totalWeight));
-          $('#totalBill').html(parseFloat(json.totalBill));
+          $('#totalBill').html(json.totalBill);
           $('#totalRatio').html(parseFloat(json.totalRatio));
           return json.data;
         }
