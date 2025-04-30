@@ -137,6 +137,8 @@ Route::resource('deliverydistributor', 'DeliveryDistributorController');
 Route::resource('rasio', 'RasioController');
 Route::resource('top', 'TopCompanyController');
 Route::resource('company', 'CompanyController');
+Route::post('updatepassword', 'UserController@updatepassword')->name('user.updatepassword');
+Route::get('testsendemail', 'KontrabonController@sendtestemail');
 
 });
 Auth::routes();

@@ -41,7 +41,7 @@
                                 <h4 class="modal-title">Password</h4>
                             </div>
                             <!-- form start -->
-                            <form class="form-horizontal" id="form-edit" method="post" action="{{route('user.updateprofile')}}">
+                            <form class="form-horizontal" id="form-edit" method="post" action="{{route('user.updatepassword')}}">
                                 @csrf
                                 <div class="modal-body">
                                     <div class="card card-info">
@@ -53,13 +53,13 @@
                                             <div class="form-group row">
                                                 <label for="password" class="col-4 col-form-label">Password Baru</label>
                                                 <div class="col-8">
-                                                    <input type="password" name='password' class="form-control" placeholder="Input password">
+                                                    <input type="password" name='password' id="password" class="form-control" placeholder="Input password">
                                                 </div>
                                             </div>
                                             <div class="form-group row">
                                                 <label for="password" class="col-4 col-form-label">Re-Type Password</label>
                                                 <div class="col-8">
-                                                    <input type="password" name='retype' class="form-control" placeholder="Input password">
+                                                    <input type="password" name='password_confirmation' class="form-control" placeholder="Input password">
                                                 </div>
                                             </div>
                                         </div>
@@ -115,7 +115,7 @@
                     required: true,
                     minlength: 8
                 },
-                retype: {
+                password_confirmation: {
                     required: true,
                     minlength: 8,
                     equalTo: "#password"
@@ -126,7 +126,7 @@
                     required: "Tidak boleh kosong",
                     minlength: "Minimal 8 karakter"
                 },
-                retype: {
+                password_confirmation: {
                     required: "Tidak boleh kosong",
                     equalTo: "Password tidak sama"
                 },
