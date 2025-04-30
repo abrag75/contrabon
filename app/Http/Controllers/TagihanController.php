@@ -32,6 +32,10 @@ class TagihanController extends Controller
                 return $row->supplier;
             });
 
+            $table->addColumn('tanggal_kontrabon', function ($row) {
+                return $row->tanggal;
+            });
+
             $table->addColumn('tgl_faktur', function ($row) {
                 return $row->tgl_faktur;
             });

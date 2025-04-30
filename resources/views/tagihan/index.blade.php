@@ -23,6 +23,7 @@
                     <table id="example1" class="table table-bordered table-striped" data-url="{{ route('tagihan.index') }}">
                         <thead>
                             <th>PIC</th>
+                            <th>Tanggal Kontrabon</th>
                             <th>Tanggal Faktur</th>
                             <th>No Invoice</th>
                             <th>Nominal</th>
@@ -96,6 +97,7 @@
           ajax: $('#example1').data('url'),
                columns: [
                 {data: 'pic', name: 'pic', className:'text-nowrap'},
+                {data: 'tanggal_kontrabon', name: 'tanggal_kontrabon', className:'text-nowrap'},
                 {data: 'tgl_faktur', name: 'tgl_faktur', className:'text-nowrap'},
                 {data: 'no_invoice', name: 'no_invoice', className:'text-nowrap'},
                 {data: 'nominal_invoice', name: 'nominal', className:'text-nowrap'},
