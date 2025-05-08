@@ -7,6 +7,7 @@ use App\User;
 use App\Divisi;
 use Illuminate\Http\Request;
 use App\Http\Global_function;
+use Illuminate\Support\Facades\Auth;
 use Spatie\Permission\Models\Role;
 use Illuminate\Support\Facades\Gate;
 use Symfony\Component\HttpFoundation\Response;
@@ -248,6 +249,29 @@ class UserController extends Controller
         \DB::beginTransaction();
         try {
             $data->update($update);
+            \DB::commit(); 
+        } catch (\Exception $e) {
+            \DB::rollback();
+            $data = false;
+        }
+        $msg = 'Update';
+        $status = 'User';
+        $message = Global_function::notifikasi($data, $msg, $status);
+        $notif = $message['notif'];
+        $pesan = $message['pesan'];
+        return back()->with($notif,$pesan);
+    }
+
+    public function updatepassword(Request $request)
+    {
+        $this->validate($request, [
+            'password' => 'required',
+            'password_confirmation' => 'required|same:password',
+        ]);
+        $data = User::find(Auth::User()->id);
+        \DB::beginTransaction();
+        try {
+            $data->update(['password' => hash::make($request->password), 'ischangepwd' => 0]);
             \DB::commit(); 
         } catch (\Exception $e) {
             \DB::rollback();

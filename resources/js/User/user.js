@@ -45,6 +45,7 @@ $(document).ready(function() {
                 btn.html('<span class="fa fa-spin fa-spinner"></span> Tunggu...');
             },
             success:function(data){
+                $("#form-edit").attr('action', btn.data('update'));
                 $("#nik").val(data.nik);
                 $("#name").val(data.name);
                 $("#divisi").val(data.id_divisi).change();
