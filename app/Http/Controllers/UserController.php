@@ -186,19 +186,23 @@ class UserController extends Controller
         \DB::beginTransaction();
         try {
             $data->update($update);
-            \DB::table('model_has_roles')->where('model_id',$request->id_update)->delete();
+            \DB::table('model_has_roles')->where('model_id',$id)->delete();
             $data->assignRole($request->input('role'));
-            \DB::commit(); 
+            \DB::commit();
+            $statuses = 200; 
         } catch (\Exception $e) {
             \DB::rollback();
             $data = false;
+            $statuses = 500; 
         }
         $msg = 'Update';
         $status = 'User';
         $message = Global_function::notifikasi($data, $msg, $status);
-        $notif = $message['notif'];
+        #$notif = $message['notif'];
         $pesan = $message['pesan'];
-        return back()->with($notif,$pesan);
+        $messages = $pesan;
+        return response()->json(['message' => [$messages]], $statuses);
+        #return back()->with($notif,$pesan);
     }
 
     /**
