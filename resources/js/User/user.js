@@ -108,7 +108,7 @@ function formValidate(form) {
             },
             password: {
                 required: function(element) {
-                    if ($('#modal-input').hasclass('show')) {
+                    if ($('#modal-input').hasClass('show')) {
                         return true;
                     }
                 }
