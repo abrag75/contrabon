@@ -71,6 +71,19 @@ $(document).ready(function() {
             }
         });
     });
+
+    $('body').on('submit', '#form-edit', function (e) {
+        e.preventDefault();
+        if ($('#form-edit').valid()) {
+            var form = $('#form-edit').serialize();
+            var url = $('#form-edit').attr('action');
+            var method = $('#form-edit').attr('method');
+            var table = $('#example1');
+            var modal = $('#modal-edit');
+            var btn = $('#btn-update');
+            save(btn, url, method, form, table, modal);
+        }
+    });
 });
 
 function formValidate(form) {
