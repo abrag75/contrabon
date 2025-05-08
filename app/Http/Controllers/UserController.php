@@ -157,7 +157,7 @@ class UserController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request)
+    public function update(Request $request, $id)
     {
         abort_if(Gate::denies('menu_user'), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
@@ -182,7 +182,7 @@ class UserController extends Controller
             $val = array('password' => $password);
             $update = array_merge(array_slice($update, 0, $pos), $val, array_slice($update, $pos));
         };
-        $data = User::find($request->id_update);
+        $data = User::find($id);
         \DB::beginTransaction();
         try {
             $data->update($update);
