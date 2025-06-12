@@ -24,7 +24,7 @@ class TagihanController extends Controller
 
             $division = Divisi::select('id','divisi')->get();
 
-            $tagihan = Invoice::TagihanInvoice(Auth::User()->name);
+            $tagihan = Invoice::TagihanInvoice(Auth::User()->nik);
             
             $table = DataTables::of($tagihan);
 

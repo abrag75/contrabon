@@ -332,6 +332,7 @@ class KontrabonController extends Controller
             TraceKontrabon::create($request->only('id_kontrabon','id_divisi'));
             \DB::commit();
         } catch (\Exception $e) {
+            \Log::info($e);
             \DB::rollback();
             $data = false;
         }
