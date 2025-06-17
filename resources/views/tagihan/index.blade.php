@@ -25,6 +25,7 @@
                             <th>PIC</th>
                             <th>Tanggal Kontrabon</th>
                             <th>Tanggal Faktur</th>
+                            <th>Tanggal Bayar</th>
                             <th>No Invoice</th>
                             <th>Nominal</th>
                             <th>Status</th>
