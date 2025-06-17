@@ -170,6 +170,31 @@ class DistributorController extends Controller
             return response()->json(['message' => $validate->errors()],422);
         }
 
+            $isdistributor = 0;
+            $issupplier = 0;
+            $isekspedisi = 0;
+            
+            switch ($request->as_is) {
+                case 0:
+                    $isdistributor = 1;
+                    break;
+                case 1:
+                    $issupplier = 1;
+                    break;
+                case 2:
+                    $isekspedisi = 1;
+                    break;
+                default:
+                    $isdistributor = 1;
+                    break;
+            }
+
+            $request->merge([
+                'isdistributor' => $isdistributor, 
+                'issupplier' => $issupplier,
+                'isekspedisi' => $isekspedisi,
+            ]);
+
         try {
             $distributor = Companies::find($id);
             $distributor->update($request->all());

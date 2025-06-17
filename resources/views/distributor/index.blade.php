@@ -81,7 +81,7 @@
                                 <label for="name" class="col-3 col-form-label">AS IS</label>
                                 <div class="col-9">
                                     <select name="as_is" class="form-control">
-                                        <option value="0">Distributor</option>
+                                        <option value="0">PO Manual</option>
                                         <option value="1">Supplier</option>
                                         <option value="2">Ekspedisi</option>
                                     </select>
@@ -139,7 +139,7 @@
                                 <label for="name" class="col-3 col-form-label">AS IS</label>
                                 <div class="col-9">
                                     <select name="as_is" id="as_is" class="form-control">
-                                        <option value="0">Distributor</option>
+                                        <option value="0">PO Manual</option>
                                         <option value="1">Supplier</option>
                                         <option value="2">Ekspedisi</option>
                                     </select>
