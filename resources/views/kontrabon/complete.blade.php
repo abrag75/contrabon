@@ -11,7 +11,7 @@
             <!-- /.card-header -->
             <div class="card-body">
                 <div class="table-responsive">
-                    <table id="example1" class="table table-bordered table-striped" data-url="{{route('kontrabon.complete')}}">
+                    <table id="example1" class="table table-bordered table-striped" data-url="{{ $url }}">
                         <thead>
                             <tr>
                               {{-- <th width="10px">No</th> --}}

@@ -107,6 +107,7 @@ class KontrabonController extends Controller
     public function complete(Request $request)
     {   
         $title = 'complete';
+        $url = route('kontrabon.complete');
         if ($request->ajax()) {
             $data = Kontrabon::with(['trace_kontrabon' => function($query){
                 $query->select('id','id_divisi','id_kontrabon');
@@ -212,23 +213,128 @@ class KontrabonController extends Controller
             return $table->make(true);
         }
 
-        return view('kontrabon.complete',compact('title'));
+        return view('kontrabon.complete',compact('title', 'url'));
     }
 
-    public function cancelled()
+    public function cancelled(Request $request)
     {
         // abort_if(Gate::denies('menu_CB_komplit'), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
         $title = 'Batal';
 
-        $data = Kontrabon::with(['trace_kontrabon' => function($query){
-            $query->select('id','id_divisi','id_kontrabon');
-        }])
-        ->whereHas('trace_kontrabon', function($q){
-            $q->where('id_divisi',Auth::User()->id_divisi);
-        })->where('status',10)->distinct()->get(['id','no_kontrabon','tanggal','jenis','supplier','jumlah_tagihan','tanggal_bayar','tanggal_bayar2','nominal2','tanggal_bayar3','nominal3','status','note','created_at']);
-        
-        return view('kontrabon.complete',compact('data','title'));
+        // $data = Kontrabon::with(['trace_kontrabon' => function($query){
+        //     $query->select('id','id_divisi','id_kontrabon');
+        // }])
+        // ->whereHas('trace_kontrabon', function($q){
+        //     $q->where('id_divisi',Auth::User()->id_divisi);
+        // })->where('status',10)->distinct()->get(['id','no_kontrabon','tanggal','jenis','supplier','jumlah_tagihan','tanggal_bayar','tanggal_bayar2','nominal2','tanggal_bayar3','nominal3','status','note','created_at']);
+        $url = route('kontrabon.cancelled');
+        if ($request->ajax()) {
+            $data = Kontrabon::with(['trace_kontrabon' => function($query){
+                $query->select('id','id_divisi','id_kontrabon');
+            },'invoice','smis'])
+            ->whereHas('trace_kontrabon', function($q){
+                $q->where('id_divisi',Auth::User()->id_divisi);
+            })->where('status',10)->distinct()->get([
+                'id','no_kontrabon','tanggal','jenis','supplier','jumlah_tagihan','tanggal_bayar',
+                'nominal','tanggal_bayar2','nominal2','tanggal_bayar3','nominal3','status','note',
+                'created_at','tanggal_lunas']);
+            
+            $table = DataTables::of($data);
+
+            $table->addColumn('kontrabon', function($row){
+                return $row->no_kontrabon;
+            });
+
+            $table->addColumn('tanggal', function($row){
+                return date('d/m/Y', strtotime($row->tanggal));
+            });
+
+            $table->addColumn('jenis_supplier', function($row){
+                $jenis = [
+                    'RM'        => 'Expedisi',
+                    'supplier'  => 'Supplier',
+                    'po'        => 'PO Manual'
+                ];
+                return isset($jenis[$row->jenis]) ? $jenis[$row->jenis] : '';
+            });
+
+            $table->addColumn('nama_supplier', function($row){
+                return $row->supplier;
+            });
+
+            $table->addColumn('jumlah_tagihan', function($row){
+                return number_format($row->invoice->where('flag_split',0)->sum('nominal_invoice'));
+            });
+
+            $table->addColumn('tanggal_bayar', function($row){
+                $tanggalbayar = null;
+                $nominal = null;
+                if($row->tanggal_bayar != null) {
+                    $tanggalbayar = date('d/m/Y', strtotime($row->tanggal_bayar));
+                    $nominal = '('.number_format($row->nominal).')';
+                }
+                if($row->tanggal_bayar2 != null) {
+                    $tanggalbayar = date('d/m/Y', strtotime($row->tanggal_bayar2));
+                    $nominal = '('.number_format($row->nominal2).')';
+                }
+                if($row->tanggal_bayar3 != null) {
+                    $tanggalbayar = date('d/m/Y', strtotime($row->tanggal_bayar3));
+                    $nominal = '('.number_format($row->nominal3).')';
+                }
+                return $tanggalbayar.' '.$nominal;
+            });
+
+            $table->addColumn('tanggal_lunas', function($row){
+                return date('d/m/Y', strtotime($row->tanggal_lunas));
+            });
+
+            $table->addColumn('note', function($row){
+                $kata = substr($row->note,0,25);
+                if(strlen($row->note) > 25) {
+                    $btn = '<a href="javascript:void(0)" class="detailnote" data-id="'.$row->id.'" data-note = "'.$row->note.'">'.$kata.'.....</a>';
+                }else{
+                    $btn = '<a href="javascript:void(0)" class="detailnote" data-id="'.$row->id.'" data-note ="'.$row->note.'" >'.$row->note.'</a>';
+                }
+                return $btn;
+            });
+
+            $table->addColumn('idsmis', function($row){
+                $smis = [];
+                if(count($row->smis) > 0) {
+                    foreach ($row->smis as $item) {
+                        $smis[] = $item->idsmis;
+                    }
+                }
+
+                return implode(', ',$smis);
+            });
+
+            $table->addColumn('invoice', function($row){
+                $invoice = [];
+                if(count($row->invoice) > 0) {
+                    foreach ($row->invoice as $item) {
+                        $invoice[] = $item->no_invoice;
+                    }
+                }
+
+                return implode(', ',$invoice);
+            });
+
+            $table->addColumn('action', function($row){
+                $btn  = '<div class="btn-group ">';
+                $btn .='<a href="'.route('invoice', $row->id).'" class="btn btn-sm btn-info mr-1"><span>Invoice</span></a>';
+                $btn .='<button data-href="'.route('kontrabon.resend', $row->id).'" class="btn btn-sm btn-success resend"><span>Resend</span></button>';
+                $btn .='</div>';
+                return $btn;
+            });
+
+            $table->rawColumns(['note','action']);
+
+            return $table->make(true);
+        }
+
+        return view('kontrabon.complete',compact('title', 'url'));
     }
 
     /**
