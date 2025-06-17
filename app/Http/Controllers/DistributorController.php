@@ -73,9 +73,32 @@ class DistributorController extends Controller
         }
 
         try {
-            $isdistributor = Crypt::decrypt($request->isdistributor);
-            $issupplier = ($isdistributor == 1) ? 0 : 1;
-            $request->merge(['isdistributor' => $isdistributor, 'issupplier' => $issupplier]);
+            #$isdistributor = Crypt::decrypt($request->isdistributor);
+            $isdistributor = 0;
+            $issupplier = 0;
+            $isekspedisi = 0;
+            
+            switch ($request->as_is) {
+                case 0:
+                    $isdistributor = 1;
+                    break;
+                case 1:
+                    $issupplier = 1;
+                    break;
+                case 2:
+                    $isekspedisi = 1;
+                    break;
+                default:
+                    $isdistributor = 1;
+                    break;
+            }
+
+            $request->merge([
+                'isdistributor' => $isdistributor, 
+                'issupplier' => $issupplier,
+                'isekspedisi' => $isekspedisi,
+            ]);
+
             Companies::create($request->all());
             $message = 'Distributor berhasil disimpan';
             $status = 200;
@@ -108,6 +131,22 @@ class DistributorController extends Controller
     public function edit($id)
     {
         $distributor = Companies::find($id);
+        $asis = 0;
+
+        if ($distributor->isdistributor == 1) {
+            $asis = 0;
+        }
+
+        if ($distributor->issupplier == 1) {
+            $asis = 1;
+        }
+
+        if ($distributor->isekspedisi == 1) {
+            $asis = 2;
+        }
+        
+        $distributor->asis = $asis;
+
         return response()->json($distributor);
     }
 

@@ -77,6 +77,16 @@
                                     <input type="text" name='area' class="form-control" placeholder="Enter area">
                                 </div>
                             </div>
+                            <div class="form-group row">
+                                <label for="name" class="col-3 col-form-label">AS IS</label>
+                                <div class="col-9">
+                                    <select name="as_is" class="form-control">
+                                        <option value="0">Distributor</option>
+                                        <option value="1">Supplier</option>
+                                        <option value="2">Ekspedisi</option>
+                                    </select>
+                                </div>
+                            </div>
                         </div>
                         <!-- /.card-body -->
                     </div>
@@ -123,6 +133,16 @@
                                 <label for="name" class="col-3 col-form-label">Area</label>
                                 <div class="col-9">
                                     <input type="text" name='area' id="area" class="form-control" placeholder="Enter area">
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label for="name" class="col-3 col-form-label">AS IS</label>
+                                <div class="col-9">
+                                    <select name="as_is" id="as_is" class="form-control">
+                                        <option value="0">Distributor</option>
+                                        <option value="1">Supplier</option>
+                                        <option value="2">Ekspedisi</option>
+                                    </select>
                                 </div>
                             </div>
                         </div>

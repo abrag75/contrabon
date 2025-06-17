@@ -54,6 +54,7 @@ $(document).ready(function() {
                 $('#form-edit').attr('action', btn.data('url'));
                 $("#name").val(data.name);
                 $("#area").val(data.area);
+                $("#as_is").val(data.asis).change();
             },
             error:function(xhr, status, error){
                 isError = true;
