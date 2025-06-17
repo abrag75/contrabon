@@ -46,7 +46,7 @@ class EmailVendorController extends Controller
         abort_if(Gate::denies('menu_vendoremail'), Response::HTTP_NOT_FOUND, '404 Not Found');
         
         $request->validate([
-            'supplier' => 'required',
+            'supplier' => 'required', 
             'email' => 'required'
         ]);
 
