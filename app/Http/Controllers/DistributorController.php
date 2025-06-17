@@ -135,13 +135,9 @@ class DistributorController extends Controller
 
         if ($distributor->isdistributor == 1) {
             $asis = 0;
-        }
-
-        if ($distributor->issupplier == 1) {
+        }elseif ($distributor->issupplier == 1) {
             $asis = 1;
-        }
-
-        if ($distributor->isekspedisi == 1) {
+        }if ($distributor->isekspedisi == 1) {
             $asis = 2;
         }
         
