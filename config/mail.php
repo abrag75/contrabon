@@ -91,9 +91,9 @@ return [
     */
 
     // 'username' => env('MAIL_USERNAME'),
-    'username' => 'aep.saepudin@unitamasarimas.co.id',
+    'username' => 'noreply@unitamasarimas.com',
     // 'password' => env('MAIL_PASSWORD'),
-    'password' => 'UnitamaSM85',
+    'password' => 'souj rgrz nzsy ljco',
 
     /*
     |--------------------------------------------------------------------------
