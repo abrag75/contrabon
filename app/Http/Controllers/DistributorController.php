@@ -74,7 +74,8 @@ class DistributorController extends Controller
 
         try {
             $isdistributor = Crypt::decrypt($request->isdistributor);
-            $request->merge(['isdistributor' => $isdistributor]);
+            $issupplier = ($isdistributor == 1) ? 0 : 1;
+            $request->merge(['isdistributor' => $isdistributor, 'issupplier' => $issupplier]);
             Companies::create($request->all());
             $message = 'Distributor berhasil disimpan';
             $status = 200;
