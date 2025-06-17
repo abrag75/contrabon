@@ -40,6 +40,10 @@ class TagihanController extends Controller
                 return $row->tgl_faktur;
             });
 
+            $table->addColumn('tgl_bayar', function ($row) {
+                return $row->tgl_faktur;
+            });
+
             $table->addColumn('no_invoice', function ($row) {
                 return $row->no_invoice;
             });

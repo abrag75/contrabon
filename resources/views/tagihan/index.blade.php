@@ -99,6 +99,7 @@
                 {data: 'pic', name: 'pic', className:'text-nowrap'},
                 {data: 'tanggal_kontrabon', name: 'tanggal_kontrabon', className:'text-nowrap'},
                 {data: 'tgl_faktur', name: 'tgl_faktur', className:'text-nowrap'},
+                {data: 'tgl_bayar', name: 'tgl_bayar', className:'text-nowrap'},
                 {data: 'no_invoice', name: 'no_invoice', className:'text-nowrap'},
                 {data: 'nominal_invoice', name: 'nominal', className:'text-nowrap'},
                 {data: 'status', name: 'status', className:'text-nowrap'},
