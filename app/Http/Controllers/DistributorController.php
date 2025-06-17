@@ -96,7 +96,7 @@ class DistributorController extends Controller
             $request->merge([
                 'isdistributor' => $isdistributor, 
                 'issupplier' => $issupplier,
-                'isekspedisi' => $isekspedisi,
+                'isekspedition' => $isekspedisi,
             ]);
 
             Companies::create($request->all());
@@ -137,7 +137,7 @@ class DistributorController extends Controller
             $asis = 0;
         }elseif ($distributor->issupplier == 1) {
             $asis = 1;
-        }if ($distributor->isekspedisi == 1) {
+        }if ($distributor->isekspedition == 1) {
             $asis = 2;
         }
         
@@ -188,7 +188,7 @@ class DistributorController extends Controller
             $request->merge([
                 'isdistributor' => $isdistributor, 
                 'issupplier' => $issupplier,
-                'isekspedisi' => $isekspedisi,
+                'isekspedition' => $isekspedisi,
             ]);
 
         try {
