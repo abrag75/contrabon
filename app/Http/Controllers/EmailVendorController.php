@@ -47,7 +47,7 @@ class EmailVendorController extends Controller
         
         $request->validate([
             'supplier' => 'required',
-            'email' => 'required|unique:email_vendors,email'
+            'email' => 'required'
         ]);
 
         try {
