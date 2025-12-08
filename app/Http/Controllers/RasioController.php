@@ -94,14 +94,14 @@ class RasioController extends Controller
 
             $delivery = DeliveryDistributor::where('id',$request->delivery_id)->first();
             $weight = str_replace(',', '', $request->weight);
-            $rate = $delivery->rate; //harga kiriman
+            $rate = $delivery->rate;
             $billtotal = $weight * $rate;
             $costratio = ($billtotal > 0) ? ($totalInvoice / $billtotal) * 100 : 0;
             $request->merge([
                 'total_invoice' => $totalInvoice,
                 'weight'        => str_replace(',', '', $request->weight),
                 'bill_total'    => $billtotal,
-                'cost_ratio'    => $costratio/100
+                'cost_ratio'    => $costratio
             ]);
             Rasio::create($request->all());
             $message = 'Rasio berhasil disimpan';
