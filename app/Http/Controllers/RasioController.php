@@ -88,14 +88,15 @@ class RasioController extends Controller
             foreach($data as $key => $value){
                 if (!empty($value['amount'])) {
                     $jumlah = (float) str_replace(',', '.', $value['amount']);
-                    $totalInvoice += $jumlah;
+                    $totalInvoice += $jumlah; //netto penjualan
                 }
             }
-    
+
             $delivery = DeliveryDistributor::where('id',$request->delivery_id)->first();
-            $rate = $delivery->rate;
-            $billtotal = $totalInvoice * $rate;
-            $costratio = $billtotal / $totalInvoice;
+            $weight = str_replace(',', '', $request->weight);
+            $rate = $delivery->rate; //harga kiriman
+            $billtotal = $weight * $rate;
+            $costratio = ($billtotal > 0) ? ($totalInvoice / $billtotal) * 100 : 0;
             $request->merge([
                 'total_invoice' => $totalInvoice,
                 'weight'        => str_replace(',', '', $request->weight),
@@ -159,7 +160,7 @@ class RasioController extends Controller
                     $totalInvoice += $jumlah;
                 }
             }
-    
+
             $delivery = DeliveryDistributor::where('id',$rasio->delivery_id)->first();
             $rate = $delivery->rate;
             $billtotal = $totalInvoice * $rate;
