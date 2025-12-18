@@ -247,9 +247,28 @@
               <p>
                 Laporan
               </p>
-            </a>   
+            </a>
           </li>
           @endcan
+          <li class="nav-item {{request()->is('kontrabon*') ? 'menu-open' : '' }}">
+            <a href="#" class="nav-link {{request()->is('kontrabon*') ? 'active' : '' }}">
+              <i class="nav-icon fas fa-book"></i>
+              <p>
+                Finance
+                <i class="right fas fa-angle-left"></i>
+              </p>
+            </a>
+            <ul class="nav nav-treeview">
+              {{-- @can('menu_vendoremail') --}}
+              <li class="nav-item">
+                <a href="{{route('piutang.index')}}" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>List Piutang</p>
+                </a>
+              </li>
+              {{-- @endcan --}}
+            </ul>
+          </li>
           <li class="nav-item">
             <a href="{{route('download.userguide')}}" class="nav-link">
               <i class="nav-icon fas fa-book"></i>
@@ -264,7 +283,7 @@
               <p>
                 Logout
               </p>
-            </a>   
+            </a>
             <form id="frm-logout" action="{{ route('logout') }}" method="POST" style="display: none;">
                 @csrf
             </form>

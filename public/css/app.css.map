@@ -1,0 +1,1 @@
+{"version":3,"file":"css/app.css","mappings":"AACA,KACE,wBACF,C","sources":["webpack:///./resources/css/app.css"],"sourcesContent":["/* resources/css/app.css */\nbody {\n  background-color: #f8f9fa;\n}\n"],"names":[],"sourceRoot":""}

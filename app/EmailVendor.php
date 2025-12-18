@@ -9,6 +9,6 @@ class EmailVendor extends Model
     protected $table = 'email_vendors';
 
     protected $fillable = [
-        'supplier','email'
+        'companyid','supplier','email'
     ];
 }

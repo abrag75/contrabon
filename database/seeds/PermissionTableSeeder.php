@@ -13,27 +13,55 @@ class PermissionTableSeeder extends Seeder
     public function run()
     {
         $permissions = [
-
-            'role-list',
-
-            'role-create',
-
-            'role-edit',
-
-            'role-delete',
-
-            'product-list',
-
-            'product-create',
-
-            'product-edit',
-
-            'product-delete'
+            'menu_management',
+            'menu_permission',
+            'menu_role',
+            'menu_pengguna',
+            'menu_divisi',
+            'menu_user',
+            'menu_userlogin',
+            'menu_dasboard_CB',
+            'menu_kontrabon',
+            'menu_laporan',
+            'menu_management_permission_access',
+            'menu_management_user_access',
+            'menu_kontrabon_access',
+            'menu_acc_CB',
+            'menu_CB_komplit',
+            'tambah_contrabon',
+            'acc_direktur',
+            'acc_manager',
+            'bayar_invoice',
+            'edit_invoice',
+            'menu_download',
+            'menu_profile',
+            'tolak',
+            'terima_teruskan',
+            'split',
+            'batal_kontrabon',
+            'add_additional',
+            'setstatus',
+            'menu_except_purchasing',
+            'menu_vendoremail',
+            'create_unit',
+            'read_unit',
+            'update_unit',
+            'delete_unit',
+            'create_distributor',
+            'read_distributor',
+            'update_distributor',
+            'delete_distributor',
+            'create_delivery',
+            'read_top',
+            'menu_top',
+            'create_top',
+            'menu_company',
+            'menu_ekspedisi',
         ];
 
         foreach ($permissions as $permission) {
 
-           Permission::create(['name' => $permission]);
+           Permission::FirstOrcreate(['name' => $permission]);
         }
     }
 }

@@ -140,6 +140,9 @@ Route::resource('company', 'CompanyController');
 Route::post('updatepassword', 'UserController@updatepassword')->name('user.updatepassword');
 Route::get('testsendemail', 'KontrabonController@sendtestemail');
 
+Route::resource('piutang', 'Finance\PiutangController');
+Route::post('piutang/sendemail', 'Finance\PiutangController@sendemails')->name('piutang.sendemail');
+
 });
 Auth::routes();
 
