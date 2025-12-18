@@ -48,6 +48,7 @@ class PiutangList extends Model
                     continue;
                 }
                 $duedate = Carbon::parse($value['duedate'])->format('Y-m-d');
+                $ardate = Carbon::parse($value['ardate'])->format('Y-m-d');
                 $uid = self::getGenerateUid();
                 $key = $value['companyidgroup'].'|'.$arno.'|'.$duedate;
                 $keysFromApi[$key] = true;
@@ -66,7 +67,7 @@ class PiutangList extends Model
                         'area'          => $value['area'],
                         'arno'          => $arno,
                         'invoiceno'     => $value['invoiceno'],
-                        'ardate'        => $value['ardate'],
+                        'ardate'        => $ardate,
                         'duedate'       => $duedate,
                         'aramount'      => $value['aramount'],
                         'amount'        => $value['amount'],
