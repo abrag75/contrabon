@@ -48,6 +48,7 @@ class PiutangList extends Model
                 if ($arno === 0) {
                     continue;
                 }
+
                 $duedate = Carbon::parse($value['duedate'])->format('Y-m-d');
                 $uid = self::getGenerateUid();
                 $key = $value['companyidgroup'].'|'.$arno.'|'.$duedate;
