@@ -112,6 +112,7 @@ $(document).ready(function() {
             {data: 'aramount', name: 'aramount', className: 'text-nowrap', orderable: false, searchable: false},
             {data: 'amount', name: 'amount', className: 'text-nowrap', orderable: false, searchable: false},
             {data: 'isemail', name: 'isemail', className: 'text-nowrap', orderable: false, searchable: false},
+            {data: 'date_lastsend', name: 'date_lastsend', className: 'text-nowrap', orderable: false, searchable: false},
             {data: 'isblacklist', name: 'isblacklist', className: 'text-nowrap', orderable: false, searchable: false},
             {data: 'action', name: 'action', className: 'text-nowrap', orderable: false, searchable: false},
         ],
@@ -172,15 +173,41 @@ $(document).ready(function() {
         });
     })
 
+    $('body').on('click', '#btn-blacklist', function () {
+        var btn = $(this);
+        Swal.fire({
+            title: 'Data Akan Di Blacklist !!',
+            text: "Data yang sudah diblacklist tidak akan bisa dikirim Email !!, Data yang sudah di blacklist akan di unblacklist",
+            icon: 'error',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'OK'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                var url = btn.data('url');
+                var type = 'POST';
+                var formData = new FormData();
+                formData.append('ids', JSON.stringify(table.column(0).checkboxes.selected().toArray()));
+                formData.append('_method', 'PUT');
+                var form = null;
+                var button = btn;
+                var modal = $("#modal-input");
+                var state = false;
+                savedata(url, type, formData, form, button, modal, $('#example1'), state, isnotif = true, table2 = null)
+            }
+        });
+    })
+
     table.on('select deselect', function(){
         var allRows = table.rows({ search: 'applied' }).count();
         var selectedRows = table.rows({ selected: true }).count();
         $('#select-all').prop('checked', allRows === selectedRows);
-        $("#btn-send-email").prop('disabled', selectedRows === 0);
+        $("#btn-send-email, #btn-blacklist").prop('disabled', selectedRows === 0);
     });
 
     $("#example1").on('draw.dt', function () {
-        $("#btn-send-email").prop('disabled', table.rows({ selected: true }).count() === 0);
+        $("#btn-send-email, #btn-blacklist").prop('disabled', table.rows({ selected: true }).count() === 0);
     });
 });
 

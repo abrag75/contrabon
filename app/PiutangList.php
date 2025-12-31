@@ -28,6 +28,7 @@ class PiutangList extends Model
         'status',
         'isemail',
         'isblacklist',
+        'date_lastsend'
     ];
 
     public static function getGenerateUid() {

@@ -21,7 +21,7 @@
                     <table id="example1" data-url="{{ $url }}" class="table table-bordered table-striped">
                         <thead>
                             <tr>
-                              <th>Name</th>
+                              <th>Code</th>
                               <th>Name</th>
                               <th>Area</th>
                               <th><span class="fa fa-cogs text-center"></span></th>

@@ -134,6 +134,7 @@ Route::resource('unit', 'UnitController');
 Route::resource('distributor', 'DistributorController');
 Route::resource('ekspedition', 'EkspeditionController');
 Route::resource('deliverydistributor', 'DeliveryDistributorController');
+Route::post('deliverydistributor/import', 'DeliveryDistributorController@import')->name('deliverydistributor.import');
 Route::resource('rasio', 'RasioController');
 Route::resource('top', 'TopCompanyController');
 Route::resource('company', 'CompanyController');

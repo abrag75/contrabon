@@ -22,9 +22,9 @@ class DeliveryDistributorController extends Controller
     public function index(Request $request)
     {
         $companies = Companies::select('id','code','name','area','isekspedition')->get();
-        $data['distributor'] = collect($companies->where('isekspedition', 0));
-        $data['unit'] = Unit::select('id','name')->get();
-        $data['expedition'] = collect($companies->where('isekspedition', 1));
+        $data['distributor'] = collect($companies->where('isekspedition', 0))->unique()->values();
+        $data['unit'] = Unit::select('id','name')->distinct()->get();
+        $data['expedition'] = collect($companies->where('isekspedition', 1))->unique()->values();
 
         if ($request->ajax()) {
             $delivery = DeliveryDistributor::with(['expedition', 'distributor', 'unit'])->orderby('id', 'desc');
@@ -109,7 +109,8 @@ class DeliveryDistributorController extends Controller
      */
     public function create()
     {
-        //
+        $fileTemplate = storage_path('app/template/template_Delivery.xlsx');
+        return response()->download($fileTemplate);
     }
 
     /**
@@ -227,6 +228,30 @@ class DeliveryDistributorController extends Controller
         } catch (\Throwable $th) {
             ContrabonHelper::LogSave($th);
             $message = 'Delivery Distributor gagal dihapus';
+            $status = 500;
+        }
+
+        return response()->json(['message' => [$message]], $status);
+    }
+
+    public function import(Request $request) {
+        abort_if(Gate::denies('create_delivery'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+
+        $validate = Validator::make($request->all(), [
+            'file' => 'required',
+        ]);
+
+        if ($validate->fails()) {
+            return response()->json(['message' => $validate->errors()],422);
+        }
+
+        try {
+            DeliveryDistributor::import($request->file('file'));
+            $message = 'Delivery Distributor berhasil diimport';
+            $status = 200;
+        } catch (\Throwable $th) {
+            ContrabonHelper::LogSave($th);
+            $message = 'Delivery Distributor gagal diimport';
             $status = 500;
         }
 

@@ -4,10 +4,12 @@ namespace App\Http\Controllers\Finance;
 
 use Carbon\Carbon;
 use App\EmailVendor;
+use App\Helper\ContrabonHelper;
 use App\PiutangList;
 use App\Jobs\GenerateARJob;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\DB;
 use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Support\Facades\Validator;
 
@@ -34,9 +36,10 @@ class PiutangController extends Controller
 
             if($request->filled('filterdate') && $request->filterdate != 'all') {
                 $filter = Carbon::parse(str_replace('/','-',$request->filterdate));
-                $startDate = $filter->format('Y-m-d');
-                $filterdate = $filter->addDays(8)->format('Y-m-d');
-                $listpiutang->whereBetween('duedate', [$startDate, $filterdate]);
+                #$startDate = $filter->format('Y-m-d');
+                #$filterdate = $filter->addDays(8)->format('Y-m-d');
+                #$listpiutang->whereBetween('duedate', [$startDate, $filterdate]);
+                $listpiutang->where('duedate',"<=", $filter);
             }
 
             if($request->filled('companygroupid') && $request->companygroupid != 'all') {
@@ -83,6 +86,16 @@ class PiutangController extends Controller
             ])
                 ->addColumn('id', function ($row) {
                     return $row->id;
+                })
+                ->editColumn('aramount', function ($row) {
+                    return number_format($row->aramount,0, ',', '.');
+                })->filterColumn('aramount', function($query, $keyword){
+                    $query->whereRaw('aramount like ?', ["%$keyword%"]);
+                })
+                ->editColumn('amount', function ($row) {
+                    return number_format($row->amount,0, ',', '.');
+                })->filterColumn('amount', function($query, $keyword){
+                    $query->whereRaw('amount like ?', ["%$keyword%"]);
                 })
                 ->addColumn('action', function ($row) {
                     return '
@@ -156,7 +169,48 @@ class PiutangController extends Controller
      */
     public function update(Request $request, $id)
     {
-        //
+        $validate = Validator::make($request->all(), [
+            'ids' => 'required',
+        ],[
+            'ids.required' => 'Pilih data terlebih dahulu',
+        ]);
+
+        if ($validate->fails()) {
+            return response()->json(['messages' => $validate->errors()], 422);
+        }
+
+        $ids = json_decode($request->ids, true) ?? [];
+        $piutangList = PiutangList::select('id','isblacklist')->whereIn('id', $ids)->get();
+        $datablacklist = [];
+        DB::beginTransaction();
+        try {
+            foreach ($piutangList as $key => $value) {
+                if ($value->isblacklist == 0) {
+                    $datablacklist[] = [
+                        'id' => $value->id,
+                        'isblacklist' => 1
+                    ];
+                }else{
+                    $datablacklist[] = [
+                        'id' => $value->id,
+                        'isblacklist' => 0
+                    ];
+                }
+            }
+            foreach ($datablacklist as $i => $item) {
+                PiutangList::find($item['id'])->update(['isblacklist' => $item['isblacklist']]);
+            }
+            DB::commit();
+            $status = 200;
+            $message = 'Data berhasil di Update';
+        } catch (\Throwable $th) {
+            ContrabonHelper::LogSave($th);
+            DB::rollBack();
+            $status = 500;
+            $message = 'Data gagal di Update';
+        }
+
+        return response()->json(['messages' => $message], $status);
     }
 
     /**

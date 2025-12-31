@@ -7,6 +7,7 @@ $(document).ready(function() {
         headers: {'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')},
         ajax: $('#example1').data('url'),
         columns: [
+            {data: 'code', name: 'code', className: 'text-nowrap'},
             {data: 'name', name: 'name', className: 'text-nowrap'},
             {data: 'pic', name: 'pic', className: 'text-nowrap'},
             {data: 'telp', name: 'telp', className: 'text-nowrap'},
