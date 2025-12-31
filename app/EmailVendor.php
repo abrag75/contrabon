@@ -2,6 +2,7 @@
 
 namespace App;
 
+use App\EmailVendorCc;
 use Illuminate\Database\Eloquent\Model;
 
 class EmailVendor extends Model
@@ -11,4 +12,9 @@ class EmailVendor extends Model
     protected $fillable = [
         'companyid','supplier','email'
     ];
+
+    public function ccEmail()
+    {
+        return $this->hasMany(EmailVendorCc::class, 'email_vendor_id','id');
+    }
 }

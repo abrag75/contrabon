@@ -22,7 +22,7 @@ class EkspeditionController extends Controller
     public function index(Request $request)
     {
         if ($request->ajax()) {
-            $expedition = Companies::select('id','name','pic','telp','note')
+            $expedition = Companies::select('id','code','name','pic','telp','note')
             ->where('isekspedition', 1)
             ->orderby('id','desc');
             return datatables()->of($expedition)

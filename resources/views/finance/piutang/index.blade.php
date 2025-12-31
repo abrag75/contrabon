@@ -29,15 +29,20 @@
                         </div>
                     </div>
 
-                    <div class="col-12 col-md-4 d-flex align-items-end mr-1">
+                    <div class="col-12 col-md-6 d-flex align-items-end mr-1">
                         <div class="form-group">
                             <button disabled id="btn-send-email" data-url="{{ route('piutang.sendemail') }}" type="button" class="btn btn-block bg-gradient-secondary btn-sm">
                                 <span class="fas fa-send"></span> Send Email
                             </button>
                         </div>
                         <div class="form-group ml-1">
-                            <button disabled type="button" class="btn btn-block bg-gradient-secondary btn-sm">
+                            <button disabled type="button" id="btn-blacklist" data-url="{{ route('piutang.update', ':id') }}" class="btn btn-block bg-gradient-secondary btn-sm">
                                 <span class="fas fa-send"></span> Black List
+                            </button>
+                        </div>
+                        <div class="form-group ml-1">
+                            <button type="button" id="btn-export" data-url="{{ route('piutang.update', ':id') }}" class="btn btn-block bg-gradient-secondary btn-sm">
+                                <span class="fas fa-file-excel"></span> Export
                             </button>
                         </div>
                     </div>
@@ -87,6 +92,7 @@
                                 <th>Jumlah Faktur</th>
                                 <th>Jumlah</th>
                                 <th>Last Send</th>
+                                <th>Date Send</th>
                                 <th>Is Blacklist
                                     <div class="form-group">
                                         <select id="isblacklist" class="form-control select2"></select>

@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\EmailVendor;
+use App\EmailVendorCc;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Validator;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -19,9 +21,10 @@ class EmailVendorController extends Controller
     public function index()
     {
         abort_if(Gate::denies('menu_vendoremail'), Response::HTTP_NOT_FOUND, '404 Not Found');
-        
-        $vendor = EmailVendor::all(['id','supplier','email']);
-        
+
+        $vendor = EmailVendor::select(['id','companyid','supplier','email'])
+        ->with('ccEmail:email_vendor_id,email')->get();
+
         return view('emailvendor.index',compact('vendor'));
     }
 
@@ -44,19 +47,46 @@ class EmailVendorController extends Controller
     public function store(Request $request)
     {
         abort_if(Gate::denies('menu_vendoremail'), Response::HTTP_NOT_FOUND, '404 Not Found');
-        
+
         $request->validate([
-            'supplier' => 'required', 
+            'supplier' => 'required',
             'email' => 'required'
         ]);
-
+        DB::beginTransaction();
         try {
-            $request->merge(['supplier' => strtoupper($request->supplier)]);
-            EmailVendor::create($request->all());
+            $companyid = $request->code ?? null;
+            $supplier = strtoupper($request->supplier);
+            $email = $request->email;
+            $data = [
+                'companyid' => $companyid,
+                'supplier' => $supplier,
+                'email' => $email
+            ];
+            $email = EmailVendor::create($data);
+            $emails = collect($request->emails)->pluck('email')->filter()
+            ->values()
+            ->toArray();
+
+            if (count($emails) > 0) {
+                $dataEmail = [];
+                $created_at = now();
+                $updated_at = now();
+                foreach ($emails as $key => $value) {
+                    $dataEmail[] = [
+                        'email_vendor_id' => $email->id,
+                        'email' => $value,
+                        'created_at' => $created_at,
+                        'updated_at' => $updated_at
+                    ];
+                }
+                EmailVendorCc::insert($dataEmail);
+            }
+            DB::commit();
             $info = 'success';
             $message = 'Email supplier berhasil disimpan';
         } catch (\Throwable $th) {
             Log::error('message '.$th->getMessage().' Line '.$th->getLine().' File '.$th->getFile());
+            DB::rollBack();
             $info = 'failed';
             $message = 'Email supplier gagal disimpan';
         }
@@ -96,7 +126,7 @@ class EmailVendorController extends Controller
     public function update(Request $request, EmailVendor $emailvendor)
     {
         abort_if(Gate::denies('menu_vendoremail'), Response::HTTP_NOT_FOUND, '404 Not Found');
-        
+
         $request->validate([
             'supplier' => 'required',
             'email' => 'required'

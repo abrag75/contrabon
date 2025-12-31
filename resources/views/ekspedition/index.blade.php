@@ -21,11 +21,12 @@
                     <table id="example1" data-url="{{ route('ekspedition.index') }}" class="table table-bordered table-striped">
                         <thead>
                             <tr>
-                              <th>Nama Ekspedisi</th>
-                              <th>PIC</th>
-                              <th>No Telp</th>
-                              <th>Note</th>
-                              <th><span class="fa fa-cogs text-center"></span></th>
+                                <th>Code</th>
+                                <th>Nama Ekspedisi</th>
+                                <th>PIC</th>
+                                <th>No Telp</th>
+                                <th>Note</th>
+                                <th><span class="fa fa-cogs text-center"></span></th>
                             </tr>
                         </thead>
                         <tbody></tbody>

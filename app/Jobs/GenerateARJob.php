@@ -44,6 +44,7 @@ class GenerateARJob implements ShouldQueue
         try {
             $piutang = PiutangList::whereIn('id', $this->ids)
                 ->where('companyid', $this->companys)
+                ->where('isblacklist', 0)
                 ->get();
 
             if ($piutang->isEmpty()) {
@@ -79,7 +80,10 @@ class GenerateARJob implements ShouldQueue
             }
 
             foreach ($piutang as $p => $value) {
-                $value->update(['isemail' => $value->isemail + 1]);
+                $value->update([
+                    'isemail'       => $value->isemail + 1,
+                    'date_lastsend' => now()
+                ]);
             }
 
         } catch (\Throwable $e) {

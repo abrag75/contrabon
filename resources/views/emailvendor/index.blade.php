@@ -22,16 +22,25 @@
                     <table id="example1" class="table table-bordered table-striped">
                         <thead>
                             <tr>
-                              <th>Vendor</th>
-                              <th>Email</th>
-                              <th>&nbsp;</th>
+                                <th>Code</th>
+                                <th>Vendor</th>
+                                <th>Email</th>
+                                <th>CC</th>
+                                <th>&nbsp;</th>
                             </tr>
                         </thead>
                         <tbody>
                             @forelse($vendor as $row)
                             <tr>
+                                <td>{{ $row->companyid }}</td>
                                 <td>{{ $row->supplier }}</td>
                                 <td>{{ $row->email }}</td>
+                                <td>
+                                    @forelse ($row->ccEmail as $item)
+                                    <span class="badge badge-info mr-1 mb-1">{{ $item->email }}</span>
+                                    @empty
+                                    @endforelse
+                                </td>
                                 <td>
                                     <div class="btn-group">
                                         <button type="button" class="btn btn-sm btn-success update" data-id="{{$row->id}}">Update</button>
@@ -74,6 +83,12 @@
                         <!-- /.card-header -->
                         <div class="card-body">
                             <div class="form-group row">
+                                <label for="code" class="col-3 col-form-label">Code</label>
+                                <div class="col-9">
+                                    <input type="text" name='code' class="form-control" placeholder="Input Supplier">
+                                </div>
+                            </div>
+                            <div class="form-group row">
                                 <label for="supplier" class="col-3 col-form-label">Supplier</label>
                                 <div class="col-9">
                                     <input type="text" name='supplier' class="form-control" placeholder="Input Supplier">
@@ -83,6 +98,27 @@
                                 <label for="email" class="col-3 col-form-label">Email</label>
                                 <div class="col-9">
                                     <input type="email" name='email' class="form-control" placeholder="Input Email">
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label for="cc" class="col-3 col-form-label">Email CC</label>
+                                <div class="col-9">
+                                    <button type="button" class="btn btn-sm btn-success mb-3" id="btn-add-item">
+                                        <i class="fa fa-plus"></i> Tambah Email CC
+                                    </button>
+                                    <div class="repeater" style="display: none;">
+                                        <div data-repeater-list="emails">
+                                            <div data-repeater-item class="mb-3">
+                                                <div class="input-group">
+                                                    <input type="text" name="email" class="form-control"/>
+                                                    <button data-repeater-delete class="btn btn-outline-danger" type="button">
+                                                        <i class="far fa-trash-alt"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <input data-repeater-create type="button" class="d-none" id="btn-internal-add"/>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -125,6 +161,12 @@
                         <!-- /.card-header -->
                         <div class="card-body">
                             <div class="form-group row">
+                                <label for="code" class="col-3 col-form-label">Code</label>
+                                <div class="col-9">
+                                    <input type="text" name='code' id="code" class="form-control" placeholder="Input Supplier">
+                                </div>
+                            </div>
+                            <div class="form-group row">
                                 <label for="supplier" class="col-3 col-form-label">Supplier</label>
                                 <div class="col-9">
                                     <input type="text" name='supplier' id="supplier_update" class="form-control" placeholder="Input Supplier">
@@ -134,6 +176,27 @@
                                 <label for="email" class="col-3 col-form-label">Email</label>
                                 <div class="col-9">
                                     <input type="email" name='email' id="email_update" class="form-control" placeholder="Input Email">
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label for="cc" class="col-3 col-form-label">Email CC</label>
+                                <div class="col-9">
+                                    <button type="button" class="btn btn-sm btn-success mb-3" id="btn-add-item-update">
+                                        <i class="fa fa-plus"></i> Tambah Email CC
+                                    </button>
+                                    <div class="repeater">
+                                        <div data-repeater-list="emails">
+                                            <div data-repeater-item class="mb-3">
+                                                <div class="input-group">
+                                                    <input type="text" name="email" class="form-control"/>
+                                                    <button data-repeater-delete class="btn btn-outline-danger" type="button">
+                                                        <i class="far fa-trash-alt"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <input data-repeater-create type="button" class="d-none" id="btn-internal-add-update"/>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -153,6 +216,9 @@
 <!-- end modal -->
 {{-- <div id="url" style="display:none;">{{route('vendoremail/edit/')}}</div> --}}
 {{-- <div id="urldelete" style="display:none;">{{route('vendoremail/delete/')}}</div> --}}
+@endsection
+@section('js')
+<script src="https://cdn.jsdelivr.net/npm/jquery.repeater@1.2.1/jquery.repeater.min.js"></script>
 @endsection
 @section('javascript')
 <script type="text/javascript">
@@ -190,6 +256,25 @@
             }
         });
 
+        $('.repeater').repeater({
+            show: function () {
+                $(this).slideDown();
+            },
+            hide: function (deleteElement) {
+                $(this).slideUp(deleteElement);
+            },
+            isFirstItemUndeletable: false
+        });
+
+        $("#btn-add-item").click(function() {
+            $('.repeater').show();
+            $("#btn-internal-add").trigger("click");
+        });
+
+        $("#btn-add-item-update").click(function() {
+            $("#btn-internal-add-update").trigger("click");
+        })
+
         $('#form-edit').validate({
             rules: {
                 supplier: {
@@ -202,10 +287,10 @@
             },
             messages: {
                 supplier: {
-                    required: "Nama Divisi tidak boleh kosong"
+                    required: "Nama Supplier tidak boleh kosong"
                 },
                 email: {
-                    required: "Nama Divisi tidak boleh kosong",
+                    required: "Nama Supplier tidak boleh kosong",
                     email: " Format Email Salah"
                 },
             },
@@ -223,10 +308,20 @@
         });
 
         $('#example1 tbody').on('click', '.update', function () {
+            $("#form-edit")[0].reset();
             $("#form-edit").attr('action',$("#url").val());
             var row = $(this).closest('tr');
-            var supplier = row.find('td').eq(0).html();
-            var email = row.find('td').eq(1).html();
+            var code = row.find('td').eq(0).html();
+            var supplier = row.find('td').eq(1).html();
+            var email = row.find('td').eq(2).html();
+            var repeater = $('.repeater');
+            row.find('td').eq(3).find('.badge').each(function () {
+                var ccEmail = $(this).text().trim();
+                repeater.find('[data-repeater-create]').trigger('click');
+                // $('#btn-internal-add-update').trigger('click');
+                repeater.find('[data-repeater-item]:last input[name="email"]').text(ccEmail);
+            });
+            $("#code").val(code);
             $("#supplier_update").val(supplier);
             $("#email_update").val(email);
             var url = $("#form-edit").attr('action').replace(':id',$(this).data('id'));
@@ -264,7 +359,7 @@
                   },
                   error:function(xhr, status, error){
                     notif = true;
-                    message  = error; 
+                    message  = error;
                   },
                   complete:function(){
                     if (notif) {
@@ -276,7 +371,7 @@
                     }
                   }
                 });
-                
+
               }
             });
         });
