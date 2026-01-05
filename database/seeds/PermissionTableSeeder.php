@@ -57,6 +57,11 @@ class PermissionTableSeeder extends Seeder
             'create_top',
             'menu_company',
             'menu_ekspedisi',
+            'menu_arlist',
+            'create_arlist',
+            'read_arlist',
+            'update_arlist',
+            'delete_arlist',
         ];
 
         foreach ($permissions as $permission) {

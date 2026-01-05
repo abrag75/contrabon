@@ -250,8 +250,9 @@
             </a>
           </li>
           @endcan
-          <li class="nav-item {{request()->is('kontrabon*') ? 'menu-open' : '' }}">
-            <a href="#" class="nav-link {{request()->is('kontrabon*') ? 'active' : '' }}">
+          @canany(['arlist'])
+          <li class="nav-item {{request()->is(['piutang*']) ? 'menu-open' : '' }}">
+            <a href="#" class="nav-link">
               <i class="nav-icon fas fa-book"></i>
               <p>
                 Finance
@@ -259,16 +260,18 @@
               </p>
             </a>
             <ul class="nav nav-treeview">
-              {{-- @can('menu_vendoremail') --}}
+              @can('menu_arlist')
               <li class="nav-item">
-                <a href="{{route('piutang.index')}}" class="nav-link">
+                <a href="{{route('piutang.index')}}" class="nav-link {{request()->is('piutang*') ? 'active' : '' }}">
                   <i class="far fa-circle nav-icon"></i>
                   <p>List Piutang</p>
                 </a>
               </li>
-              {{-- @endcan --}}
+              @endcan
             </ul>
           </li>
+          @endcanany
+
           <li class="nav-item">
             <a href="{{route('download.userguide')}}" class="nav-link">
               <i class="nav-icon fas fa-book"></i>
