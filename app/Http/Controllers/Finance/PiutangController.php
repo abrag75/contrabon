@@ -40,45 +40,44 @@ class PiutangController extends Controller
             $duedate = (clone $listpiutang)->pluck('duedate')->unique();
             $isblacklist = (clone $listpiutang)->pluck('isblacklist')->unique();
 
-            if($request->filled('filterdate') && $request->filterdate != 'all') {
+            if($request->filled('filterdate') && $request->filterdate != null) {
                 $filter = Carbon::parse(str_replace('/','-',$request->filterdate));
-                #$startDate = $filter->format('Y-m-d');
-                #$filterdate = $filter->addDays(8)->format('Y-m-d');
-                #$listpiutang->whereBetween('duedate', [$startDate, $filterdate]);
                 $listpiutang->where('duedate',"<=", $filter);
             }
 
-            if($request->filled('companygroupid') && $request->companygroupid != 'all') {
-                $listpiutang->where('companygroupid', $request->companygroupid);
+            if($request->filled('companygroupid') && $request->companygroupid != null) {
+                $listpiutang->where('companyidgroup', $request->companygroupid);
             }
 
-            if($request->filled('companyid') && $request->companyid != 'all') {
+            if($request->filled('companyid') && $request->companyid != null) {
                 $listpiutang->where('companyid', $request->companyid);
             }
 
-            if($request->filled('area') && $request->area != 'all') {
+            if($request->filled('area') && $request->area != null) {
                 $listpiutang->where('area', $request->area);
             }
 
-            if($request->filled('arno') && $request->arno != 'all') {
+            if($request->filled('arno') && $request->arno != null) {
                 $listpiutang->where('arno', $request->arno);
             }
 
-            if($request->filled('invoiceno') && $request->invoiceno != 'all') {
+            if($request->filled('invoiceno') && $request->invoiceno != null) {
                 $listpiutang->where('invoiceno', $request->invoiceno);
             }
 
-            if($request->filled('date') && $request->date != 'all') {
+            if($request->filled('date') && $request->date != null) {
                 $listpiutang->where('date', $request->date);
             }
 
-            if($request->filled('duedate') && $request->duedate != 'all') {
+            if($request->filled('duedate') && $request->duedate != null) {
                 $listpiutang->where('duedate', $request->duedate);
             }
 
-            if($request->filled('isblacklist') && $request->isblacklist != 'all') {
+            if($request->filled('isblacklist') && $request->isblacklist != null) {
                 $listpiutang->where('isblacklist', $request->isblacklist);
             }
+
+            $listpiutang = $listpiutang->orderBy('duedate', 'asc');
 
             return DataTables::of($listpiutang)->with([
                 'companygroupid' => $companygroupid,
