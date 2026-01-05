@@ -41,9 +41,13 @@
                             </button>
                         </div>
                         <div class="form-group ml-1">
-                            <button type="button" id="btn-export" data-url="{{ route('piutang.update', ':id') }}" class="btn btn-block bg-gradient-secondary btn-sm">
+                            <button type="button" id="btn-export" class="btn btn-block bg-gradient-secondary btn-sm">
                                 <span class="fas fa-file-excel"></span> Export
                             </button>
+                            <form action="{{ route('piutang.store') }}" id="form-export" method="POST" class="d-none">
+                                @csrf
+                                <div id="data-export"></div>
+                            </form>
                         </div>
                     </div>
                 </div>

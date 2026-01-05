@@ -4,14 +4,18 @@ namespace App\Http\Controllers\Finance;
 
 use Carbon\Carbon;
 use App\EmailVendor;
-use App\Helper\ContrabonHelper;
 use App\PiutangList;
+use App\Helper\Excel;
 use App\Jobs\GenerateARJob;
 use Illuminate\Http\Request;
-use App\Http\Controllers\Controller;
+use App\Export\PiutangExport;
+use App\Helper\ContrabonHelper;
 use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Gate;
 use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Support\Facades\Validator;
+use Symfony\Component\HttpFoundation\Response;
 
 class PiutangController extends Controller
 {
@@ -22,6 +26,8 @@ class PiutangController extends Controller
      */
     public function index(Request $request)
     {
+        abort_if(Gate::denies('menu_arlist'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+
         if ($request->ajax()) {
             $listpiutang = PiutangList::query();
 
@@ -117,6 +123,8 @@ class PiutangController extends Controller
      */
     public function create()
     {
+        abort_if(Gate::denies('create_arlist'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+
         $sync = PiutangList::syncronize();
         if ($sync == 200) {
             $message = 'Syncronize Berhasil';
@@ -135,7 +143,59 @@ class PiutangController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        abort_if(Gate::denies('menu_arlist'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+
+        $filterDate = Carbon::parse(str_replace('/','-',$request->filterdate));
+        $groupid = $request->companygroupid;
+        $companyid = $request->companyid;
+        $area = $request->area;
+        $arno = $request->arno;
+        $invoiceno = $request->invoiceno;
+        $ardate = $request->ardate;
+        $duedate = $request->duedate;
+        $isblacklist = $request->isblacklist;
+
+        $data = PiutangList::select('companyidgroup', 'companyid','company','area','arno','invoiceno','ardate','duedate','aramount','amount','isblacklist');
+
+        if($request->filled('duedate') && $filterDate != '') {
+            $data->where('duedate', $filterDate);
+        }
+
+        if($request->filled('companygroupid') && $groupid != 'all') {
+            $data->where('companyidgroup', $groupid);
+        }
+
+        if($request->filled('companyid') && $companyid != 'all') {
+            $data->where('companyid', $companyid);
+        }
+
+        if($request->filled('area') && $area != 'all') {
+            $data->where('area', $area);
+        }
+
+        if($request->filled('arno') && $arno != 'all') {
+            $data->where('arno', $arno);
+        }
+
+        if($request->filled('invoiceno') && $invoiceno != 'all') {
+            $data->where('invoiceno', $invoiceno);
+        }
+
+        if($request->filled('ardate') && $ardate != 'all') {
+            $data->where('ardate', $ardate);
+        }
+
+        if($request->filled('duedate') && $duedate != 'all') {
+            $data->where('duedate', $duedate);
+        }
+
+        if($request->filled('isblacklist') && $isblacklist != 'all') {
+            $data->where('isblacklist', $isblacklist);
+        }
+
+        $piutangList = $data->orderBy('companyidgroup')->get()->groupBy('companyidgroup');
+
+        return Excel::download(new PiutangExport($piutangList), 'PiutangList - '.Carbon::now()->format('d m Y'));
     }
 
     /**
@@ -169,6 +229,8 @@ class PiutangController extends Controller
      */
     public function update(Request $request, $id)
     {
+        abort_if(Gate::denies('update_arlist'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+
         $validate = Validator::make($request->all(), [
             'ids' => 'required',
         ],[
@@ -224,7 +286,10 @@ class PiutangController extends Controller
         //
     }
 
-    public function sendEmails(Request $request) {
+    public function sendEmails(Request $request)
+    {
+        abort_if(Gate::denies('menu_arlist'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+
         $validate = Validator::make($request->all(), [
             'ids' => 'required',
         ],[

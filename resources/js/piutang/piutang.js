@@ -209,6 +209,29 @@ $(document).ready(function() {
     $("#example1").on('draw.dt', function () {
         $("#btn-send-email, #btn-blacklist").prop('disabled', table.rows({ selected: true }).count() === 0);
     });
+
+    $("body").on('click', '#btn-export', function() {
+        let filterDate = $("#filterdate").val();
+        let companygroupid = $("#companygroupid").val();
+        let companyid = $("#companyid").val();
+        let area = $("#area").val();
+        let arno = $("#arno").val();
+        let invoiceno = $("#invoiceno").val();
+        let ardate = $("#ardate").val();
+        let duedate = $("#duedate").val();
+        let isblacklist = $("#isblacklist").val();
+        let html = '<input type="hidden" name="filterdate" value="'+filterDate+'">';
+        html += '<input type="hidden" name="companygroupid" value="'+companygroupid+'">';
+        html += '<input type="hidden" name="companyid" value="'+companyid+'">';
+        html += '<input type="hidden" name="area" value="'+area+'">';
+        html += '<input type="hidden" name="arno" value="'+arno+'">';
+        html += '<input type="hidden" name="invoiceno" value="'+invoiceno+'">';
+        html += '<input type="hidden" name="ardate" value="'+ardate+'">';
+        html += '<input type="hidden" name="duedate" value="'+duedate+'">';
+        html += '<input type="hidden" name="isblacklist" value="'+isblacklist+'">';
+        $("#data-export").html(html);
+        $("#form-export").submit();
+    });
 });
 
 function savedata(url, type, formData, form, button, modal, table, state, isnotif = true, table2 = null) {
