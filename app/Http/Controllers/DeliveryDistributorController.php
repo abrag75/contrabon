@@ -49,7 +49,7 @@ class DeliveryDistributorController extends Controller
             ->addColumn('area', function ($row) {
                 return $row->distributor->area ?? '';
             })->filterColumn('area', function($query, $keyword){
-                $query->whereHas('area', function ($query) use ($keyword) {
+                $query->whereHas('distributor', function ($query) use ($keyword) {
                     $query->where('area', 'like', "%$keyword%");
                 });
             })
@@ -73,7 +73,7 @@ class DeliveryDistributorController extends Controller
             ->addColumn('pic', function ($row) {
                 return $row->expedition->pic ?? '';
             })->filterColumn('pic', function($query, $keyword){
-                $query->whereHas('pic', function ($query) use ($keyword) {
+                $query->whereHas('expedition', function ($query) use ($keyword) {
                     $query->where('pic', 'like', "%$keyword%");
                 });
             })
@@ -81,7 +81,7 @@ class DeliveryDistributorController extends Controller
             ->addColumn('telp', function ($row) {
                 return $row->expedition->telp ?? '';
             })->filterColumn('telp', function($query, $keyword){
-                $query->whereHas('telp', function ($query) use ($keyword) {
+                $query->whereHas('expedition', function ($query) use ($keyword) {
                     $query->where('telp', 'like', "%$keyword%");
                 });
             })
