@@ -250,7 +250,7 @@
             </a>
           </li>
           @endcan
-          @canany(['arlist'])
+          @canany(['menu_arlist'])
           <li class="nav-item {{request()->is(['piutang*']) ? 'menu-open' : '' }}">
             <a href="#" class="nav-link">
               <i class="nav-icon fas fa-book"></i>
