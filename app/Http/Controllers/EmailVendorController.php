@@ -132,12 +132,42 @@ class EmailVendorController extends Controller
             'email' => 'required'
         ]);
 
+        DB::beginTransaction();
         try {
-            $request->merge(['supplier' => strtoupper($request->supplier)]);
-            $emailvendor->update($request->all());
+            $companyid = $request->code ?? null;
+            $supplier = strtoupper($request->supplier);
+            $email = $request->email;
+            $data = [
+                'companyid' => $companyid,
+                'supplier' => $supplier,
+                'email' => $email
+            ];
+
+            $emailvendor->update($data);
+            $emails = collect($request->emails)->pluck('email')->filter()
+            ->values()
+            ->toArray();
+
+            if (count($emails) > 0) {
+                $dataEmail = [];
+                $created_at = now();
+                $updated_at = now();
+                foreach ($emails as $key => $value) {
+                    $dataEmail[] = [
+                        'email_vendor_id' => $emailvendor->id,
+                        'email' => $value,
+                        'created_at' => $created_at,
+                        'updated_at' => $updated_at
+                    ];
+                }
+                EmailVendorCc::where('email_vendor_id', $emailvendor->id)->delete();
+                EmailVendorCc::insert($dataEmail);
+            }
+            DB::commit();
             $info = 'success';
             $message = 'Email supplier berhasil diupdate';
         } catch (\Throwable $th) {
+            DB::rollBack();
             Log::error('message '.$th->getMessage().' Line '.$th->getLine().' File '.$th->getFile());
             $info = 'failed';
             $message = 'Email supplier gagal diupdate';
