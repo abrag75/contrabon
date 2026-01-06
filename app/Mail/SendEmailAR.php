@@ -12,15 +12,17 @@ class SendEmailAR extends Mailable
     use Queueable, SerializesModels;
     private $company;
     private $path;
+    private $emailcc;
     /**
      * Create a new message instance.
      *
      * @return void
      */
-    public function __construct($company, $path)
+    public function __construct($company, $path, $emailcc)
     {
         $this->company = $company;
         $this->path = $path;
+        $this->emailcc = $emailcc;
     }
 
     /**
@@ -32,7 +34,7 @@ class SendEmailAR extends Mailable
     {
         return $this->view('emailvendor.sendEmailAr')
         ->subject('Penagihan PT.Unitama ke '.$this->company)
-        ->cc('finance@unitamasarimas.co.id')
+        ->cc($this->emailcc)
         ->attach($this->path)
         ->with('company', $this->company);
     }
