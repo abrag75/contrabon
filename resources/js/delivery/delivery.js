@@ -7,8 +7,8 @@ $(document).ready(function() {
         headers: {'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')},
         ajax: $('#example1').data('url'),
         columns: [
-            {data: 'ekspedisi', name: 'ekspedisi', className: 'text-nowrap'},
             {data: 'distributor_id', name: 'distributor_id', className: 'text-nowrap'},
+            {data: 'ekspedisi', name: 'ekspedisi', className: 'text-nowrap'},
             {data: 'area', name: 'area', className: 'text-nowrap'},
             {data: 'price', name: 'price', className: 'text-nowrap text-right'},
             {data: 'unit_id', name: 'unit_id', className: 'text-nowrap'},
