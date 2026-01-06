@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\EmailVendor;
 use App\EmailVendorCc;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Gate;
@@ -50,7 +51,13 @@ class EmailVendorController extends Controller
 
         $request->validate([
             'supplier' => 'required',
-            'email' => 'required'
+            'email' => [
+                'required',
+                'email',
+                Rule::unique('email_vendors')->where(function ($query) use ($request) {
+                    return $query->where('supplier', $request->supplier);
+                }),
+            ],
         ]);
         DB::beginTransaction();
         try {
@@ -129,7 +136,13 @@ class EmailVendorController extends Controller
 
         $request->validate([
             'supplier' => 'required',
-            'email' => 'required'
+            'email' => [
+                'required',
+                'email',
+                Rule::unique('email_vendors')->where(function ($query) use ($request) {
+                    return $query->where('supplier', $request->supplier);
+                }),
+            ],
         ]);
 
         DB::beginTransaction();
