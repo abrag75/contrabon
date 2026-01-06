@@ -309,17 +309,18 @@
 
         $('#example1 tbody').on('click', '.update', function () {
             $("#form-edit")[0].reset();
-            $("#form-edit").attr('action',$("#url").val());
+            $("#form-edit").attr('action').replace(':id', $(this).data('id'));
             var row = $(this).closest('tr');
             var code = row.find('td').eq(0).html();
             var supplier = row.find('td').eq(1).html();
             var email = row.find('td').eq(2).html();
             var repeater = $('.repeater');
+            $('[data-repeater-item]').remove();
             row.find('td').eq(3).find('.badge').each(function () {
                 var ccEmail = $(this).text().trim();
                 repeater.find('[data-repeater-create]').trigger('click');
-                // $('#btn-internal-add-update').trigger('click');
-                repeater.find('[data-repeater-item]:last input[name="email"]').text(ccEmail);
+                var lastItem = $('[data-repeater-item]').last();
+                lastItem.find('input[name*="[email]"]').val(ccEmail);
             });
             $("#code").val(code);
             $("#supplier_update").val(supplier);
