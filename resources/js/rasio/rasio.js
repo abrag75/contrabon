@@ -35,15 +35,16 @@ $(document).ready(function(){
     formValidate($('#form-edit'));
 
     $("body").on('click', '.btn-add', function () {
-        $("#form-input")[0].reset();        
+        $("#form-input")[0].reset();
     });
 
     $('.numberinput').autoNumeric('init', {
-      aSep: ',', 
+      aSep: ',',
       aDec: '.',
       aForm: true,
+      mDec: 2,
       vMax: '999999999999',
-      vMin: '0',
+      vMin: '0.00',
       debug: true
     });
 
