@@ -30,9 +30,9 @@ class UnitController extends Controller
                     return $button;
                 })
                 ->rawColumns(['action'])
-                ->make(true); 
+                ->make(true);
         }
-        return view('unit.index');
+        return view('Unit.index');
     }
 
     /**

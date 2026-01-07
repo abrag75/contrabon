@@ -72,14 +72,16 @@ class DeliveryDistributor extends Model
                 $rate = trim($workSheet->getCell('E'.$i)->getValue() ?? 0);
                 $note = trim($workSheet->getCell('F'.$i)->getValue());
 
-                $units = $allUnit->where('name', $unitId)->first();
+                $units = $allUnit->filter(function ($item) use ($unitId) {
+                    return preg_replace('/\s+/', ' ', $item->name) == preg_replace('/\s+/', ' ', $unitId);
+                })->first();
                 $company = $companies->where('code', $companyId)->first();
                 $dist = $companies->where('code', $distributorId)->first();
                 if (!is_null($units) && !is_null($company) && !is_null($dist)) {
                     $data[] = [
-                        'company_id'        => (int) $company->id,
+                        'company_id'        => (int) $company->id, #dist
                         'unit_id'           => (int) $units->id,
-                        'distributor_id'    => (int) $dist->id,
+                        'distributor_id'    => (int) $dist->id, #ekspedisi
                         'price'             => $price,
                         'rate'              => $rate,
                         'note'              => $note,
