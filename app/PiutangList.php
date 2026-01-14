@@ -52,8 +52,9 @@ class PiutangList extends Model
                 $duedate = Carbon::parse($value['duedate'])->format('Y-m-d');
                 $ardate = Carbon::parse($value['ardate'])->format('Y-m-d');
                 $uid = self::getGenerateUid();
+                $keysFromApi[] = $value['companyidgroup'].'|'.$arno.'|'.$duedate;
                 $key = $value['companyidgroup'].'|'.$arno.'|'.$duedate;
-                $keysFromApi[$key] = true;
+                #$keysFromApi[$key] = true;
 
                 PiutangList::updateOrCreate(
                     [
@@ -77,17 +78,22 @@ class PiutangList extends Model
                 );
             }
 
-            if (count($keysFromApi) > 0) {
-                $all = PiutangList::select('id','companyidgroup','arno','duedate')
-                ->where('status',0)
-                ->get();
+            if (!empty($keysFromApi)) {
+                PiutangList::where('status', 0) // Cuma cek yang masih aktif
+                ->whereRaw("CONCAT(companyidgroup, '|', arno, '|', duedate) NOT IN ('" . implode("','", $keysFromApi) . "')")
+                ->update(['status' => 1]);
+                // $all = PiutangList::select('id','companyidgroup','arno','duedate')
+                // ->where('status',0)
+                // ->get();
 
-                foreach ($all as $row) {
-                    $key = $row->companyidgroup.'|'.$row->arno.'|'.$row->duedate;
-                    if (!isset($keysFromApi[$key])) {
-                        $row->update(['status' => 1]);
-                    }
-                }
+                // foreach ($all as $row) {
+                //     $key = $row->companyidgroup.'|'.$row->arno.'|'.$row->duedate;
+                //     if (!isset($keysFromApi[$key])) {
+                //         $row->update(['status' => 1]);
+                //     }
+                // }
+
+                #PiutangList::whereNotIn('arno', $arnoFromApi)->update(['status' => 1]);
             }
             DB::commit();
             $status = 200;

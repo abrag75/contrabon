@@ -29,7 +29,12 @@ class PiutangController extends Controller
         abort_if(Gate::denies('menu_arlist'), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
         if ($request->ajax()) {
-            $listpiutang = PiutangList::query();
+            $listpiutang = PiutangList::where('status',0);
+
+            if($request->filled('filterdate') && $request->filterdate != null) {
+                $filter = Carbon::parse(str_replace('/','-',$request->filterdate));
+                $listpiutang->where('duedate',"<=", $filter);
+            }
 
             $companygroupid = (clone $listpiutang)->pluck('companyidgroup')->unique();
             $companyid = (clone $listpiutang)->pluck('companyid')->unique();
@@ -39,11 +44,6 @@ class PiutangController extends Controller
             $ardate = (clone $listpiutang)->pluck('ardate')->unique();
             $duedate = (clone $listpiutang)->pluck('duedate')->unique();
             $isblacklist = (clone $listpiutang)->pluck('isblacklist')->unique();
-
-            if($request->filled('filterdate') && $request->filterdate != null) {
-                $filter = Carbon::parse(str_replace('/','-',$request->filterdate));
-                $listpiutang->where('duedate',"<=", $filter);
-            }
 
             if($request->filled('companygroupid') && $request->companygroupid != null) {
                 $listpiutang->where('companyidgroup', $request->companygroupid);
@@ -192,7 +192,7 @@ class PiutangController extends Controller
             $data->where('isblacklist', $isblacklist);
         }
 
-        $piutangList = $data->orderBy('companyidgroup')->get()->groupBy('companyidgroup');
+        $piutangList = $data->where('status',0)->orderBy('companyidgroup')->get()->groupBy('companyidgroup');
 
         return Excel::download(new PiutangExport($piutangList), 'PiutangList - '.Carbon::now()->format('d m Y'));
     }
