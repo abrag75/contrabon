@@ -154,10 +154,11 @@ class PiutangController extends Controller
         $duedate = $request->duedate;
         $isblacklist = $request->isblacklist;
 
-        $data = PiutangList::select('companyidgroup', 'companyid','company','area','arno','invoiceno','ardate','duedate','aramount','amount','isblacklist');
+        $data = PiutangList::select('companyidgroup', 'companyid','company','area','arno','invoiceno','ardate','duedate','aramount','amount','isblacklist')
+        ->orderby('duedate', 'asc');
 
-        if($request->filled('duedate') && $filterDate != '') {
-            $data->where('duedate', $filterDate);
+        if($request->filled('filterdate') && $filterDate != '') {
+            $data->where('duedate',"<=", $filterDate);
         }
 
         if($request->filled('companygroupid') && $groupid != 'all') {
