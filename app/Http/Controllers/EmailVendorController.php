@@ -50,14 +50,12 @@ class EmailVendorController extends Controller
         abort_if(Gate::denies('menu_vendoremail'), Response::HTTP_NOT_FOUND, '404 Not Found');
 
         $request->validate([
-            'supplier' => 'required',
-            'email' => [
-                'required',
-                'email',
-                Rule::unique('email_vendors')->where(function ($query) use ($request) {
-                    return $query->where('supplier', $request->supplier);
-                }),
-            ],
+            'supplier'  => 'required',
+            'email'     => 'required',
+                // 'email',
+                // Rule::unique('email_vendors')->where(function ($query) use ($request) {
+                //     return $query->where('supplier', $request->supplier);
+                // }),
         ]);
         DB::beginTransaction();
         try {
@@ -136,13 +134,14 @@ class EmailVendorController extends Controller
 
         $request->validate([
             'supplier' => 'required',
-            'email' => [
-                'required',
-                'email',
-                Rule::unique('email_vendors')->where(function ($query) use ($request) {
-                    return $query->where('supplier', $request->supplier);
-                }),
-            ],
+            'email' => 'required',
+            // [
+            //     'required',
+            //     'email',
+            //     Rule::unique('email_vendors')->where(function ($query) use ($request) {
+            //         return $query->where('supplier', $request->supplier);
+            //     }),
+            // ],
         ]);
 
         DB::beginTransaction();
