@@ -82,7 +82,7 @@ class RasioController extends Controller
     {
         try {
             $client = new Client();
-            $response = $client->get(config('smis.api_url').$request->no_sj);
+            $response = $client->get(config('smis.smisapi').'salesdelivery/'.$request->no_sj);
             $data = json_decode($response->getBody(), true);
             $totalInvoice = 0;
             foreach($data as $key => $value){
