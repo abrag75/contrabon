@@ -57,7 +57,7 @@ class RasioController extends Controller
         $json['totalInvoice']   = number_format($totalInvoice);
         $json['totalWeight']    = $totalWeight;
         $json['totalBill'] = number_format($totalBillTotal);
-        $json['totalRatio'] = $totalCostRatio;
+        $json['totalRatio'] = number_format($totalCostRatio,2);
 
         return response()->json($json);
     }
@@ -82,7 +82,7 @@ class RasioController extends Controller
     {
         try {
             $client = new Client();
-            $response = $client->get(config('smis.api_url').$request->no_sj);
+            $response = $client->get(config('smis.smisapi').'salesdelivery/'.$request->no_sj);
             $data = json_decode($response->getBody(), true);
             $totalInvoice = 0;
             foreach($data as $key => $value){
@@ -96,12 +96,12 @@ class RasioController extends Controller
             $weight = str_replace(',', '', $request->weight);
             $rate = $delivery->rate;
             $billtotal = $weight * $rate;
-            $costratio = ($billtotal > 0) ? ($totalInvoice / $billtotal) * 100 : 0;
+            $costratio = ($totalInvoice > 0) ? ($billtotal / $totalInvoice) : 0;
             $request->merge([
                 'total_invoice' => $totalInvoice,
                 'weight'        => str_replace(',', '', $request->weight),
                 'bill_total'    => $billtotal,
-                'cost_ratio'    => $costratio
+                'cost_ratio'    => number_format($costratio, 2)
             ]);
             Rasio::create($request->all());
             $message = 'Rasio berhasil disimpan';

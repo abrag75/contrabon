@@ -45,6 +45,7 @@ class GenerateARJob implements ShouldQueue
             $piutang = PiutangList::whereIn('id', $this->ids)
                 ->where('companyid', $this->companys)
                 ->where('isblacklist', 0)
+                ->orderby('duedate', 'asc')
                 ->get();
 
             if ($piutang->isEmpty()) {
