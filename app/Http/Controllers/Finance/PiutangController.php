@@ -302,10 +302,12 @@ class PiutangController extends Controller
 
         $ids = json_decode($request->ids, true) ?? [];
         $companyIds = PiutangList::whereIn('id', $ids)->pluck('companyid')->unique();
-        $vendors = EmailVendor::with('ccEmail:email_vendor_id,email')->whereIn('companyid', $companyIds)->get();
-        if ($vendors->count() > 0) {
-            foreach ($vendors as $key => $value) {
-                GenerateARJob::dispatch($ids, $value->companyid, $value);
+        $vendorsByCompany = EmailVendor::with('ccEmail:email_vendor_id,email')
+        ->whereIn('companyid', $companyIds)
+        ->get()->groupBy('companyid');
+        if ($vendorsByCompany->count() > 0) {
+            foreach ($vendorsByCompany as $companyId => $vendors) {
+                GenerateARJob::dispatch($ids, $companyId, $vendors);
             }
         }
 
