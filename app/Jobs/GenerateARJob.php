@@ -73,13 +73,15 @@ class GenerateARJob implements ShouldQueue
             $docxPath = storage_path("app/tmp/ar_{$companySlug}_" . uniqid() . ".docx");
             $template->saveAs($docxPath);
 
-            $emailCC = ['finance@unitamasarimas.co.id'];
-            if ($this->email->ccEmail->isNotEmpty()) {
-                $additionalCC = $this->email->ccEmail->pluck('email')->toArray();
-                $emailCC = array_merge($emailCC, $additionalCC);
-            }
+            $toEmails = $this->email->pluck('email')->unique()->values()->toArray();
 
-            Mail::to($this->email)->send(new SendEmailAR($piutang->first()->company, $docxPath, $emailCC));
+            $emailCC = collect(['finance@unitamasarimas.co.id'])
+            ->merge($this->email->pluck('ccEmail')->flatten()->pluck('email'))
+            ->unique()->values()->toArray();
+
+            Mail::to($toEmails)
+            ->cc($emailCC)
+            ->send(new SendEmailAR($piutang->first()->company, $docxPath));
 
             if (file_exists($docxPath)) {
                 unlink($docxPath);
