@@ -53,10 +53,10 @@ class GenerateARJob implements ShouldQueue
             }
 
             $template = new TemplateProcessor(storage_path('app/template/template_piutang.docx'));
-            $template->setValue('dateTitle', 'Jakarta, '. now()->translatedFormat('d F Y'));
+            $template->setValue('dateTitle', 'Jakarta, ' . now()->translatedFormat('d F Y'));
             $template->setValue('company', $piutang->first()->company);
             $template->setValue('area', $piutang->first()->area);
-            $template->setValue('total_amount', number_format($piutang->sum('aramount'),0, ',', '.'));
+            $template->setValue('total_amount', number_format($piutang->sum('aramount'), 0, ',', '.'));
             $template->cloneRow('invoiceno', $piutang->count());
 
             foreach ($piutang as $i => $row) {
@@ -66,7 +66,7 @@ class GenerateARJob implements ShouldQueue
                 $template->setValue("invoiceno#{$index}", $row['invoiceno']);
                 $template->setValue("date#{$index}", Carbon::parse($row['date'])->format('d/m/Y'));
                 $template->setValue("duedate#{$index}", Carbon::parse($row['duedate'])->format('d/m/Y'));
-                $template->setValue("aramount#{$index}", number_format($row['aramount'],0, ',', '.'));
+                $template->setValue("aramount#{$index}", number_format($row['aramount'], 0, ',', '.'));
             }
 
             $companySlug = Str::slug($piutang->first()->company);
@@ -77,12 +77,19 @@ class GenerateARJob implements ShouldQueue
             $toEmails = $this->email->pluck('email')->unique()->values()->toArray();
 
             $emailCC = collect(['finance@unitamasarimas.co.id'])
-            ->merge($this->email->pluck('ccEmail')->flatten()->pluck('email'))
-            ->unique()->values()->toArray();
+                ->merge(
+                    $this->email
+                        ->pluck('ccEmail')
+                        ->flatten()
+                        ->pluck('email')
+                )
+            ->unique()
+            ->values()
+            ->toArray();
 
             Mail::to($toEmails)
-            ->cc($emailCC)
-            ->send(new SendEmailAR($piutang->first()->company, $docxPath));
+                ->cc($emailCC)
+                ->send(new SendEmailAR($piutang->first()->company, $docxPath));
 
             if (file_exists($docxPath)) {
                 unlink($docxPath);
@@ -94,7 +101,6 @@ class GenerateARJob implements ShouldQueue
                     'date_lastsend' => now()
                 ]);
             }
-
         } catch (\Throwable $e) {
             Log::error('AR Job failed', [
                 'company' => $this->companys,
@@ -103,6 +109,5 @@ class GenerateARJob implements ShouldQueue
 
             throw $e;
         }
-
     }
 }
